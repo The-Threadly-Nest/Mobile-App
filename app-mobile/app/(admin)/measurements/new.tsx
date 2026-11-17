@@ -74,6 +74,7 @@ export default function NewMeasurementScreen() {
     serviceTitle?: string;
     appointmentTime?: string;
     returnToAssign?: string;
+    standalone?: string;
   }>();
   const [customerName, setCustomerName] = useState(params.customerName || "");
 
@@ -231,6 +232,11 @@ export default function NewMeasurementScreen() {
         silent: true,
       });
 
+      if (params.standalone === "true" || (!params.bookingId && !params.orderId && !params.returnToAssign)) {
+        showAlert("Measurements saved", "The customer and their measurements are saved. They don't need an app account.");
+        router.replace("/(admin)/customers" as any);
+        return;
+      }
       router.replace({
         pathname: "/(admin)/escalations/assign",
         params: {

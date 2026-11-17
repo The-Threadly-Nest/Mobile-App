@@ -279,6 +279,7 @@ export default function TabsLayout() {
           },
         }}
       />
+      <Tabs.Screen name="conversations" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -1,10 +1,10 @@
 import { typeScale } from "@/shared/utils/typeScale";
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback } from "react";
 import { View, Pressable, FlatList, Modal, StyleSheet, useWindowDimensions, ActivityIndicator } from "react-native";
 import { Text, TextInput } from "@/shared/components/Typography";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
-import { Search, X, Ruler, UserCheck, MessageSquare } from "lucide-react-native";
+import { router, useFocusEffect } from "expo-router";
+import { Search, X, Ruler, UserCheck, MessageSquare, Plus } from "lucide-react-native";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -37,7 +37,7 @@ export default function CustomersScreen() {
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerRecord | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let cancelled = false;
     async function fetchCustomers() {
       if (!token) {
@@ -67,7 +67,7 @@ export default function CustomersScreen() {
     }
     void fetchCustomers();
     return () => { cancelled = true; };
-  }, [cacheOwner, token]);
+  }, [cacheOwner, token]));
 
   const loadMoreCustomers = async () => {
     if (!nextPage || loadingMore) return;
@@ -123,6 +123,7 @@ export default function CustomersScreen() {
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
           <Text style={styles.headerTitle}>Customers</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add customer and measurements" onPress={() => router.push({ pathname: "/(admin)/measurements/new", params: { standalone: "true" } } as any)} style={{ marginLeft: "auto", minHeight: 44, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "#F96951", flexDirection: "row", alignItems: "center", gap: 6 }}><Plus size={18} color="#FFFFFF" /><Text style={{ fontFamily: "InstrumentSans-SemiBold", color: "#FFFFFF", fontSize: 13 }}>Add customer</Text></Pressable>
         </View>
 
         {/* Search Bar matching mockup */}

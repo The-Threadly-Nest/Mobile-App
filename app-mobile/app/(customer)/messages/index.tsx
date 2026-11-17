@@ -3,7 +3,7 @@ import { View, FlatList, Pressable, ActivityIndicator, RefreshControl, Image, St
 import { Text } from "@/shared/components/Typography";
 import { Image as AssetImage } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams, usePathname } from "expo-router";
 import { MessageSquare, Bell } from "lucide-react-native";
 import { apiFetch } from "@/shared/utils/apiClient";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -30,6 +30,7 @@ function formatThreadTime(value: string | null): string {
 }
 
 export default function CustomerMessagesScreen() {
+  const conversationsOnly = usePathname().endsWith("/conversations");
   const { tab: requestedTab } = useLocalSearchParams<{ tab?: string }>();
   const role = useAuthStore(state => state.role);
   const email = useAuthStore(state => state.email);
@@ -117,16 +118,16 @@ export default function CustomerMessagesScreen() {
           onPress={() => router.canGoBack() ? router.back() : router.replace("/(customer)/(tabs)/browse")}>
           <BackArrowIcon />
         </Pressable>
-        <Text style={styles.title}>Messages</Text>
+        <Text style={styles.title}>{tab === "notifications" ? "Notifications" : "Messages"}</Text>
       </View>
-      <View style={styles.tabs} accessibilityRole="tablist">
+      {!conversationsOnly && <View style={styles.tabs} accessibilityRole="tablist">
         <AssetImage source={assets.divider} style={styles.tabDivider} contentFit="fill" />
         {(["notifications", "messages"] as const).map(value => <Pressable key={value} accessibilityRole="tab"
           accessibilityState={{ selected: tab === value }} onPress={() => setTab(value)} style={styles.tab}>
           <Text style={[styles.tabText, tab === value && styles.activeText]}>{value === "messages" ? `Messages${unread ? ` (${unread})` : ""}` : "Notifications"}</Text>
           {tab === value && <AssetImage source={assets.active} style={styles.activeLine} contentFit="contain" />}
         </Pressable>)}
-      </View>
+      </View>}
       {error ? <View style={styles.error} accessibilityLiveRegion="polite">
         <Text style={styles.errorText}>{error}</Text>
         <Pressable accessibilityRole="button" onPress={() => { void fetchThreads(true); }} style={styles.retry}><Text style={styles.retryText}>Retry</Text></Pressable>
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
   activeText: { fontFamily: "InstrumentSans-SemiBold", color: "#F96951" },
   tabDivider: { display: "none", position: "absolute", bottom: 0, alignSelf: "center", width: 332.473, height: 0.884236 },
   activeLine: { position: "absolute", bottom: 0, width: 129.099, height: 1.76847 },
-  list: { paddingHorizontal: 24, paddingBottom: 28 },
+  list: { paddingHorizontal: 24, paddingBottom: 110 },
   row: { flexDirection: "row", alignItems: "center", minHeight: 78, gap: 14, paddingVertical: 15 },
   pressed: { opacity: 0.65 },
   avatar: { width: 32, height: 32, borderRadius: 16, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "#F9E8D3" },

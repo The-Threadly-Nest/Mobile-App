@@ -298,7 +298,7 @@ export default function CustomerProfileScreen() {
             onPress={() => {
               // Opening the inbox does not mark every thread read. The backend
               // updates unread counts when the actual conversation is read.
-              router.push("/(customer)/messages" as const);
+              router.push({ pathname: "/(customer)/(tabs)/conversations" as any, params: { tab: "messages" } });
             }}
             className="flex-row items-center p-4 rounded-2xl min-h-[78px]"
           >
