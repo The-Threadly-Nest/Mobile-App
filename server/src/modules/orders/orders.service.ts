@@ -371,6 +371,7 @@ export class OrdersService {
 
     if (booking) {
       const currentStatus = (booking as any).order?.status || booking.status;
+      const declineReason = currentStatus === "declined" ? await this.customerDeclineReason(booking.fashionHouseId, [booking.id, booking.order?.id].filter((id): id is string => Boolean(id))) : null;
       const snapshot = booking.catalogSnapshot as any;
       const rawGarment = (booking as any).order?.itemName || snapshot?.name || booking.styleNotes || "Bespoke Garment";
       const garmentType = rawGarment.replace(/^Measurement for\s*:?\s*/i, "").trim() || "Bespoke Garment";
@@ -386,6 +387,7 @@ export class OrdersService {
         fashionHouseLocation: booking.fashionHouse?.location,
         garmentType,
         status: currentStatus,
+        declineReason,
         progressPercent: getProgressPercent(currentStatus),
         preferredDate: booking.preferredDate,
         preferredTime: booking.preferredTime,
@@ -412,6 +414,7 @@ export class OrdersService {
 
       return {
         id: order.id,
+        declineReason: order.status === "declined" ? await this.customerDeclineReason(order.fashionHouseId, [order.id, order.bookingId].filter((id): id is string => Boolean(id))) : null,
         orderId: order.id,
         fulfillmentType: readyToWear ? "ready_to_wear" : "custom_fit",
         items: order.items,
@@ -682,6 +685,13 @@ export class OrdersService {
 
   }
 
+  // Called only after the tracking endpoint has verified ownership of the
+  // booking/order. Never expose the private history endpoint to customers.
+  private async customerDeclineReason(houseId: string, targetIds: string[]) {
+    const records = await this.database.identityClient.$queryRaw<Array<{ comment: string }>>`SELECT comment FROM decline_records WHERE "fashionHouseId" = ${houseId} AND "targetId" = ANY(${targetIds}::text[]) ORDER BY "createdAt" DESC LIMIT 1`;
+    return records[0]?.comment || null;
+  }
+
   async patchByIdStatus(input: OrdersInput<"patchByIdStatus">) {
 
     const fhId = getOwnFashionHouseId(input);
@@ -711,7 +721,9 @@ export class OrdersService {
         where: { id: order.id, fashionHouseId: fhId, status: order.status, staffId: order.staffId },
         data: { status },
       });
-      const updated = await tx.order.findUniqueOrThrow({ where: { id: order.id } });
+      const updated = await tx.order.findFirst({ where: { id: order.id, fashionHouseId: fhId } });
+      if (!updated) return rejectRequest({ error: "This order is no longer available. Refresh your orders and try again." }, 409);
+      if (!claim.count && updated.status !== status) return rejectRequest({ error: "This order was updated by someone else. Refresh your orders before trying again." }, 409);
       if (claim.count && status === "declined") await saveDecline(tx, fhId, order.id, input.authUserId!, input.body.comment || "Declined by fashion house");
       if (claim.count && order.bookingId) await tx.booking.updateMany({ where: { id: order.bookingId, fashionHouseId: fhId }, data: { status } });
       return { updated, changed: claim.count > 0 };

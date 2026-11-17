@@ -229,7 +229,7 @@ export default function AdminDashboard() {
       {
         confirmLabel: "Decline",
         cancelLabel: "Cancel",
-        inputLabel: "Internal reason for declining", onInputConfirm: async (comment) => {
+        inputLabel: "Reason for declining (visible to customer)", onInputConfirm: async (comment) => {
           try {
             await escalationsApi.declineBooking(id, comment);
             setEscalations((prev) =>
@@ -628,9 +628,14 @@ export default function AdminDashboard() {
 
                     <Pressable
                       onPress={() => item.orderId ? showConfirm("Decline order", `Decline the order for ${customerName}?`, {
-                        confirmLabel: "Decline", onConfirm: async () => {
-                          try { await apiFetch(`/api/orders/${item.orderId}/status`, { method: "PATCH", body: JSON.stringify({ status: "cancelled" }) }); await fetchData(); }
-                          catch { showAlert("Couldn't decline order", "Please try again."); }
+                        confirmLabel: "Decline", inputLabel: "Reason for declining (visible to customer)", onInputConfirm: async (comment) => {
+                          try {
+                            await apiFetch(`/api/orders/${item.orderId}/status`, { method: "PATCH", body: JSON.stringify({ status: "declined", comment }), silent: true });
+                            setOrders(previous => previous.map(order => order.id === item.orderId ? { ...order, status: "declined" } : order));
+                            await fetchData();
+                            showAlert("Order declined", "The order and your decline reason have been saved in Decline history.");
+                          }
+                          catch (error) { await fetchData(); showAlert("Couldn't decline order", error instanceof Error ? error.message : "Please refresh and try again."); }
                         }
                       }) : handleDeclineBooking(item.id, customerName)}
                       style={{

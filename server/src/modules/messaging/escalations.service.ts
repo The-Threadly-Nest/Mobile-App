@@ -185,16 +185,19 @@ export class EscalationsService {
     // 1. Try to decline a Booking and release its tenant-owned fitting slot.
     const booking = await this.database.client.booking.findFirst({
       where: { id: escalationId, fashionHouseId: fh.id },
-      select: { id: true, availableSlotId: true },
+      select: { id: true, availableSlotId: true, status: true, order: { select: { id: true } } },
     });
 
     if (booking) {
+      if (booking.status === "declined") return { success: true, type: "booking" };
+      if (booking.order || ["assigned", "completed", "delivered", "cancelled"].includes(booking.status)) return rejectRequest({ error: "This request has already been processed. Refresh your orders before trying again." }, 409);
       await this.database.client.$transaction(async (transaction) => {
-        await saveDecline(transaction, fh.id, booking.id, input.authUserId!, input.body.comment);
-        await transaction.booking.update({
-          where: { id: booking.id },
+        const changed = await transaction.booking.updateMany({
+          where: { id: booking.id, fashionHouseId: fh.id, status: booking.status },
           data: { status: "declined", availableSlotId: null },
         });
+        if (!changed.count) return rejectRequest({ error: "This request changed while you were viewing it. Refresh your orders and try again." }, 409);
+        await saveDecline(transaction, fh.id, booking.id, input.authUserId!, input.body.comment);
         if (booking.availableSlotId) {
           await transaction.availableSlot.updateMany({
             where: {

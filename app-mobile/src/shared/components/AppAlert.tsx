@@ -42,7 +42,7 @@ export default function AppAlert() {
       setVisible(false);
       closingRef.current = false;
       if (cb) {
-        Promise.resolve(cb()).catch((error) => {
+        Promise.resolve().then(cb).catch((error) => {
           console.error("Alert action failed", error);
         });
       }

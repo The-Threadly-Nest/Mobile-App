@@ -231,6 +231,7 @@ export default function CustomerOrderDetailScreen() {
         </View>
 
         {/* Production Progress Stepper (Active orders) */}
+        {isDeclined && orderData?.declineReason && <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 18, marginBottom: 16, gap: 8 }}><Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 16, color: "#453332" }}>Reason for decline</Text><Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 15, lineHeight: 22, color: "#404040" }}>{orderData.declineReason}</Text></View>}
         {!isEnded && (
           <View style={styles.progressSection}>
             <View style={styles.cardHeaderRow}>

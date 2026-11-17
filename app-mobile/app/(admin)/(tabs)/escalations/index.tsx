@@ -293,7 +293,7 @@ export default function BookingsScreen() {
       {
         confirmLabel: "Decline",
         cancelLabel: "Cancel",
-        inputLabel: "Internal reason for declining", onInputConfirm: async (comment) => {
+        inputLabel: "Reason for declining (visible to customer)", onInputConfirm: async (comment) => {
           // Optimistic local update first
           setBookings((prev) =>
             prev.map((b) => (b.id === booking.id ? { ...b, status: "declined" } : b))
