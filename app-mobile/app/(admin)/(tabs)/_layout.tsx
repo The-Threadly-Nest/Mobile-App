@@ -171,7 +171,9 @@ export default function AdminLayout() {
     if (!token) return;
     const sendPresence = () => {
       if (AppState.currentState === "active") {
-        void apiFetch("/api/staff/presence", { method: "POST", silent: true });
+        void apiFetch("/api/staff/presence", { method: "POST", silent: true }).catch(() => {
+          // A heartbeat is best effort; retry at the next scheduled interval.
+        });
       }
     };
     sendPresence();

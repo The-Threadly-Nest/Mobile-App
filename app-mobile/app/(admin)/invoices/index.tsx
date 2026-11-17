@@ -56,7 +56,7 @@ export default function InvoicesListScreen() {
 
   const invoices: InvoiceItem[] = React.useMemo(() => {
     if (currentOrders && currentOrders.length > 0) {
-      return currentOrders.map((o: any, idx: number) => {
+      return currentOrders.filter((o: any) => !["declined", "cancelled"].includes(String(o.rawStatus || o.status || "").toLowerCase())).map((o: any, idx: number) => {
         const orderNum = o.orderNumber || `#TFH-${(o.id || String(idx)).slice(0, 4).toUpperCase()}`;
         return {
           id: o.id || `inv-${idx + 1}`,

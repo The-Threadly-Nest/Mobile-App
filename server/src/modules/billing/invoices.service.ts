@@ -43,6 +43,7 @@ export class InvoicesService {
     if (!order) {
       return rejectRequest({ error: "Order not found." }, 404);
     }
+    if (["declined", "cancelled"].includes(order.status)) return rejectRequest({ error: "Invoices are not available for declined or cancelled orders." }, 409);
 
     const { bankName, accountNumber, accountName } = order.fashionHouse;
 
@@ -115,6 +116,7 @@ export class InvoicesService {
     if (!invoice || invoice.order.fashionHouseId !== fhId) {
       return rejectRequest({ error: "Invoice not found." }, 404);
     }
+    if (["declined", "cancelled"].includes(invoice.order.status)) return rejectRequest({ error: "Invoices are not available for declined or cancelled orders." }, 409);
 
     return invoice;
 

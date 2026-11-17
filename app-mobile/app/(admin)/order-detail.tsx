@@ -176,7 +176,7 @@ export default function OrderDetailScreen() {
       : null;
 
   const handleOpenInvoice = () => {
-    if (!order || order.isBooking || price === null) return;
+    if (!order || order.isBooking || price === null || ["declined", "cancelled"].includes(currentStatus)) return;
     router.push({
       pathname: "/(admin)/invoices/[orderId]",
       params: {
@@ -247,9 +247,9 @@ export default function OrderDetailScreen() {
             <Pressable accessibilityRole="button" onPress={advanceReadyOrder} disabled={!readyToWear || !nextReadyStatus || updatingStatus} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#453332", alignItems: "center", justifyContent: "center", opacity: !readyToWear || !nextReadyStatus || updatingStatus ? 0.5 : 1 }}>
               <Text style={{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14 }}>{updatingStatus ? "Updating..." : "Update"}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={handleOpenInvoice} disabled={order.isBooking || price === null} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center", opacity: order.isBooking || price === null ? 0.5 : 1 }}>
+            {!["declined", "cancelled"].includes(currentStatus) && <Pressable accessibilityRole="button" onPress={handleOpenInvoice} disabled={order.isBooking || price === null} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center", opacity: order.isBooking || price === null ? 0.5 : 1 }}>
               <Text style={{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14, textAlign: "center" }}>Generate invoice</Text>
-            </Pressable>
+            </Pressable>}
           </View>
         </ScrollView>
       </View>

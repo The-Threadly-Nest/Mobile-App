@@ -168,10 +168,14 @@ export class StaffService {
 
   async postPresence(input: StaffInput<"postPresence">) {
     const now = new Date();
-    await this.database.client.user.update({
-      where: { id: input.authUserId! },
+    // SessionGuard has verified this identity. Runtime user-update policies
+    // cover staff administration, not an admin updating their own presence.
+    // Only touch the authenticated account's heartbeat, never credentials.
+    const changed = await this.database.identityClient.user.updateMany({
+      where: { id: input.authUserId!, active: true, role: input.authRole },
       data: { updatedAt: now },
     });
+    if (!changed.count) return rejectRequest({ error: "Your session has ended. Please log in again." }, 401);
     return { online: true, lastSeenAt: now.toISOString() };
   }
 
