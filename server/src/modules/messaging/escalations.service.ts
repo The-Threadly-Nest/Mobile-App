@@ -13,7 +13,36 @@ export class EscalationsService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
   async getDeclineRecords(input: EscalationsInput<"get">) {
     const house = await this.getAdminFashionHouseOrThrow(input.authUserId!);
-    return this.database.client.$queryRaw`SELECT d.id, d."targetId", d.comment, d."createdAt", u.name AS "actorName" FROM decline_records d LEFT JOIN users u ON u.id = d."actorId" WHERE d."fashionHouseId" = ${house.id} ORDER BY d."createdAt" DESC LIMIT 200`;
+    return this.database.client.$queryRaw`
+      SELECT
+        d.id,
+        d."targetId",
+        d.comment,
+        d."createdAt",
+        u.name AS "actorName",
+        COALESCE(order_by_id.price, order_by_booking.price,
+          CASE
+            WHEN booking."catalogSnapshot"->>'priceFrom' ~ '^[0-9]+$'
+            THEN (booking."catalogSnapshot"->>'priceFrom')::int
+            ELSE NULL
+          END
+        ) AS amount,
+        ${house.currency || "NGN"} AS currency
+      FROM decline_records d
+      LEFT JOIN users u ON u.id = d."actorId"
+      LEFT JOIN bookings booking
+        ON booking.id = d."targetId"
+        AND booking."fashionHouseId" = d."fashionHouseId"
+      LEFT JOIN orders order_by_id
+        ON order_by_id.id = d."targetId"
+        AND order_by_id."fashionHouseId" = d."fashionHouseId"
+      LEFT JOIN orders order_by_booking
+        ON order_by_booking."bookingId" = d."targetId"
+        AND order_by_booking."fashionHouseId" = d."fashionHouseId"
+      WHERE d."fashionHouseId" = ${house.id}
+      ORDER BY d."createdAt" DESC
+      LIMIT 200
+    `;
   }
 
   async get(input: EscalationsInput<"get">) {
@@ -375,4 +404,3 @@ export class EscalationsService {
     return admin.fashionHouseOwned;
   }
 }
-
