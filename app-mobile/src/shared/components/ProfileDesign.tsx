@@ -21,7 +21,7 @@ export function ProfileMenuGroups({ children }: { children: React.ReactNode }) {
   const rows = React.Children.toArray(children).filter(React.isValidElement);
   return <View style={{ paddingHorizontal: 24, gap: 14 }}>
     {Array.from({ length: Math.ceil(rows.length / 2) }, (_, index) => (
-      <View key={index} style={{ backgroundColor: "#F9E8D3", borderRadius: 18, overflow: "hidden" }}>
+      <View key={index} style={{ backgroundColor: "#FFFFFF", borderRadius: 18, overflow: "hidden" }}>
         {rows.slice(index * 2, index * 2 + 2)}
       </View>
     ))}
@@ -51,7 +51,7 @@ export function ProfileDesignHeader({ balance }: {
           borderWidth: 1, borderColor: "#F96951", borderRadius: 10, paddingHorizontal: 22, minHeight: 38,
           alignItems: "center", justifyContent: "center", marginTop: 14, marginBottom: 8, opacity: 0.65
         }}>
-        <Text style={{ color: "#4A403B", fontFamily: "InstrumentSans-Regular", fontSize: 14 }}>Withdraw</Text>
+        <Text style={{ color: "#000000", fontFamily: "InstrumentSans-Regular", fontSize: 14 }}>Withdraw</Text>
       </Pressable>
       <Text style={[styles.subtitle, { fontSize: 12, opacity: 0.8 }]}>Wallet balance is not connected yet</Text>
     </View>}
@@ -71,10 +71,10 @@ const styles = StyleSheet.create({
     ...typeScale.pageTitle,
     alignSelf: "flex-start",
     textAlign: "left",
-    color: "#4A403B",
+    color: "#453332",
     marginTop: 0,
     marginBottom: 16,
   },
-  name: { fontFamily: "InstrumentSans-SemiBold", fontSize: 25, color: "#4A403B", textAlign: "center", marginTop: 12 },
-  subtitle: { ...typeScale.caption, color: "#4A403B", textAlign: "center", marginTop: 6 },
+  name: { fontFamily: "InstrumentSans-SemiBold", fontSize: 25, color: "#000000", textAlign: "center", marginTop: 12 },
+  subtitle: { ...typeScale.caption, color: "#404040", textAlign: "center", marginTop: 6 },
 });

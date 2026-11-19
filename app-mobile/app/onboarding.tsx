@@ -71,7 +71,7 @@ export default function OnboardingScreen() {
                 fontFamily: "InstrumentSans-Regular",
                 fontSize: 26,
                 lineHeight: 34,
-                color: "#FFFDF9",
+                color: "#FFFFFF",
                 marginBottom: 8,
               }}
             >
@@ -133,7 +133,7 @@ export default function OnboardingScreen() {
                   style={{
                     fontFamily: "InstrumentSans-SemiBold",
                     fontSize: 15,
-                    color: "#FFFDF9",
+                    color: "#FFFFFF",
                     letterSpacing: 0.2,
                   }}
                 >
@@ -160,7 +160,7 @@ export default function OnboardingScreen() {
                     style={{
                       fontFamily: "InstrumentSans-SemiBold",
                       fontSize: 15,
-                      color: "#FFFDF9",
+                      color: "#FFFFFF",
                       letterSpacing: 0.2,
                     }}
                   >
@@ -187,7 +187,7 @@ export default function OnboardingScreen() {
                     style={{
                       fontFamily: "InstrumentSans-SemiBold",
                       fontSize: 15,
-                      color: "#FFFDF9",
+                      color: "#FFFFFF",
                       letterSpacing: 0.2,
                     }}
                   >
@@ -242,7 +242,7 @@ export default function OnboardingScreen() {
             fontFamily: "InstrumentSans-Regular",
             fontSize: 36,
             lineHeight: 44,
-            color: "#FFFDF9",
+            color: "#FFFFFF",
             marginBottom: 12,
             textAlign: "center",
           }}
@@ -309,7 +309,7 @@ export default function OnboardingScreen() {
               style={{
                 fontFamily: "InstrumentSans-SemiBold",
                 fontSize: 16,
-                color: "#FFFDF9",
+                color: "#FFFFFF",
                 letterSpacing: 0.2,
               }}
             >
@@ -326,7 +326,7 @@ export default function OnboardingScreen() {
                 height: 63,
                 borderRadius: 31,
                 borderWidth: 1,
-                borderColor: "#FFFDF9",
+                borderColor: "#FFFFFF",
                 alignItems: "center",
                 justifyContent: "center",
                 opacity: pressed ? 0.75 : 1,
@@ -336,7 +336,7 @@ export default function OnboardingScreen() {
                 style={{
                   fontFamily: "InstrumentSans-SemiBold",
                   fontSize: 16,
-                  color: "#FFFDF9",
+                  color: "#FFFFFF",
                   letterSpacing: 0.2,
                 }}
               >
@@ -361,7 +361,7 @@ export default function OnboardingScreen() {
                 style={{
                   fontFamily: "InstrumentSans-SemiBold",
                   fontSize: 16,
-                  color: "#FFFDF9",
+                  color: "#FFFFFF",
                   letterSpacing: 0.2,
                 }}
               >

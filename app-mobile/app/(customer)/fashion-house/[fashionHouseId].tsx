@@ -177,7 +177,7 @@ export default function FashionHouseScreen() {
       <SafeAreaView style={[styles.container, { justifyContent: "center", alignItems: "center", padding: 24 }]} edges={["top"]}>
         <Text style={styles.emptyCatalogTitle}>{loadError}</Text>
         <Pressable style={[styles.bookingBtn, { marginTop: 20 }]} onPress={() => router.back()}>
-          <Text style={styles.bookingBtnText}>Go back</Text>
+          <Text style={[styles.bookingBtnText, { color: "#000000" }]}>Go back</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -203,7 +203,7 @@ export default function FashionHouseScreen() {
               contentPosition="top center"
             />
           ) : (
-            <View style={[styles.heroImage, { backgroundColor: "#FFFDF9" }]} />
+            <View style={[styles.heroImage, { backgroundColor: "#FFFFFF" }]} />
           )}
 
           {/* Floating Top Nav (Back Arrow < and More Options) */}
@@ -212,8 +212,8 @@ export default function FashionHouseScreen() {
               onPress={() => router.back()}
               accessibilityRole="button"
               accessibilityLabel="Back"
-              style={({ pressed }) => [styles.navCircleBtn, { opacity: pressed ? 0.75 : 1 }]}
-            >
+              style={state => [(({ pressed }) => [styles.navCircleBtn, { opacity: pressed ? 0.75 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon size={24} color="#FFFDF9" />
             </Pressable>
 
@@ -342,7 +342,7 @@ export default function FashionHouseScreen() {
                 <View
                   key={i}
                   style={{
-                    backgroundColor: "#FFFDF9",
+                    backgroundColor: "#FFFFFF",
                     borderRadius: 14,
                     padding: 14,
                     marginBottom: 10,
@@ -350,13 +350,13 @@ export default function FashionHouseScreen() {
                 >
                   <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 8 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#2B2B2B", alignItems: "center", justifyContent: "center" }}>
-                        <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#FFFDF9" }}>
+                      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#404040", alignItems: "center", justifyContent: "center" }}>
+                        <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#FFFFFF" }}>
                           {review.name.charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View>
-                        <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#4A403B" }}>
+                        <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#000000" }}>
                           {review.name}
                         </Text>
                         <View style={{ flexDirection: "row", gap: 2, marginTop: 2 }}>
@@ -365,12 +365,12 @@ export default function FashionHouseScreen() {
                       </View>
                     </View>
                     {review.date ? (
-                      <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 11, color: "#4A403B" }}>
+                      <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 11, color: "#000000" }}>
                         {review.date}
                       </Text>
                     ) : null}
                   </View>
-                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 13, lineHeight: 19, color: "#4A403B" }}>
+                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 13, lineHeight: 19, color: "#000000" }}>
                     {review.text}
                   </Text>
                 </View>
@@ -387,7 +387,7 @@ export default function FashionHouseScreen() {
                 params: { fashionHouseId: targetId, fashionHouseName: displayName, startNew: String(Date.now()) },
               })}
             >
-              <Text style={styles.bookingBtnText}>Book an appointment</Text>
+              <Text style={[styles.bookingBtnText, { color: "#000000" }]}>Book an appointment</Text>
             </Pressable>
           </View>
         </View>
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   heroContainer: {
     width: "100%",
     position: "relative",
-    backgroundColor: "#2B2B2B",
+    backgroundColor: "#404040",
   },
   heroImage: {
     width: "100%",
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#E4D5B7",
+    backgroundColor: "#DFDFDF",
     alignSelf: "center",
     marginBottom: 16,
   },
@@ -447,9 +447,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   displayName: {
-    fontFamily: "InstrumentSans-Bold",
+    fontFamily: "Fraunces-SemiBold",
     fontSize: 26,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 6,
   },
   heroRatingRow: {
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
   heroRatingScore: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
   },
   heroRatingDot: {
     color: "#453332",
@@ -470,11 +470,11 @@ const styles = StyleSheet.create({
   heroOrdersCount: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
   },
   statsCard: {
     flexDirection: "row",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingVertical: 18,
     marginTop: 14,
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   statValue: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 4,
     textAlign: "center",
   },
@@ -517,18 +517,18 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#4A403B",
+    color: "#404040",
     letterSpacing: 1.2,
   },
   viewAllText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   aboutText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     lineHeight: 22,
   },
   portfolioGrid: {
@@ -548,8 +548,8 @@ const styles = StyleSheet.create({
   },
   catalogCard: {
     width: "48%",
-    backgroundColor: "#FFFDF9",
-    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 8,
     padding: 10,
     borderWidth: 1,
     borderColor: "#453332",
@@ -563,17 +563,17 @@ const styles = StyleSheet.create({
   catalogTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   catalogPrice: {
-    fontFamily: "InstrumentSans-Medium",
+    fontFamily: "Fraunces-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 2,
   },
   emptyCatalogCard: {
-    backgroundColor: "#FFFDF9",
-    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 8,
     padding: 20,
     alignItems: "center",
     justifyContent: "center",
@@ -583,22 +583,22 @@ const styles = StyleSheet.create({
   emptyCatalogTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 4,
   },
   emptyCatalogSubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
   },
   reviewsCard: {
-    backgroundColor: "#FFFDF9",
-    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 16,
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -623,35 +623,35 @@ const styles = StyleSheet.create({
   reviewName: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   reviewStars: {
     flexDirection: "row",
   },
   reviewText: {
-    fontFamily: "InstrumentSans-Regular",
+    fontFamily: "Fraunces-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     lineHeight: 20,
   },
   seeAllBtn: {
     marginTop: 8,
     paddingVertical: 14,
-    backgroundColor: "#FFFDF9",
-    borderRadius: 50,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 36,
     alignItems: "center",
   },
   seeAllText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   bookingBtn: {
     backgroundColor: "#F96951",
     width: "100%",
     maxWidth: 376,
     height: 63,
-    borderRadius: 31.5,
+    borderRadius: 36,
     alignSelf: "center",
     alignItems: "center",
     justifyContent: "center",
@@ -659,6 +659,6 @@ const styles = StyleSheet.create({
   bookingBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#000000",
   },
 });

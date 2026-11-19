@@ -35,7 +35,7 @@ export default function RoleSelectScreen() {
         <View style={styles.navRow}>
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/(auth)/login"))}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
             hitSlop={8}
           >
             <BackArrowIcon size={24} color="#453332" />
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     ...typeScale.caption,
-    color: "#4A403B",
+    color: "#404040",
   },
   cardsContainer: {
     gap: 14,
@@ -243,11 +243,11 @@ const styles = StyleSheet.create({
   },
   roleCardSelected: {
     borderColor: "#453332",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
   },
   roleCardUnselected: {
     borderColor: "#453332",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
   },
   cardHeaderRow: {
     flexDirection: "row",
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#453332",
   },
   iconCircleUnselected: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
   },
   radioCircle: {
     width: 24,
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
     lineHeight: 19,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 14,
   },
   featurePillsRow: {
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   featurePill: {
     paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 36,
     backgroundColor: "rgba(69, 51, 50, 0.06)",
   },
   featurePillText: {
@@ -326,14 +326,14 @@ const styles = StyleSheet.create({
   continueBtn: {
     width: "100%",
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#453332",
     alignItems: "center",
     justifyContent: "center",
   },
   continueBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.2,
   },
   loginRow: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   loginText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   loginBold: {
     fontFamily: "InstrumentSans-SemiBold",

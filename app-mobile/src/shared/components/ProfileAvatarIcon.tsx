@@ -40,7 +40,7 @@ export function ProfileAvatarIcon({ size = 60, name }: ProfileAvatarIconProps) {
         style={{
           fontFamily: "InstrumentSans-Regular",
           fontSize,
-          color: "#FFFDF9",
+          color: "#FFFFFF",
           textAlign: "center",
           includeFontPadding: false,
         }}

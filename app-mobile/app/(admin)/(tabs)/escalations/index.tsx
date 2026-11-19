@@ -348,7 +348,7 @@ export default function BookingsScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 20 }}>
             {([['all', 'All', bookings.length], ['pending', 'Pending', pendingCount], ['assigned', 'Assigned', assignedCount], ['declined', 'Declined', declinedCount]] as const).map(([key, label, count]) => (
               <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: activeTab === key }} onPress={() => setActiveTab(key)} style={[styles.pill, { flexShrink: 0 }, activeTab === key ? styles.pillActive : styles.pillInactive]}>
-                <Text style={[styles.pillText, activeTab === key ? styles.pillTextActive : styles.pillTextInactive]}>{label} ({count})</Text>
+                <Text style={[[styles.pillText, activeTab === key ? styles.pillTextActive : styles.pillTextInactive], { color: "#000000" }]}>{label} ({count})</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -430,7 +430,7 @@ export default function BookingsScreen() {
                         {checkingBookingId === item.id ? (
                           <ActivityIndicator size="small" color="#FFFDF9" />
                         ) : (
-                          <Text style={styles.assignBtnText}>{item.readyToWear && item.orderId ? "Accept order" : "Assign"}</Text>
+                          <Text style={[styles.assignBtnText, { color: "#000000" }]}>{item.readyToWear && item.orderId ? "Accept order" : "Assign"}</Text>
                         )}
                       </Pressable>
 
@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 20,
     paddingHorizontal: 4,
   },
@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 18,
     marginBottom: 16,
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   customerName: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 2,
   },
   serviceSubtitle: {
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   },
   assignBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   declineBtn: {
     flex: 1,
@@ -736,7 +736,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalCard: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 24,
@@ -750,12 +750,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#453332",
   },
   modalSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#453332",
+    color: "#404040",
     marginBottom: 14,
   },
   staffItem: {
@@ -772,7 +772,7 @@ const styles = StyleSheet.create({
     color: "#4A403B",
   },
   summaryCard: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#453332",
     textTransform: "uppercase",
     marginBottom: 4,
   },

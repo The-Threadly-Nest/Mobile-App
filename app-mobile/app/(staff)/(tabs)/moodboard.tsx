@@ -191,7 +191,7 @@ export default function StaffMoodBoardScreen() {
               style={({ pressed }) => [styles.drawBtn, { opacity: pressed ? 0.85 : 1 }]}
             >
               <Paintbrush size={14} color="#FFFDF9" />
-              <Text style={styles.drawBtnText}>Draw</Text>
+              <Text style={[styles.drawBtnText, { color: "#000000" }]}>Draw</Text>
             </Pressable>
 
             <Pressable
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
   },
   headerActions: {
     flexDirection: "row",
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   },
   drawBtn: {
     height: 38,
-    borderRadius: 19,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     paddingHorizontal: 16,
     flexDirection: "row",
@@ -353,12 +353,12 @@ const styles = StyleSheet.create({
   drawBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   addBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 20,
   },
   loaderContainer: {
@@ -385,12 +385,12 @@ const styles = StyleSheet.create({
     flex: 1,
     aspectRatio: 0.95,
     borderRadius: 20,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.5)",
     position: "relative",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   promotedText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 10,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   deleteBtn: {
     position: "absolute",
@@ -424,25 +424,25 @@ const styles = StyleSheet.create({
     right: 8,
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: 36,
     backgroundColor: "rgba(43, 43, 43, 0.6)",
     alignItems: "center",
     justifyContent: "center",
   },
   cardFooter: {
     height: "22%",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     justifyContent: "center",
     paddingHorizontal: 10,
   },
   cardTitle: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
     textAlign: "center",
   },
   emptyContainer: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 32,
     alignItems: "center",
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
@@ -463,14 +463,14 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 4,
   },
   emptySubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
     lineHeight: 18,
-    color: "#4A403B",
+    color: "#404040",
     textAlign: "center",
   },
   modalOverlay: {
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalContent: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 24,
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#453332",
   },
   previewImageWrapper: {
     alignItems: "center",

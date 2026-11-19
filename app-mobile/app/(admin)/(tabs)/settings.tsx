@@ -96,8 +96,8 @@ export default function AdminSettingsScreen() {
               onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel="Go back"
-              style={({ pressed }) => [styles.circularBackBtn, { opacity: pressed ? 0.75 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-            >
+              style={state => [(({ pressed }) => [styles.circularBackBtn, { opacity: pressed ? 0.75 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon color="#FFFDF9" />
             </Pressable>
             <Text style={styles.headerTitle}>My Profile</Text>
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
     paddingRight: 60,
-    color: "#FFFDF9",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   balanceLabel: {
@@ -281,14 +281,14 @@ const styles = StyleSheet.create({
     lineHeight: 34,
     textAlign: "center",
     alignSelf: "stretch",
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: -0.5,
     marginBottom: 16,
   },
   withdrawBtn: {
     borderWidth: 1,
-    borderColor: "#FFFDF9",
-    borderRadius: 9,
+    borderColor: "#FFFFFF",
+    borderRadius: 36,
     paddingHorizontal: 20,
     height: 34,
     alignItems: "center",
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   withdrawBtnText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
   },
   menuContainer: {
     paddingTop: 20,
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 14,
     elevation: 1,
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOpacity: 0.04,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
@@ -329,6 +329,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
 });

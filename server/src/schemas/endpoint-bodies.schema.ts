@@ -15,6 +15,7 @@ export const customerStatusSchema = z.object({ status: z.enum(["active", "inacti
 export const manualOrderSchema = createOrderSchema.extend({ staffId: z.string().uuid().nullish() });
 export const assignOrderSchema = z.object({ staffId: z.string().uuid().nullish() });
 export const measurementCaptureSchema = z.object({
+  bookingId: z.string().uuid().optional(),
   customerId: z.string().uuid().optional(), customerName: z.string().trim().min(1).max(100).optional(),
   field: z.string().min(1).max(100).optional(), value: positiveMeasurement.optional(), unit: z.enum(["in", "cm"]).optional(),
   standard: z.record(z.string().max(100), measurementValue.nullish()).refine((values) => Object.keys(values).length <= 100, "Save no more than 100 measurements at once.").optional(),

@@ -80,8 +80,8 @@ export default function InvoicesListScreen() {
         <View style={styles.header}>
           <Pressable
             onPress={() => router.push("/(admin)/settings" as any)}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
 
@@ -192,14 +192,14 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   listContent: {
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     paddingHorizontal: 20,
     paddingVertical: 18,

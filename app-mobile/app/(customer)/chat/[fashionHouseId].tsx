@@ -198,7 +198,7 @@ export default function BookingChatScreen() {
                 role: "model",
                 text: serverSlots.length
                   ? `Welcome! Let's book your measurement for ${garmentName}${garmentPrice ? ` (${garmentPrice})` : ""}. Choose a date, then a time below.`
-                  : `Welcome! There are no available appointments for ${garmentName} right now. Use Consultation for help.`,
+                  : `Welcome! There are no available appointments for ${garmentName} right now. Tap Talk to an admin for help.`,
                 slots: serverSlots,
               }];
               setHistory(welcome);
@@ -455,7 +455,7 @@ export default function BookingChatScreen() {
           role: "model",
           text: responseSlots.length
             ? "Let's book your measurement appointment. Choose an available date, then a time below."
-            : "There are no available appointments right now. Use Consultation for help.",
+            : "There are no available appointments right now. Tap Talk to an admin for help.",
           slots: responseSlots.length ? responseSlots : undefined,
         }
         : {
@@ -469,7 +469,7 @@ export default function BookingChatScreen() {
       if (specialization) setHistory(previous => previous.map(turn => turn.garmentPicker ? { ...turn, garmentPickerComplete: false } : turn));
       const responseTurn: Turn = {
         role: "model",
-        text: "We couldn't reach the booking assistant. Please try again, or use Consultation.",
+        text: "We couldn't reach the booking assistant. Please try again, or tap Talk to an admin.",
       };
 
       setHistory((prev) => [...prev, responseTurn]);
@@ -520,11 +520,11 @@ export default function BookingChatScreen() {
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       <Modal visible={showBookingSuccess} transparent animationType="fade" onRequestClose={finishBooking}>
         <View style={{ flex: 1, backgroundColor: "rgba(43, 43, 43, 0.4)", justifyContent: "center", alignItems: "center", padding: 24 }}>
-          <View accessibilityViewIsModal style={{ width: "100%", maxWidth: 380, padding: 24, borderRadius: 24, backgroundColor: "#F9E8D3", gap: 16 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: "InstrumentSans-Medium", fontSize: 20, color: "#4A403B" }}>Order placed</Text>
-            <Text style={{ fontSize: 14, lineHeight: 22, color: "#4A403B" }}>Your measurement booking has been saved. The fashion house will confirm your appointment.</Text>
+          <View accessibilityViewIsModal style={{ width: "100%", maxWidth: 380, padding: 24, borderRadius: 24, backgroundColor: "#FFFFFF", gap: 16 }}>
+            <Text accessibilityRole="header" style={{ fontFamily: "InstrumentSans-Medium", fontSize: 20, color: "#000000" }}>Order placed</Text>
+            <Text style={{ fontSize: 14, lineHeight: 22, color: "#000000" }}>Your measurement booking has been saved. The fashion house will confirm your appointment.</Text>
             <Pressable accessibilityRole="button" onPress={finishBooking} style={{ minHeight: 48, borderRadius: 999, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#FFFFFF" }}>OK</Text>
+              <Text style={[{ fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#FFFFFF" }, { color: "#000000" }]}>OK</Text>
             </Pressable>
           </View>
         </View>
@@ -534,8 +534,8 @@ export default function BookingChatScreen() {
         <Pressable
           onPress={() => router.back()}
           className="w-10 h-10 items-center justify-center mr-3"
-          style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-        >
+          style={state => [(({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#2B2B2B" />
         </Pressable>
 
@@ -562,7 +562,7 @@ export default function BookingChatScreen() {
             style={{ opacity: requestingHuman ? 0.5 : 1 }}
           >
             <Text className="text-[11px] text-oxblood" style={{ fontFamily: "InstrumentSans-Bold" }}>
-              {requestingHuman ? "Requesting..." : "Consultation"}
+              {requestingHuman ? "Requesting..." : "Talk to an admin"}
             </Text>
           </Pressable>
         )}
@@ -653,7 +653,7 @@ export default function BookingChatScreen() {
                           style={({ pressed }) => [
                             {
                               width: turn.options!.length > 1 ? "48.5%" : "100%",
-                              backgroundColor: "#FFFDF9",
+                              backgroundColor: "#FFFFFF",
                               borderWidth: 1,
                               borderColor: "#F96951",
                               paddingHorizontal: 12,
@@ -739,7 +739,7 @@ export default function BookingChatScreen() {
               paddingHorizontal: 24,
               paddingTop: 6,
               paddingBottom: Math.max(insets.bottom, 16),
-              backgroundColor: "#FFFDF9",
+              backgroundColor: "#FFFFFF",
             }}
           >
             {escalatedToHuman ? (
@@ -748,7 +748,7 @@ export default function BookingChatScreen() {
                   onPress={() => router.setParams({ startNew: String(Date.now()) })}
                   className="bg-tomato rounded-full items-center justify-center py-4 px-6"
                 >
-                  <Text className="font-body-semibold text-[14px] text-white">Start a new booking</Text>
+                  <Text className="font-body-semibold text-[14px] text-white" style={{ color: "#000000" }}>Start a new booking</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => router.push({

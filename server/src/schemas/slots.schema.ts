@@ -12,6 +12,7 @@ export const bookingScheduleSchema = z.object({
   endTime: clockTime,
   durationMinutes: z.number().int().min(60).max(300).refine(value => value % 60 === 0, "Choose a fitting duration from 1 to 5 whole hours."),
   blockedDates: z.array(calendarDate).max(60).default([]).transform(dates => [...new Set(dates)].sort()),
+  blockedPeriods: z.array(z.object({ date: calendarDate, startTime: clockTime, endTime: clockTime }).refine(period => period.endTime > period.startTime, "Blocked time must end after it starts.")).max(300).default([]),
 }).superRefine((value, ctx) => {
   const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
   if (minutes(value.endTime) - minutes(value.startTime) < value.durationMinutes) {

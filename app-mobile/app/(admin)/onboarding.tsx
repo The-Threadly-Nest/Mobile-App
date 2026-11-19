@@ -368,7 +368,7 @@ export default function AdminOnboardingScreen() {
                         selected ? styles.pillSelected : styles.pillUnselected,
                       ]}
                     >
-                      <Text style={selected ? styles.pillTextSelected : styles.pillTextUnselected}>
+                      <Text style={[selected ? styles.pillTextSelected : styles.pillTextUnselected, { color: "#000000" }]}>
                         {cat}
                       </Text>
                     </Pressable>
@@ -410,7 +410,7 @@ export default function AdminOnboardingScreen() {
                 onPress={handleNext}
                 style={[styles.nextBtn, isLandscape && { height: 44, borderRadius: 22 }]}
               >
-                <Text style={styles.nextBtnText}>Continue</Text>
+                <Text style={[styles.nextBtnText, { color: "#000000" }]}>Continue</Text>
               </Pressable>
             ) : (
               <Pressable
@@ -425,7 +425,7 @@ export default function AdminOnboardingScreen() {
                 {loading ? (
                   <ActivityIndicator color="#FFFDF9" />
                 ) : (
-                  <Text style={styles.nextBtnText}>Complete Setup</Text>
+                  <Text style={[styles.nextBtnText, { color: "#000000" }]}>Complete Setup</Text>
                 )}
               </Pressable>
             )}
@@ -457,14 +457,14 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: "100%",
-    backgroundColor: "#453332",
+    backgroundColor: "#F1E194",
     borderRadius: 2,
   },
   stepBadge: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 12,
     letterSpacing: 1.2,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 16,
   },
   stepContainer: {
@@ -483,13 +483,13 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 24,
     lineHeight: 32,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 8,
   },
   subtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 24,
     lineHeight: 22,
   },
@@ -514,12 +514,12 @@ const styles = StyleSheet.create({
   logoPlaceholderText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   logoSubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   logoUploadingWrap: {
     alignItems: "center",
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
   logoUploadingText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   logoPreviewWrap: {
     alignItems: "center",
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
   logoChangeText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 12,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   inputWrapper: {
     marginBottom: 20,
@@ -562,24 +562,24 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.3)",
-    borderRadius: 14,
+    borderRadius: 36,
     height: 56,
     paddingHorizontal: 16,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     backgroundColor: "#FFFFFF",
   },
   charCount: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "right",
     marginTop: 4,
   },
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: 12,
     paddingHorizontal: 12,
-    borderRadius: 999,
+    borderRadius: 36,
     borderWidth: 1,
   },
   pillSelected: {
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
   pillTextUnselected: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
   },
   errorText: {
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     maxWidth: 380,
     alignSelf: "center",
     height: 58,
-    borderRadius: 29,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -666,14 +666,14 @@ const styles = StyleSheet.create({
   nextBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   addSlotBtn: {
     width: "100%",
     maxWidth: 380,
     alignSelf: "center",
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#453332",
     flexDirection: "row",
     alignItems: "center",
@@ -685,6 +685,6 @@ const styles = StyleSheet.create({
   addSlotBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
 });

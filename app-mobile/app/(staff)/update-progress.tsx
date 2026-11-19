@@ -99,8 +99,8 @@ export default function UpdateProgressScreen() {
             if (router.canGoBack()) router.back();
             else router.replace("/(staff)/dashboard");
           }}
-          style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}
-        >
+          style={state => [(({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
 
@@ -229,7 +229,7 @@ export default function UpdateProgressScreen() {
             <ActivityIndicator color="#FFFDF9" size="small" />
           ) : (
             <>
-              <Text style={styles.submitBtnText}>Update Status</Text>
+              <Text style={[styles.submitBtnText, { color: "#000000" }]}>Update Status</Text>
               <ArrowRight size={18} color="#FFFDF9" style={{ marginLeft: 8 }} />
             </>
           )}
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   headerTitleText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 22,
-    color: "#4A403B",
+    color: "#453332",
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   summaryCard: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 16,
     flexDirection: "row",
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.5)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   summaryCol: {
     flex: 1,
@@ -312,26 +312,26 @@ const styles = StyleSheet.create({
   customerNameText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 2,
   },
   orderNumberText: {
     fontFamily: "InstrumentSans-Medium",
-    color: "#4A403B",
+    color: "#404040",
   },
   garmentSubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   stagesCard: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 20,
     marginBottom: 20,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.5)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 6,
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   stagesHeadline: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 16,
   },
   stepperContainer: {
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 2,
     borderColor: "#453332",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 1,
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     zIndex: 1,
   },
   connectorLine: {
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#453332",
   },
   upcomingLine: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
   },
   labelColumn: {
     flex: 1,
@@ -411,20 +411,20 @@ const styles = StyleSheet.create({
   },
   completedLabelText: {
     fontFamily: "InstrumentSans-SemiBold",
-    color: "#4A403B",
+    color: "#000000",
   },
   activeLabelText: {
     fontFamily: "InstrumentSans-SemiBold",
-    color: "#4A403B",
+    color: "#000000",
   },
   upcomingLabelText: {
     fontFamily: "InstrumentSans-Regular",
-    color: "#4A403B",
+    color: "#000000",
   },
   activeSubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 2,
   },
   noteSection: {
@@ -433,24 +433,24 @@ const styles = StyleSheet.create({
   noteLabelText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 8,
   },
   noteInput: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "#453332",
     padding: 14,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     height: 96,
   },
   submitBtn: {
     width: "100%",
     height: 54,
-    borderRadius: 27,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     flexDirection: "row",
     alignItems: "center",
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#000000",
     letterSpacing: 0.2,
   },
 });

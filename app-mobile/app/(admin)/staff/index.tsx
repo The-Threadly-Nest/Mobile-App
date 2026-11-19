@@ -4,7 +4,7 @@ import { View, Pressable, FlatList, ActivityIndicator, StyleSheet, useWindowDime
 import { Text, TextInput } from "@/shared/components/Typography";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
-import { Search, Plus, Users } from "lucide-react-native";
+import { Search, Plus, Users, Trash2 } from "lucide-react-native";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import Svg, { Rect, Defs, LinearGradient, Stop } from "react-native-svg";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -56,7 +56,8 @@ function FloatingAddCircle({ onPress }: { onPress: () => void }) {
 }
 
 export default function StaffScreen() {
-  const { showAlert } = useAppAlert();
+  const { showAlert, showConfirm } = useAppAlert();
+  const [removing, setRemoving] = useState<string | null>(null);
   const [resending, setResending] = useState<string | null>(null);
   const resendInvitation = async (member: StaffMember) => {
     if (resending) return;
@@ -133,8 +134,8 @@ export default function StaffScreen() {
         <View style={styles.header}>
           <Pressable
             onPress={() => router.push("/(admin)/settings" as any)}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
 
@@ -219,6 +220,22 @@ export default function StaffScreen() {
                       </Text>
                     </View>
                     {!item.active && <Pressable accessibilityRole="button" accessibilityLabel={`Resend invitation to ${item.name}`} disabled={resending !== null} onPress={event => { event.stopPropagation(); void resendInvitation(item); }} style={{ borderRadius: 999, backgroundColor: "#453332", paddingHorizontal: 12, paddingVertical: 9 }}><Text style={{ color: "#FFFFFF", fontSize: 12 }}>{resending === item.id ? "Sending…" : "Resend"}</Text></Pressable>}
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} disabled={removing !== null} hitSlop={8} onPress={event => {
+                      event.stopPropagation();
+                      showConfirm("Remove staff member?", `${item.name} will lose access to your fashion house. Completed order history stays saved. Reassign unfinished orders first.`, {
+                        confirmLabel: "Remove",
+                        onConfirm: () => { void (async () => {
+                          setRemoving(item.id);
+                          try {
+                            await apiFetch(`/api/staff/${item.id}`, { method: "DELETE", silent: true });
+                            const remaining = staffList.filter(member => member.id !== item.id);
+                            setStaffList(remaining);
+                            void writePageCache(cacheOwner, "admin-staff", remaining);
+                          } catch (error) { showAlert("Couldn't remove staff", error instanceof Error ? error.message : "Please try again."); }
+                          finally { setRemoving(null); }
+                        })(); },
+                      });
+                    }}><Trash2 size={18} color="#453332" /></Pressable>
                   </View>
                 </Pressable>
               );
@@ -244,7 +261,7 @@ export default function StaffScreen() {
                       { opacity: pressed ? 0.85 : 1 },
                     ]}
                   >
-                    <Text style={styles.emptyActionBtnText}>Clear Search</Text>
+                    <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>Clear Search</Text>
                   </Pressable>
                 ) : (
                   <Pressable
@@ -254,7 +271,7 @@ export default function StaffScreen() {
                       { opacity: pressed ? 0.85 : 1 },
                     ]}
                   >
-                    <Text style={styles.emptyActionBtnText}>+ Invite Staff Member</Text>
+                    <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>+ Invite Staff Member</Text>
                   </Pressable>
                 )}
               </View>
@@ -304,12 +321,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   searchBar: {
     height: 54,
-    borderRadius: 27,
+    borderRadius: 36,
     backgroundColor: "#FFFFFF",
     flexDirection: "row",
     alignItems: "center",
@@ -336,7 +353,7 @@ const styles = StyleSheet.create({
     maxWidth: 376,
     minHeight: 114,
     alignSelf: "center",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     paddingHorizontal: 24,
     paddingVertical: 24,
@@ -429,7 +446,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#453332",
     alignItems: "center",
@@ -439,7 +456,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 6,
     textAlign: "center",
   },
@@ -447,7 +464,7 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
     lineHeight: 19,
-    color: "#4A403B",
+    color: "#404040",
     textAlign: "center",
     marginBottom: 20,
     maxWidth: 280,
@@ -461,7 +478,7 @@ const styles = StyleSheet.create({
   emptyActionBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   floatingCircle: {
     position: "absolute",

@@ -11,6 +11,7 @@
     "validate:production-data": "node scripts/validate-production-data-mode.js"
   },
   "dependencies": {
+    "@expo-google-fonts/fraunces": "^0.4.1",
     "@expo-google-fonts/work-sans": "^0.2.3",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-community/netinfo": "12.0.1",

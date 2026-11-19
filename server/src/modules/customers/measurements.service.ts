@@ -29,6 +29,14 @@ import { getOwnFashionHouseId } from "../../core/auth/account-identity";
 export class MeasurementsService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
 
+  async getBookingByBookingId(input: MeasurementsInput<"getBookingByBookingId">) {
+    const fashionHouseId = getOwnFashionHouseId(input);
+    const booking = await this.database.client.booking.findFirst({ where: { id: routeParam(input, "bookingId"), fashionHouseId }, select: { customerId: true } });
+    if (!booking) return rejectRequest({ error: "Appointment not found in your fashion house." }, 404);
+    const customer = await this.database.client.customer.findFirst({ where: { fashionHouseId, userId: booking.customerId }, orderBy: { updatedAt: "desc" }, include: { measurements: { orderBy: { recordedAt: "desc" } } } });
+    return { customerId: customer?.id || null, measurements: customer?.measurements || [] };
+  }
+
   async getMyMeasurements(input: MeasurementsInput<"getMyMeasurements">) {
 
     const userId = input.authUserId!;
@@ -45,10 +53,13 @@ export class MeasurementsService {
   async getCheckByCustomerName(input: MeasurementsInput<"getCheckByCustomerName">) {
 
     const fhId = getOwnFashionHouseId(input);
-    const customer = await this.database.client.customer.findFirst({
+    const matches = await this.database.client.customer.findMany({
       where: { name: { equals: routeParam(input, "customerName"), mode: "insensitive" }, fashionHouseId: fhId },
       include: { measurements: true },
+      take: 2,
     });
+    if (matches.length > 1) return rejectRequest({ error: "More than one customer has this name. Open the correct customer from Customers to edit their measurements." }, 409);
+    const customer = matches[0];
     const hasMeasurements = customer ? customer.measurements.length > 0 : false;
     return { hasMeasurements, count: customer?.measurements.length || 0, customerId: customer?.id || null };
 
@@ -57,9 +68,21 @@ export class MeasurementsService {
   async post(input: MeasurementsInput<"post">) {
 
     const fhId = getOwnFashionHouseId(input);
-    const { customerId, customerName, field, value, unit, standard, custom } = input.body;
+    const { customerId, customerName, bookingId, field, value, unit, standard, custom } = input.body;
 
     let targetCustomerId = customerId;
+    if (bookingId) {
+      const booking = await this.database.client.booking.findFirst({ where: { id: bookingId, fashionHouseId: fhId }, include: { customer: { select: { name: true, email: true } } } });
+      if (!booking) return rejectRequest({ error: "Appointment not found in your fashion house." }, 404);
+      if (targetCustomerId) {
+        const owner = await this.database.client.customer.findFirst({ where: { id: targetCustomerId, fashionHouseId: fhId, userId: booking.customerId } });
+        if (!owner) return rejectRequest({ error: "These measurements do not belong to the appointment customer. Open the appointment again." }, 409);
+      } else {
+        let customer = await this.database.client.customer.findFirst({ where: { fashionHouseId: fhId, userId: booking.customerId } });
+        if (!customer) customer = await this.database.client.customer.create({ data: { fashionHouseId: fhId, userId: booking.customerId, name: booking.customer.name || booking.customer.email } });
+        targetCustomerId = customer.id;
+      }
+    }
     if (!targetCustomerId && customerName) {
       let customer = await this.database.client.customer.findFirst({
         where: { name: { equals: customerName, mode: "insensitive" }, fashionHouseId: fhId },

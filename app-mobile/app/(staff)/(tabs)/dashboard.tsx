@@ -284,10 +284,10 @@ export default function StaffDashboard() {
             ]}
           >
             <Text
-              style={[
+              style={[[
                 styles.tabText,
                 activeTab === "in_progress" ? styles.activeTabText : styles.inactiveTabText,
-              ]}
+              ], { color: "#000000" }]}
             >
               In progress ({inProgressOrders.length})
             </Text>
@@ -301,10 +301,10 @@ export default function StaffDashboard() {
             ]}
           >
             <Text
-              style={[
+              style={[[
                 styles.tabText,
                 activeTab === "completed" ? styles.activeTabText : styles.inactiveTabText,
-              ]}
+              ], { color: "#000000" }]}
             >
               Completed ({completedOrders.length})
             </Text>
@@ -317,9 +317,9 @@ export default function StaffDashboard() {
             <ActivityIndicator color="#453332" size="large" />
           </View>
         ) : displayedOrders.length === 0 ? (
-          <View style={{ backgroundColor: "#F9E8D3", borderRadius: 20, padding: 24, gap: 8 }}>
-            <Text style={{ ...typeScale.sectionTitle, color: "#4A403B" }}>{orders.length === 0 ? "No assigned orders yet" : activeTab === "completed" ? "No completed orders yet" : "No orders in progress"}</Text>
-            <Text style={{ ...typeScale.body, color: "#4A403B" }}>{orders.length === 0 ? "Orders will appear here when your admin assigns them to you." : "Your orders will appear here as their status changes."}</Text>
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 20, padding: 24, gap: 8 }}>
+            <Text style={{ ...typeScale.sectionTitle, color: "#000000" }}>{orders.length === 0 ? "No assigned orders yet" : activeTab === "completed" ? "No completed orders yet" : "No orders in progress"}</Text>
+            <Text style={{ ...typeScale.body, color: "#000000" }}>{orders.length === 0 ? "Orders will appear here when your admin assigns them to you." : "Your orders will appear here as their status changes."}</Text>
           </View>
         ) : (
           displayedOrders.map((order) => {
@@ -365,7 +365,7 @@ export default function StaffDashboard() {
                     { opacity: pressed ? 0.85 : 1 },
                   ]}
                 >
-                  <Text style={styles.actionBtnText}>{getActionButtonLabel(order.status)}</Text>
+                  <Text style={[styles.actionBtnText, { color: "#000000" }]}>{getActionButtonLabel(order.status)}</Text>
                   <ArrowRight size={18} color="#FFFDF9" style={{ marginLeft: 8 }} />
                 </Pressable>
               </View>
@@ -399,14 +399,14 @@ const styles = StyleSheet.create({
   atelierTag: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 4,
   },
   greetingTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
     lineHeight: 34,
-    color: "#4A403B",
+    color: "#404040",
   },
   tabsRow: {
     flexDirection: "row",
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   tabPill: {
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 999,
+    borderRadius: 36,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -424,30 +424,30 @@ const styles = StyleSheet.create({
     backgroundColor: "#F96951",
   },
   inactiveTabPill: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
   },
   tabText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
   },
   activeTabText: {
-    color: "#FFFDF9",
+    color: "#000000",
   },
   inactiveTabText: {
-    color: "#4A403B",
+    color: "#000000",
   },
   loadingContainer: {
     paddingVertical: 40,
     alignItems: "center",
   },
   cardContainer: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 18,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.5)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   customerInfoCol: {
     flex: 1,
@@ -478,17 +478,17 @@ const styles = StyleSheet.create({
   customerNameText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 2,
   },
   orderNumberText: {
     fontFamily: "InstrumentSans-Medium",
-    color: "#4A403B",
+    color: "#000000",
   },
   garmentSubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   progressTrack: {
     height: 6,
@@ -499,19 +499,19 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: "100%",
-    backgroundColor: "#453332",
+    backgroundColor: "#F1E194",
     borderRadius: 3,
   },
   statusLabelText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 14,
   },
   actionBtn: {
     width: "100%",
     height: 52,
-    borderRadius: 26,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     flexDirection: "row",
     alignItems: "center",
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
   actionBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.2,
   },
 });

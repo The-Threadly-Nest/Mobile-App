@@ -221,8 +221,8 @@ export default function AdminProfileEditScreen({
           <View style={styles.header}>
             <Pressable
               onPress={handleHeaderBack}
-              style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-            >
+              style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon size={24} color="#453332" />
             </Pressable>
             <Text style={styles.headerTitle}>Personal Info</Text>
@@ -383,10 +383,10 @@ export default function AdminProfileEditScreen({
                         {selected && <Check size={16} color="#FFFDF9" />}
                         <Text
                           numberOfLines={1}
-                          style={[
+                          style={[[
                             styles.categoryText,
                             selected && styles.categoryTextActive,
-                          ]}
+                          ], { color: "#000000" }]}
                         >
                           {spec}
                         </Text>
@@ -460,7 +460,7 @@ export default function AdminProfileEditScreen({
               onPress={handleNextStep1}
               style={({ pressed }) => [styles.primaryBtn, { opacity: pressed ? 0.85 : 1 }]}
             >
-              <Text style={styles.primaryBtnText}>Continue to Brand & Craft</Text>
+              <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Continue to Brand & Craft</Text>
             </Pressable>
           )}
 
@@ -476,7 +476,7 @@ export default function AdminProfileEditScreen({
                 onPress={handleNextStep2}
                 style={({ pressed }) => [styles.primaryBtn, { flex: 1, opacity: pressed ? 0.85 : 1 }]}
               >
-                <Text style={styles.primaryBtnText}>Continue to Payment</Text>
+                <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Continue to Payment</Text>
               </Pressable>
             </View>
           )}
@@ -500,7 +500,7 @@ export default function AdminProfileEditScreen({
                 {saving ? (
                   <ActivityIndicator color="#FFFDF9" />
                 ) : (
-                  <Text style={styles.primaryBtnText}>Save Changes</Text>
+                  <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Save Changes</Text>
                 )}
               </Pressable>
             </View>
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   stepIndicatorContainer: {
@@ -556,22 +556,22 @@ const styles = StyleSheet.create({
   stepLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#453332",
   },
   stepLabelActive: {
     fontFamily: "InstrumentSans-SemiBold",
-    color: "#4A403B",
+    color: "#404040",
   },
   stepTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 6,
   },
   stepSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 20,
     lineHeight: 20,
   },
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     ...typeScale.label,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 8,
   },
   logoPickerBox: {
@@ -608,16 +608,16 @@ const styles = StyleSheet.create({
   uploadHint: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   textInput: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 36,
     paddingHorizontal: 16,
     height: 52,
     fontFamily: "InstrumentSans-Medium",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50,0.08)",
     marginBottom: 20,
@@ -631,17 +631,17 @@ const styles = StyleSheet.create({
   charCount: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
   },
   bioInput: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 36,
     paddingHorizontal: 16,
     paddingVertical: 12,
     minHeight: 88,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50,0.08)",
     textAlignVertical: "top",
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
   categoryPill: {
     width: "48%",
     height: 50,
-    borderRadius: 999,
+    borderRadius: 36,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50,0.1)",
@@ -673,15 +673,15 @@ const styles = StyleSheet.create({
   categoryText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   categoryTextActive: {
-    color: "#FFFDF9",
+    color: "#000000",
   },
   slotsLinkCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     gap: 12,
@@ -693,19 +693,19 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
   slotsLinkTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   slotsLinkDesc: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 2,
   },
   bottomBar: {
@@ -720,19 +720,19 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
   },
   primaryBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   secondaryBtn: {
     width: 90,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     borderWidth: 1.5,
     borderColor: "rgba(69, 51, 50, 0.25)",
     backgroundColor: "#FFFFFF",
@@ -742,6 +742,6 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
 });

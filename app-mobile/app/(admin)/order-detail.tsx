@@ -207,7 +207,7 @@ export default function OrderDetailScreen() {
   };
 
   if (!order) return <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-    <View style={[styles.header, { paddingTop: SCREEN_TOP_SPACING }]}><Pressable accessibilityLabel="Back to orders" onPress={handleBack} style={styles.backBtn}><BackArrowIcon color="#453332" /></Pressable><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.headerTitle}>Order Details</Text><Text style={{ color: "#4A403B", fontSize: 13, marginTop: 4 }}>{orderNum}</Text></View></View>
+    <View style={[styles.header, { paddingTop: SCREEN_TOP_SPACING }]}><Pressable accessibilityLabel="Back to orders" onPress={handleBack} style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} hitSlop={10}><BackArrowIcon color="#453332" /></Pressable><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.headerTitle}>Order Details</Text><Text style={{ color: "#000000", fontSize: 13, marginTop: 4 }}>{orderNum}</Text></View></View>
     {loading ? <ActivityIndicator color="#453332" /> : <View style={{ padding: 24, gap: 16 }}><Text accessibilityRole="alert">{loadError}</Text><Pressable onPress={() => { setLoading(true); void fetchOrderDetail(); }}><Text>Try again</Text></Pressable></View>}
   </SafeAreaView>;
 
@@ -215,10 +215,10 @@ export default function OrderDetailScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={{ flex: 1 }}>
         <View style={[styles.header, { paddingTop: SCREEN_TOP_SPACING }]}>
-          <Pressable accessibilityLabel="Back to orders" onPress={handleBack} style={styles.backBtn}><BackArrowIcon color="#453332" /></Pressable>
+          <Pressable accessibilityLabel="Back to orders" onPress={handleBack} style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} hitSlop={10}><BackArrowIcon color="#453332" /></Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.headerTitle}>Order Details</Text>
-            <Text style={{ color: "#4A403B", fontSize: 13, marginTop: 4 }}>{orderNum}</Text>
+            <Text style={{ color: "#000000", fontSize: 13, marginTop: 4 }}>{orderNum}</Text>
           </View>
         </View>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { width: "100%", maxWidth: 720, alignSelf: "center", paddingBottom: 40 }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#453332" />}>
@@ -234,15 +234,15 @@ export default function OrderDetailScreen() {
                   {index < stages.length - 1 ? <View style={{ width: 2, flex: 1, marginVertical: 4, backgroundColor: reached ? "#453332" : "#F9E8D3" }} /> : null}
                 </View>
                 <View style={{ flex: 1, minWidth: 0, paddingBottom: 18 }}>
-                  <Text style={{ color: "#4A403B", fontFamily: progressStep === stage.step ? "InstrumentSans-SemiBold" : "InstrumentSans-Medium", fontSize: 15, textAlign: "left" }}>{readyToWear ? READY_CUSTOMER_STAGES[index].label : stage.label}</Text>
-                  {readyToWear ? <Text style={{ color: "#4A403B", fontSize: 13, lineHeight: 19, marginTop: 4 }}>{READY_CUSTOMER_STAGES[index].desc}</Text> : null}
+                  <Text style={{ color: "#000000", fontFamily: progressStep === stage.step ? "InstrumentSans-SemiBold" : "InstrumentSans-Medium", fontSize: 15, textAlign: "left" }}>{readyToWear ? READY_CUSTOMER_STAGES[index].label : stage.label}</Text>
+                  {readyToWear ? <Text style={{ color: "#000000", fontSize: 13, lineHeight: 19, marginTop: 4 }}>{READY_CUSTOMER_STAGES[index].desc}</Text> : null}
                 </View>
               </View>;
             })}
           </View>
 
-          {readyToWear && nextReadyStatus ? <Text style={{ color: "#4A403B", fontSize: 13, marginBottom: 14 }}>Next: {nextReadyStatus.label}</Text> : null}
-          {!readyToWear ? <Text style={{ color: "#4A403B", fontSize: 13, lineHeight: 20, marginBottom: 14 }}>The assigned staff member updates custom-fit progress.</Text> : null}
+          {readyToWear && nextReadyStatus ? <Text style={{ color: "#000000", fontSize: 13, marginBottom: 14 }}>Next: {nextReadyStatus.label}</Text> : null}
+          {!readyToWear ? <Text style={{ color: "#000000", fontSize: 13, lineHeight: 20, marginBottom: 14 }}>The assigned staff member updates custom-fit progress.</Text> : null}
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Pressable accessibilityRole="button" onPress={advanceReadyOrder} disabled={!readyToWear || !nextReadyStatus || updatingStatus} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#453332", alignItems: "center", justifyContent: "center", opacity: !readyToWear || !nextReadyStatus || updatingStatus ? 0.5 : 1 }}>
               <Text style={{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14 }}>{updatingStatus ? "Updating..." : "Update"}</Text>
@@ -296,18 +296,18 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   headerSubtitle: {
     ...typeScale.caption,
-    color: "#4A403B",
+    color: "#404040",
     marginTop: 2,
   },
   invoiceHeaderBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 36,
     backgroundColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.08)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   heroTitleCol: {
     flex: 1,
@@ -356,12 +356,12 @@ const styles = StyleSheet.create({
   customerName: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#453332",
   },
   garmentTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#453332",
     marginTop: 2,
   },
   statusBadge: {
@@ -389,18 +389,18 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 10,
     letterSpacing: 0.8,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 4,
   },
   priceValue: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 22,
-    color: "#4A403B",
+    color: "#000000",
   },
   dateValue: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   card: {
     backgroundColor: "#FFFFFF",
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.08)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
@@ -426,13 +426,13 @@ const styles = StyleSheet.create({
     ...typeScale.sectionTitle,
     flexShrink: 1,
     textAlign: "left",
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 14,
   },
   unitBadge: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 10,
-    color: "#4A403B",
+    color: "#000000",
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -481,21 +481,21 @@ const styles = StyleSheet.create({
   stepNumText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 10,
-    color: "#4A403B",
+    color: "#000000",
   },
   stepLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 6,
     textAlign: "center",
   },
   stepLabelActive: {
-    color: "#4A403B",
+    color: "#000000",
     fontFamily: "InstrumentSans-SemiBold",
   },
   stepLabelCurrent: {
-    color: "#4A403B",
+    color: "#000000",
     fontFamily: "InstrumentSans-SemiBold",
   },
   infoRow: {
@@ -521,12 +521,12 @@ const styles = StyleSheet.create({
   infoFieldLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
   },
   infoFieldValue: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 2,
   },
   orderItemRow: {
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   itemSpecsRow: {
     flexDirection: "row",
@@ -564,17 +564,17 @@ const styles = StyleSheet.create({
   specBadgeText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
   },
   qtyText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   itemPriceText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 4,
   },
   measurementsGrid: {
@@ -593,12 +593,12 @@ const styles = StyleSheet.create({
   measurementKey: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   measurementVal: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 4,
   },
   actionContainer: {
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     backgroundColor: "#F96951",
-    borderRadius: 16,
+    borderRadius: 36,
     height: 52,
     flexDirection: "row",
     alignItems: "center",
@@ -621,6 +621,6 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#000000",
   },
 });

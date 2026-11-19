@@ -85,8 +85,8 @@ export default function StaffOrderDetailScreen() {
       <View style={styles.headerBar}>
         <Pressable
           onPress={() => router.back()}
-          style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}
-        >
+          style={state => [(({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
         <Text style={styles.headerTitleText}>Order Details</Text>
@@ -184,7 +184,7 @@ export default function StaffOrderDetailScreen() {
           }
           style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.85 : 1 }]}
         >
-          <Text style={styles.actionBtnText}>Update Order Progress</Text>
+          <Text style={[styles.actionBtnText, { color: "#000000" }]}>Update Order Progress</Text>
           <ArrowRight size={18} color="#FFFDF9" style={{ marginLeft: 8 }} />
         </Pressable> : null}
       </ScrollView>
@@ -211,12 +211,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitleText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 17, color: "#4A403B" },
+  headerTitleText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 17, color: "#453332" },
   scrollContent: { paddingHorizontal: 20, paddingVertical: 20, paddingBottom: 40 },
   heroCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 16,
     marginBottom: 16,
@@ -230,34 +230,34 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 14,
   },
-  avatarText: { fontFamily: "InstrumentSans-Bold", fontSize: 18, color: "#FFFDF9" },
+  avatarText: { fontFamily: "InstrumentSans-Bold", fontSize: 18, color: "#FFFFFF" },
   heroInfoCol: { flex: 1 },
-  customerNameText: { fontFamily: "InstrumentSans-Bold", fontSize: 18, color: "#4A403B" },
-  orderNumberText: { fontFamily: "InstrumentSans-Medium", fontSize: 13, color: "#4A403B", marginTop: 2 },
-  card: { backgroundColor: "#FFFDF9", borderRadius: 20, padding: 18, marginBottom: 16 },
+  customerNameText: { fontFamily: "InstrumentSans-Bold", fontSize: 18, color: "#000000" },
+  orderNumberText: { fontFamily: "InstrumentSans-Medium", fontSize: 13, color: "#000000", marginTop: 2 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, marginBottom: 16 },
   cardHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
-  cardHeadline: { fontFamily: "InstrumentSans-Bold", fontSize: 15, color: "#4A403B" },
-  statusBadge: { backgroundColor: "#FFFDF9", borderWidth: 1, borderColor: "#453332", paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
-  statusBadgeText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 12, color: "#4A403B" },
+  cardHeadline: { fontFamily: "InstrumentSans-Bold", fontSize: 15, color: "#000000" },
+  statusBadge: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#453332", paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
+  statusBadgeText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 12, color: "#000000" },
   progressTrack: { height: 8, backgroundColor: "rgba(43, 43, 43,0.06)", borderRadius: 4, overflow: "hidden", marginBottom: 6 },
-  progressFill: { height: "100%", backgroundColor: "#453332", borderRadius: 4 },
-  percentSubtext: { fontFamily: "InstrumentSans-Medium", fontSize: 12, color: "#4A403B" },
-  garmentTitle: { fontFamily: "InstrumentSans-SemiBold", fontSize: 16, color: "#4A403B", marginBottom: 8 },
+  progressFill: { height: "100%", backgroundColor: "#F1E194", borderRadius: 4 },
+  percentSubtext: { fontFamily: "InstrumentSans-Medium", fontSize: 12, color: "#404040" },
+  garmentTitle: { fontFamily: "InstrumentSans-SemiBold", fontSize: 16, color: "#453332", marginBottom: 8 },
   phoneRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  phoneText: { fontFamily: "InstrumentSans-Medium", fontSize: 13, color: "#4A403B" },
+  phoneText: { fontFamily: "InstrumentSans-Medium", fontSize: 13, color: "#000000" },
   measurementsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  measurementItem: { width: "47%", backgroundColor: "#FFFDF9", borderRadius: 12, padding: 10 },
-  measurementLabel: { fontFamily: "InstrumentSans-SemiBold", fontSize: 11, color: "#4A403B", marginBottom: 2 },
-  measurementVal: { fontFamily: "InstrumentSans-Bold", fontSize: 15, color: "#4A403B" },
-  noMeasurementsText: { fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#4A403B", fontStyle: "italic", lineHeight: 20 },
+  measurementItem: { width: "47%", backgroundColor: "#FFFFFF", borderRadius: 12, padding: 10 },
+  measurementLabel: { fontFamily: "InstrumentSans-SemiBold", fontSize: 11, color: "#000000", marginBottom: 2 },
+  measurementVal: { fontFamily: "InstrumentSans-Bold", fontSize: 15, color: "#000000" },
+  noMeasurementsText: { fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#000000", fontStyle: "italic", lineHeight: 20 },
   actionBtn: {
     backgroundColor: "#F96951",
     height: 52,
-    borderRadius: 16,
+    borderRadius: 36,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 10,
   },
-  actionBtnText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#FFFDF9" },
+  actionBtnText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#000000" },
 });

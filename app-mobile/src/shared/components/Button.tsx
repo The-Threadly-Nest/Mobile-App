@@ -5,13 +5,13 @@ import { Text } from "@/shared/components/Typography";
 type Variant = "primary" | "secondary" | "accent";
 
 const styles: Record<Variant, { container: string; text: string }> = {
-  primary: { container: "bg-tomato", text: "text-white" },
-  secondary: { container: "bg-white border border-tomato", text: "text-black" },
-  accent: { container: "bg-tomato", text: "text-white" },
+  primary: { container: "bg-tomato", text: "text-black" },
+  secondary: { container: "bg-mocha", text: "text-white" },
+  accent: { container: "bg-white border border-mocha", text: "text-mocha" },
 };
 
 /**
- * All app typography uses Instrument Sans. Buttons use its semibold weight.
+ * Functional button labels use Instrument Sans Semibold.
  */
 export function Button({
   label,
@@ -24,13 +24,13 @@ export function Button({
   return (
     <Pressable
       disabled={disabled || loading}
-      className={`${s.container} rounded-pill py-4 px-6 items-center justify-center w-full ${disabled ? "opacity-40" : ""}`}
+      className={`${disabled ? "bg-grey300" : s.container} rounded-[36px] py-4 px-6 items-center justify-center w-full`}
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "secondary" ? "#453332" : "#FFFDF9"} />
+        <ActivityIndicator color={variant === "secondary" ? "#FFFFFF" : "#000000"} />
       ) : (
-        <Text className={`${s.text} font-body-semibold text-base`}>{label}</Text>
+        <Text className={`${disabled ? "text-charcoal" : s.text} font-body-semibold text-base`}>{label}</Text>
       )}
     </Pressable>
   );

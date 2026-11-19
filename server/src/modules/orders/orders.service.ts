@@ -110,6 +110,48 @@ function snapshotImage(snapshot: unknown): string {
 export class OrdersService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
 
+  async postExistingMeasurements(input: OrdersInput<"postExistingMeasurements">) {
+    const userId = input.authUserId!;
+    const requestKey = readIdempotencyKey(input.headers);
+    if (!requestKey) throw new BadRequestError("Please confirm your order again.");
+    const idempotencyKey = `measurements:${userId}:${requestKey}`;
+    const item = await this.database.client.catalogItem.findUnique({ where: { id: input.body.catalogItemId } });
+    if (!item || item.fulfillmentType !== "custom_fit") throw new BadRequestError("Choose an available custom-fit item.");
+    const findPrior = () => this.database.client.order.findFirst({ where: { fashionHouseId: item.fashionHouseId, idempotencyKey, customer: { userId } } });
+    const prior = await findPrior();
+    if (prior) {
+      if (!Array.isArray(prior.items) || !prior.items.some(line => line && typeof line === "object" && !Array.isArray(line) && line.catalogItemId === item.id)) throw new ConflictError("This order request was already used for a different item. Please reopen the item.");
+      return result(prior, 200);
+    }
+    let order;
+    try {
+      order = await this.database.client.$transaction(async tx => {
+        const customer = await tx.customer.findFirst({
+          where: { userId, fashionHouseId: item.fashionHouseId, status: "active", measurements: { some: {} } },
+          orderBy: { updatedAt: "desc" }, include: { measurements: { orderBy: [{ recordedAt: "desc" }, { id: "desc" }] } },
+        });
+        if (!customer) throw new BadRequestError("This fashion house has no saved measurements linked to your account. Book a measurement appointment or ask the admin to link your record.");
+        const seen = new Set<string>();
+        const measurements = customer.measurements.filter(row => { if (seen.has(row.field)) return false; seen.add(row.field); return true; }).map(row => ({ field: row.field, value: row.value, unit: row.unit, recordedAt: row.recordedAt.toISOString() }));
+        const created = await tx.order.create({ data: {
+          fashionHouseId: item.fashionHouseId, customerId: customer.id, itemName: item.name,
+          price: item.priceFrom ?? 0, status: "order_placed", idempotencyKey,
+          items: [{ catalogItemId: item.id, name: item.name, imageUrl: item.imageUrl, quantity: 1, unitPrice: item.priceFrom ?? 0, fulfillmentType: "custom_fit", measurementSource: "saved", measurements }],
+        } });
+        await tx.directMessage.create({ data: {
+          fashionHouseId: item.fashionHouseId, customerId: userId, senderId: userId, senderRole: "customer",
+          text: `I placed order ${generateOrderNumberServer(created.id)} for ${item.name} using my saved measurements with your fashion house. Please confirm the fit, details and final price with me here.`,
+        } });
+        return created;
+      });
+    } catch (error) {
+      if (isUniqueConstraintError(error)) { const existing = await findPrior(); if (existing) return result(existing, 200); }
+      throw error;
+    }
+    void sendNotificationToAdmin(item.fashionHouseId, "New custom-fit order", `A returning customer ordered ${item.name} using saved measurements. Open their chat to clarify the details.`, { screen: "orders", orderId: order.id, senderId: userId });
+    return result(order, 201);
+  }
+
   async postMeasurementBooking(input: OrdersInput<"postMeasurementBooking">) {
     const customerId = input.authUserId!;
     const idempotencyKey = readIdempotencyKey(input.headers);
@@ -641,6 +683,16 @@ export class OrdersService {
     }
 
     let measurements = order.customer.measurements || [];
+    // Keep the exact saved fit used when ordering, even after later edits.
+    if (Array.isArray(order.items)) {
+      const saved = order.items.find(line => line && typeof line === "object" && !Array.isArray(line) && line.measurementSource === "saved");
+      if (saved && typeof saved === "object" && !Array.isArray(saved) && Array.isArray(saved.measurements)) {
+        measurements = saved.measurements.flatMap((row, index) => {
+          if (!row || typeof row !== "object" || Array.isArray(row) || typeof row.field !== "string" || typeof row.value !== "number" || typeof row.unit !== "string" || typeof row.recordedAt !== "string") return [];
+          return [{ id: `snapshot-${index}`, customerId: order.customerId, field: row.field, value: row.value, unit: row.unit, recordedAt: new Date(row.recordedAt) }];
+        });
+      }
+    }
 
     return {
       ...order,
@@ -711,6 +763,9 @@ export class OrdersService {
     }
 
     const readyToWear = isReadyOrder(order.items);
+    if (input.authRole === "admin" && !readyToWear && !["declined", "cancelled"].includes(status)) {
+      return rejectRequest({ error: "The assigned staff member updates custom-fit production progress." }, 403);
+    }
     if (input.authRole === "staff" && (readyToWear || order.staffId !== input.authUserId)) {
       return rejectRequest({ error: "You can update only custom-fit orders assigned to you." }, 403);
     }

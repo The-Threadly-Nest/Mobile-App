@@ -128,8 +128,8 @@ export default function AssignStaffScreen() {
         <View style={styles.header}>
           <Pressable
             onPress={() => router.push("/(admin)/escalations" as any)}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
           <Text style={styles.headerTitle}>Assign Staff</Text>
@@ -228,7 +228,7 @@ export default function AssignStaffScreen() {
               { opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={styles.confirmBtnText}>{saving ? "Assigning…" : "Confirm Assignment"}</Text>
+            <Text style={[styles.confirmBtnText, { color: "#000000" }]}>{saving ? "Assigning…" : "Confirm Assignment"}</Text>
           </Pressable>
         </View>
       </View>
@@ -268,11 +268,11 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
   },
   subtitle: {
     ...typeScale.caption,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 20,
     paddingHorizontal: 2,
   },
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   sectionCard: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 16,
     marginBottom: 16,
@@ -295,13 +295,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#4A403B",
+    color: "#453332",
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.2)",
     paddingHorizontal: 14,
@@ -310,14 +310,14 @@ const styles = StyleSheet.create({
   currencyPrefix: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     marginRight: 6,
   },
   priceInput: {
     flex: 1,
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
   },
   measurementsGrid: {
     flexDirection: "row",
@@ -329,25 +329,25 @@ const styles = StyleSheet.create({
   measLabel: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 4,
   },
   measInput: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.2)",
     height: 44,
     paddingHorizontal: 10,
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
   },
   selectTailorHeadline: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 4,
     marginBottom: 14,
   },
@@ -361,11 +361,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   cardSelected: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderColor: "rgba(69, 51, 50, 0.5)",
   },
   cardUnselected: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderColor: "rgba(69, 51, 50, 0.15)",
   },
   avatar: {
@@ -380,18 +380,18 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   tailorName: {
     flex: 1,
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
   },
   ordersCount: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   bottomBar: {
     paddingTop: 8,
@@ -402,14 +402,14 @@ const styles = StyleSheet.create({
     maxWidth: 380,
     alignSelf: "center",
     height: 58,
-    borderRadius: 29,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
   },
   confirmBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.2,
   },
 });

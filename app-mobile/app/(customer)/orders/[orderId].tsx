@@ -166,8 +166,8 @@ export default function CustomerOrderDetailScreen() {
       <View style={styles.headerBar}>
         <Pressable
           onPress={handleBack}
-          style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 }]}
-        >
+          style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
         <Text style={styles.headerTitle}>Order Tracking</Text>
@@ -193,15 +193,15 @@ export default function CustomerOrderDetailScreen() {
               <View
                 style={[
                   styles.orderBadge,
-                  isDeclined && { borderColor: "#453332", backgroundColor: "#FFFDF9" },
-                  isCancelled && { borderColor: "#453332", backgroundColor: "#FFFDF9" },
+                  isDeclined && { borderColor: "#453332", backgroundColor: "#FFFFFF" },
+                  isCancelled && { borderColor: "#453332", backgroundColor: "#FFFFFF" },
                 ]}
               >
                 <Text
                   style={[
                     styles.orderBadgeText,
                     isDeclined && { color: "#F96951" },
-                    isCancelled && { color: "#4A403B" },
+                    isCancelled && { color: "#000000" },
                   ]}
                 >
                   {orderNumber}
@@ -220,7 +220,7 @@ export default function CustomerOrderDetailScreen() {
                 style={[
                   styles.dateText,
                   isDeclined && { color: "#F96951", fontFamily: "InstrumentSans-SemiBold" },
-                  isCancelled && { color: "#4A403B", fontFamily: "InstrumentSans-SemiBold" },
+                  isCancelled && { color: "#000000", fontFamily: "InstrumentSans-SemiBold" },
                 ]}
                 numberOfLines={1}
               >
@@ -297,7 +297,7 @@ export default function CustomerOrderDetailScreen() {
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={styles.stepLabel}>{item.quantity} × {item.name}</Text>
                   <Text style={styles.stepDesc}>{[item.selectedSize && `Size: ${item.selectedSize}`, item.selectedColor && `Color: ${item.selectedColor}`].filter(Boolean).join(" · ")}</Text>
-                  {item.unitPrice ? <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#4A403B" }}>{`₦${Number(item.unitPrice).toLocaleString()}`}</Text> : null}
+                  {item.unitPrice ? <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>{`₦${Number(item.unitPrice).toLocaleString()}`}</Text> : null}
                 </View>
               </View>
             ))}
@@ -335,7 +335,7 @@ export default function CustomerOrderDetailScreen() {
             ]}
           >
             <MessageCircle size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-            <Text style={styles.pillBtnText}>Message</Text>
+            <Text style={[styles.pillBtnText, { color: "#000000" }]}>Message</Text>
           </Pressable>
 
           {!isEnded && !completed && (readyToWear ? activeStageIdx === 0 : activeStageIdx < 3) && (
@@ -352,7 +352,7 @@ export default function CustomerOrderDetailScreen() {
               ) : (
                 <>
                   <XCircle size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-                  <Text style={styles.pillBtnText}>Cancel Order</Text>
+                  <Text style={[styles.pillBtnText, { color: "#000000" }]}>Cancel Order</Text>
                 </>
               )}
             </Pressable>
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "center",
   },
-  headerTitle: { ...typeScale.pageTitle, fontFamily: "InstrumentSans-Medium", color: "#4A403B" },
+  headerTitle: { ...typeScale.pageTitle, fontFamily: "InstrumentSans-Medium", color: "#453332" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   heroSection: {
     paddingBottom: 20,
@@ -394,18 +394,18 @@ const styles = StyleSheet.create({
   compactContent: { flex: 1, marginLeft: 16, justifyContent: "center", gap: 9 },
   badgeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   orderBadge: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     paddingHorizontal: 10,
     paddingVertical: 3.5,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "#453332",
   },
-  orderBadgeText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 11, color: "#4A403B" },
-  fhNameText: { fontFamily: "InstrumentSans-Medium", fontSize: 13, color: "#4A403B", flexShrink: 1, marginLeft: 6 },
-  garmentTitleText: { fontFamily: "InstrumentSans-Medium", fontSize: 17, lineHeight: 22, color: "#4A403B" },
+  orderBadgeText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 11, color: "#000000" },
+  fhNameText: { fontFamily: "InstrumentSans-Medium", fontSize: 13, color: "#000000", flexShrink: 1, marginLeft: 6 },
+  garmentTitleText: { fontFamily: "InstrumentSans-Medium", fontSize: 17, lineHeight: 22, color: "#453332" },
   dateRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  dateText: { fontFamily: "InstrumentSans-Medium", fontSize: 12.5, lineHeight: 17, color: "#4A403B", flexShrink: 1 },
+  dateText: { fontFamily: "InstrumentSans-Medium", fontSize: 12.5, lineHeight: 17, color: "#000000", flexShrink: 1 },
   progressSection: {
     marginBottom: 24,
   },
@@ -415,22 +415,22 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 16,
   },
-  cardHeadline: { fontFamily: "InstrumentSans-Regular", fontSize: 20, color: "#4A403B" },
+  cardHeadline: { fontFamily: "InstrumentSans-Regular", fontSize: 20, color: "#000000" },
   timelineContainer: { paddingLeft: 4 },
   stepRow: { flexDirection: "row", minHeight: 52 },
   indicatorCol: { alignItems: "center", width: 26, marginRight: 12 },
   circle: { width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   circleDone: { backgroundColor: "#453332" },
   circlePending: { backgroundColor: "#F0EDE8" },
-  circleNumber: { fontFamily: "InstrumentSans-SemiBold", fontSize: 10, color: "#4A403B" },
+  circleNumber: { fontFamily: "InstrumentSans-SemiBold", fontSize: 10, color: "#000000" },
   connector: { width: 2, flex: 1, marginVertical: 3 },
   connectorDone: { backgroundColor: "#453332" },
   connectorPending: { backgroundColor: "#F0EDE8" },
   stepInfoCol: { flex: 1, paddingBottom: 14 },
-  stepLabel: { fontFamily: "InstrumentSans-Medium", fontSize: 13.5, color: "#4A403B" },
-  stepLabelCurrent: { color: "#4A403B", fontFamily: "InstrumentSans-SemiBold" },
-  stepLabelPending: { color: "#4A403B" },
-  stepDesc: { fontFamily: "InstrumentSans-Regular", fontSize: 11.5, color: "#4A403B", marginTop: 1 },
+  stepLabel: { fontFamily: "InstrumentSans-Medium", fontSize: 13.5, color: "#000000" },
+  stepLabelCurrent: { color: "#000000", fontFamily: "InstrumentSans-SemiBold" },
+  stepLabelPending: { color: "#000000" },
+  stepDesc: { fontFamily: "InstrumentSans-Regular", fontSize: 11.5, color: "#000000", marginTop: 1 },
   actionButtonRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   pillBtn: {
     flex: 1,
     height: 52,
-    borderRadius: 999,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     flexDirection: "row",
     alignItems: "center",
@@ -455,13 +455,13 @@ const styles = StyleSheet.create({
   pillBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14.5,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   pillBtnSecondary: {
     flex: 1,
     height: 52,
     borderRadius: 999,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1.5,
     borderColor: "rgba(69, 51, 50, 0.25)",
     flexDirection: "row",
@@ -471,6 +471,6 @@ const styles = StyleSheet.create({
   pillBtnSecondaryText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14.5,
-    color: "#4A403B",
+    color: "#000000",
   },
 });

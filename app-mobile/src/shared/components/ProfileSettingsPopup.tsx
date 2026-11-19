@@ -29,10 +29,10 @@ export function ProfileSettingsPopup({ visible, onClose, children }: {
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(43, 43, 43,0.6)" },
   container: { flex: 1, padding: 16, alignItems: "center", justifyContent: "center" },
-  card: { width: "100%", maxWidth: 440, maxHeight: "100%", flexShrink: 1, backgroundColor: "#FFFDF9", borderRadius: 24, padding: 20, borderWidth: 1, borderColor: "#453332" },
+  card: { width: "100%", maxWidth: 440, maxHeight: "100%", flexShrink: 1, backgroundColor: "#FFFFFF", borderRadius: 24, padding: 20, borderWidth: 1, borderColor: "#453332" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingBottom: 12, borderBottomWidth: 0, borderBottomColor: "#453332" },
   heading: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontFamily: "InstrumentSans-Regular", fontSize: 20, color: "#4A403B" },
-  close: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#F9E8D3", alignItems: "center", justifyContent: "center" },
+  title: { fontFamily: "InstrumentSans-Regular", fontSize: 20, color: "#453332" },
+  close: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   body: { flex: 1, minHeight: 0, paddingTop: 16 },
 });

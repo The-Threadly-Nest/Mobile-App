@@ -1,4 +1,4 @@
-import { catalogCheckoutSchema, updateOrderStatusSchema, measurementBookingSchema } from "../../schemas/orders.schema";
+import { catalogCheckoutSchema, updateOrderStatusSchema, measurementBookingSchema, existingMeasurementsOrderSchema } from "../../schemas/orders.schema";
 import { collectionPaginationSchema } from "../../schemas/pagination.schema";
 import type { ValidatedInput } from "../../core/http/endpoint-input";
 import { manualOrderSchema, assignOrderSchema } from "../../schemas/endpoint-bodies.schema";
@@ -7,6 +7,7 @@ export const ordersInputs = {
   getMyOrders: { query: collectionPaginationSchema },
   postCatalogCheckout: { body: catalogCheckoutSchema },
   postMeasurementBooking: { body: measurementBookingSchema },
+  postExistingMeasurements: { body: existingMeasurementsOrderSchema },
   postMyOrders: {},
   getTrackById: {},
   postTrackByIdCancel: {},

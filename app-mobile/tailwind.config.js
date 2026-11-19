@@ -5,26 +5,25 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        charcoal: "#2B2B2B",
+        charcoal: "#404040",
         tomato: "#F96951",
         mocha: "#453332",
-        white: "#FFFDF9",
+        white: "#FFFFFF",
         // Legacy utility aliases stay compatible, using only the brand palette.
-        cream: "#F9E8D3",
+        cream: "#FFFFFF",
         oxblood: "#453332",
-        gold: "#453332",
+        gold: "#F1E194",
         ink: "#453332",
-        grey100: "#FFFDF9",
-        grey300: "#FFFDF9",
+        grey100: "#FFFFFF",
+        grey300: "#DFDFDF",
         grey500: "#453332",
         grey700: "#453332",
       },
-      // Soften text-black without changing black backgrounds, borders or shadows.
-      textColor: { black: "#4A403B", charcoal: "#4A403B" },
+      textColor: { black: "#000000", charcoal: "#404040" },
       fontFamily: {
-        // Preserve existing utility names while using one font family everywhere.
-        display: ["InstrumentSans-Regular"],
-        "display-regular": ["InstrumentSans-Regular"],
+        // Preserve utility names while separating editorial and functional text.
+        display: ["Fraunces-SemiBold"],
+        "display-regular": ["Fraunces-Regular"],
         // Body, buttons, labels, forms, chat — everything small/dense
         body: ["InstrumentSans-Regular"],
         "body-medium": ["InstrumentSans-Medium"],

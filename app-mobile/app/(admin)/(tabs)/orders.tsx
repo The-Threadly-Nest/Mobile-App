@@ -269,10 +269,10 @@ export default function AdminOrdersScreen() {
                 ]}
               >
                 <Text
-                  style={[
+                  style={[[
                     styles.filterChipText,
                     isActive ? styles.filterChipTextActive : styles.filterChipTextInactive,
-                  ]}
+                  ], { color: "#000000" }]}
                 >
                   {tab}
                 </Text>
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 32,
-    color: "#4A403B",
+    color: "#453332",
   },
   filterContainer: {
     marginBottom: 16,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(69, 51, 50, 0.3)",
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: 36,
   },
   filterChipActive: {
     backgroundColor: "#F96951",
@@ -421,10 +421,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   filterChipTextActive: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   filterChipTextInactive: {
-    color: "#4A403B",
+    color: "#404040",
   },
   list: {
     paddingHorizontal: 24,
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     flexDirection: "row",
     alignItems: "center",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
     shadowRadius: 10,
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   cardBody: {
     flex: 1,
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
   customerName: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     flex: 1,
     marginRight: 8,
   },
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   orderNumber: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 2,
     marginBottom: 6,
   },
@@ -496,14 +496,14 @@ const styles = StyleSheet.create({
   itemText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     flex: 1,
     marginRight: 8,
   },
   assignedText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   empty: {
     alignItems: "center",
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 17,
     textAlign: "center",
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 6,
   },
   emptySubText: {
@@ -525,6 +525,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
     textAlign: "center",
-    color: "#4A403B",
+    color: "#000000",
   },
 });

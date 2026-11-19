@@ -23,7 +23,7 @@ interface CustomerRecord {
 export default function CustomersScreen() {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
-  const { showAlert } = useAppAlert();
+  const { showAlert, showConfirm } = useAppAlert();
   const token = useAuthStore((s) => s.token);
   const role = useAuthStore((s) => s.role);
   const email = useAuthStore((s) => s.email);
@@ -107,7 +107,7 @@ export default function CustomersScreen() {
     setModalVisible(false);
     router.push({
       pathname: "/(admin)/measurements/new",
-      params: { customerName: name },
+      params: { customerName: name, customerId: selectedCustomer.id !== selectedCustomer.userId ? selectedCustomer.id : undefined },
     } as any);
   };
 
@@ -118,12 +118,12 @@ export default function CustomersScreen() {
         <View style={styles.header}>
           <Pressable
             onPress={() => router.push("/(admin)/settings" as any)}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
           <Text style={styles.headerTitle}>Customers</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Add customer and measurements" onPress={() => router.push({ pathname: "/(admin)/measurements/new", params: { standalone: "true" } } as any)} style={{ marginLeft: "auto", minHeight: 44, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "#F96951", flexDirection: "row", alignItems: "center", gap: 6 }}><Plus size={18} color="#FFFFFF" /><Text style={{ fontFamily: "InstrumentSans-SemiBold", color: "#FFFFFF", fontSize: 13 }}>Add customer</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add customer and measurements" onPress={() => router.push({ pathname: "/(admin)/measurements/new", params: { standalone: "true" } } as any)} style={{ marginLeft: "auto", minHeight: 44, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "#F96951", flexDirection: "row", alignItems: "center", gap: 6 }}><Plus size={18} color="#FFFFFF" /><Text style={[{ fontFamily: "InstrumentSans-SemiBold", color: "#FFFFFF", fontSize: 13 }, { color: "#000000" }]}>Add customer</Text></Pressable>
         </View>
 
         {/* Search Bar matching mockup */}
@@ -243,6 +243,21 @@ export default function CustomersScreen() {
             )}
 
             {/* Action Buttons */}
+            {selectedCustomer && !selectedCustomer.userId ? <Pressable style={{ padding: 14 }} onPress={() => {
+              const customer = selectedCustomer;
+              showConfirm("Link customer account", "Enter this customer's verified app email. Their saved measurements and orders will become visible to that account. Confirm the address with the customer first.", {
+                inputLabel: "Customer email", confirmLabel: "Link account",
+                onInputConfirm: async email => {
+                  try {
+                    const linked = await apiFetch<{ userId: string }>(`/api/customers/${customer.id}/link-account`, { method: "POST", body: JSON.stringify({ email: email.trim() }), silent: true });
+                    const updated = { ...customer, userId: linked.userId };
+                    setSelectedCustomer(updated);
+                    setCustomers(rows => rows.map(row => row.id === customer.id ? updated : row));
+                    showAlert("Account linked", "The customer can now see their saved measurements.");
+                  } catch (error) { showAlert("Couldn't link account", error instanceof Error ? error.message : "Please try again."); }
+                },
+              });
+            }}><Text>Link to registered customer account</Text></Pressable> : null}
             <Pressable
               onPress={() => {
                 setModalVisible(false);
@@ -257,7 +272,7 @@ export default function CustomersScreen() {
               ]}
             >
               <MessageSquare size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-              <Text style={styles.measActionBtnText}>Chat with {selectedCustomer?.name || "Customer"}</Text>
+              <Text style={[styles.measActionBtnText, { color: "#000000" }]}>Chat with {selectedCustomer?.name || "Customer"}</Text>
             </Pressable>
 
             <Pressable
@@ -268,7 +283,7 @@ export default function CustomersScreen() {
               ]}
             >
               <Ruler size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-              <Text style={styles.measActionBtnText}>Take / Edit Measurements</Text>
+              <Text style={[styles.measActionBtnText, { color: "#000000" }]}>Take / Edit Measurements</Text>
             </Pressable>
 
             {selectedCustomer && (
@@ -295,7 +310,7 @@ export default function CustomersScreen() {
                   { backgroundColor: selectedCustomer.status === "inactive" ? "#F96951" : "#F96951", opacity: pressed ? 0.85 : 1 },
                 ]}
               >
-                <Text style={styles.measActionBtnText}>
+                <Text style={[styles.measActionBtnText, { color: "#000000" }]}>
                   {selectedCustomer.status === "inactive" ? "Set Account to Active" : "Mark Account as Inactive"}
                 </Text>
               </Pressable>
@@ -339,12 +354,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   searchBar: {
     height: 54,
-    borderRadius: 27,
+    borderRadius: 36,
     backgroundColor: "#FFFFFF",
     flexDirection: "row",
     alignItems: "center",
@@ -362,7 +377,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 18,
     marginBottom: 16,
@@ -428,7 +443,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalCard: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 24,
@@ -442,7 +457,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#453332",
   },
   statBox: {
     flexDirection: "row",
@@ -471,6 +486,6 @@ const styles = StyleSheet.create({
   measActionBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#FFFDF9",
+    color: "#000000",
   },
 });

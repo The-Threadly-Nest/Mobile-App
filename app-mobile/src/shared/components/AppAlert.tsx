@@ -93,7 +93,7 @@ export default function AppAlert() {
 
             <Text style={[styles.title, isCartAlert && styles.centeredText]}>{payload.title}</Text>
             <Text style={[styles.message, isCartAlert && styles.centeredText]}>{payload.message}</Text>
-            {payload.inputLabel && <TextInput accessibilityLabel={payload.inputLabel} placeholder={payload.inputLabel} value={input} onChangeText={setInput} maxLength={500} multiline style={{ minHeight: 80, maxHeight: 140, borderWidth: 1, borderColor: "#453332", borderRadius: 14, padding: 12, marginBottom: 16, color: "#4A403B", backgroundColor: "#FFFFFF", textAlignVertical: "top" }} />}
+            {payload.inputLabel && <TextInput accessibilityLabel={payload.inputLabel} placeholder={payload.inputLabel} value={input} onChangeText={setInput} maxLength={500} multiline style={{ minHeight: 80, maxHeight: 140, borderWidth: 1, borderColor: "#453332", borderRadius: 14, padding: 12, marginBottom: 16, color: "#000000", backgroundColor: "#FFFFFF", textAlignVertical: "top" }} />}
 
             <View style={[styles.actions, isConfirm && styles.actionsRow, stackActions && styles.actionsStack]}>
               {isConfirm && (
@@ -119,7 +119,7 @@ export default function AppAlert() {
                 disabled={Boolean(payload.inputLabel) && input.trim().length < 3}
                 onPress={() => close(payload.onInputConfirm ? () => payload.onInputConfirm!(input.trim()) : payload.onConfirm)}
               >
-                <Text style={styles.confirmText}>{payload.confirmLabel ?? "OK"}</Text>
+                <Text style={[styles.confirmText, { color: "#000000" }]}>{payload.confirmLabel ?? "OK"}</Text>
               </Pressable>
             </View>
           </View>
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 360,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     overflow: "hidden",
     shadowColor: "#453332",
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     borderRadius: 29,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#453332",
     marginBottom: 10,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 8,
   },
   message: {
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 24,
+    borderRadius: 36,
     borderWidth: 1.5,
     borderColor: "rgba(69, 51, 50, 0.3)",
   },
@@ -223,19 +223,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   confirmBtn: {
     backgroundColor: "#F96951",
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 24,
+    borderRadius: 36,
   },
   confirmText: {
     textAlign: "center",
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.5,
   },
   actionsStack: { flexDirection: "column-reverse", alignItems: "stretch" },

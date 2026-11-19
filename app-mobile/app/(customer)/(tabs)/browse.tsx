@@ -217,7 +217,7 @@ export default function BrowseScreen() {
           </Pressable>
         </View>
 
-        {!offline && notificationsError ? <Text style={{ color: "#4A403B", fontSize: 12, marginBottom: 12 }}>{notificationsError}</Text> : null}
+        {!offline && notificationsError ? <Text style={{ color: "#000000", fontSize: 12, marginBottom: 12 }}>{notificationsError}</Text> : null}
         {/* Search & Filter Bar */}
         <View style={styles.searchBarRow}>
           <View style={styles.searchInputWrapper}>
@@ -259,7 +259,7 @@ export default function BrowseScreen() {
             <Text style={styles.sectionTitle}>Fashion Houses</Text>
             <Pressable onPress={() => router.push("/(customer)/fashion-houses")}><Text style={styles.viewAllText}>View All</Text></Pressable>
           </View>
-          {!offline && housesError ? <Text style={{ color: "#F96951", marginBottom: 12 }}>{housesError}</Text> : !offline && !fashionHouses.length && !loading ? <Text style={{ color: "#4A403B", marginBottom: 12 }}>No fashion houses are available yet.</Text> : null}
+          {!offline && housesError ? <Text style={{ color: "#F96951", marginBottom: 12 }}>{housesError}</Text> : !offline && !fashionHouses.length && !loading ? <Text style={{ color: "#000000", marginBottom: 12 }}>No fashion houses are available yet.</Text> : null}
           <ScrollView
             ref={fashionHouseScrollRef}
             horizontal
@@ -328,7 +328,7 @@ export default function BrowseScreen() {
         </View>
         {loading && <ActivityIndicator color="#453332" />}
         {!offline && error ? <Pressable onPress={() => void loadCatalog()}><Text style={{ color: "#F96951", paddingVertical: 12 }}>{error} Tap to retry.</Text></Pressable> : null}
-        {!offline && !loading && !error && filteredRecommend.length === 0 && <Text style={{ color: "#4A403B", paddingVertical: 20 }}>No catalog items match yet. Try another category or check back soon.</Text>}
+        {!offline && !loading && !error && filteredRecommend.length === 0 && <Text style={{ color: "#000000", paddingVertical: 20 }}>No catalog items match yet. Try another category or check back soon.</Text>}
         <View style={styles.gridContainer}>
           {filteredRecommend.map((item) => (
             <Pressable
@@ -382,7 +382,7 @@ export default function BrowseScreen() {
           ))}
         </View>
 
-        {nextPage && <Pressable disabled={refreshing} onPress={() => void loadCatalog(nextPage)} style={{ padding: 16, alignItems: "center" }}><Text style={{ color: "#4A403B" }}>{refreshing ? "Loading..." : "Load more items"}</Text></Pressable>}
+        {nextPage && <Pressable disabled={refreshing} onPress={() => void loadCatalog(nextPage)} style={{ padding: 16, alignItems: "center" }}><Text style={{ color: "#000000" }}>{refreshing ? "Loading..." : "Load more items"}</Text></Pressable>}
       </ScrollView>
 
       <CatalogFilters visible={filtersVisible} onClose={() => { setFiltersVisible(false); scrollRef.current?.scrollTo({ y: catalogOffset.current, animated: true }); }} type={fulfillmentFilter} onTypeChange={setFulfillmentFilter} sort={sort} onSortChange={setSort} />
@@ -409,25 +409,25 @@ const styles = StyleSheet.create({
   greetingSub: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 2,
   },
   greetingName: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 26,
-    color: "#4A403B",
+    color: "#000000",
   },
   bellButton: {
     position: "relative",
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 36,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.06)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOpacity: 0.06,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
@@ -445,10 +445,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
-    borderColor: "#FFFDF9",
+    borderColor: "#FFFFFF",
   },
   unreadBadgeText: {
-    color: "#FFFDF9",
+    color: "#453332",
     fontSize: 12,
     fontFamily: "InstrumentSans-Bold",
   },
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   avatarInitial: {
-    color: "#FFFDF9",
+    color: "#404040",
     fontFamily: "InstrumentSans-Bold",
     fontSize: 14,
   },
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 36,
     paddingHorizontal: 16,
     height: 48,
     gap: 8,
@@ -499,13 +499,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
     height: "100%",
   },
   filterBtn: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -527,11 +527,11 @@ const styles = StyleSheet.create({
   bannerTitle: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 18,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   bannerSubtitle: {
     ...typeScale.caption,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   shopNowBtn: {
     minWidth: 110,
@@ -539,8 +539,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexShrink: 0,
-    backgroundColor: "#FFFDF9",
-    borderRadius: 999,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 36,
     paddingVertical: 6,
     paddingHorizontal: 14,
     alignSelf: "flex-start",
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
   shopNowText: {
     flexShrink: 0,
     ...typeScale.button,
-    color: "#4A403B",
+    color: "#453332",
   },
   bannerImageWrapper: {
     flex: 0.9,
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#4A403B",
+    color: "#000000",
   },
   viewAllText: {
     fontFamily: "InstrumentSans-Medium",
@@ -598,11 +598,11 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     borderWidth: 1.5,
     borderColor: "rgba(69, 51, 50, 0.12)",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -615,18 +615,18 @@ const styles = StyleSheet.create({
   fallbackLogo: {
     width: "100%",
     height: "100%",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
   fallbackInitial: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 22,
-    color: "#4A403B",
+    color: "#000000",
   },
   fashionHouseName: {
     ...typeScale.compactLabel,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
     marginTop: 6,
     maxWidth: 68,
@@ -645,10 +645,10 @@ const styles = StyleSheet.create({
   productImageContainer: {
     width: 156,
     height: 206,
-    borderRadius: 14,
+    borderRadius: 8,
     overflow: "hidden",
     position: "relative",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
   },
   productImage: {
     width: "100%",
@@ -660,11 +660,11 @@ const styles = StyleSheet.create({
     right: 10,
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   discountText: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     fontSize: 9,
     fontFamily: "InstrumentSans-Bold",
   },
@@ -696,7 +696,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   featuredText: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     fontSize: 8,
     fontFamily: "InstrumentSans-Bold",
   },
@@ -705,11 +705,11 @@ const styles = StyleSheet.create({
   },
   productName: {
     ...typeScale.productName,
-    color: "#4A403B",
+    color: "#000000",
   },
   productPrice: {
     ...typeScale.productPrice,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 4,
   },
   ratingBadge: {
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 12,
     gap: 3,
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   ratingText: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 10,
-    color: "#4A403B",
+    color: "#000000",
   },
   flashSaleHeaderRow: {
     flexDirection: "row",
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
   closingInText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 10,
-    color: "#4A403B",
+    color: "#000000",
     marginRight: 2,
   },
   timerBlock: {
@@ -764,12 +764,12 @@ const styles = StyleSheet.create({
   timerText: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 10,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   timerColon: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 10,
-    color: "#4A403B",
+    color: "#000000",
   },
   filterPillsRow: {
     flexDirection: "row",
@@ -777,7 +777,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   filterPill: {
-    borderRadius: 999,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "#453332",
     paddingHorizontal: 14,
@@ -789,9 +789,9 @@ const styles = StyleSheet.create({
   filterPillText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
   },
   filterPillTextActive: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
 });

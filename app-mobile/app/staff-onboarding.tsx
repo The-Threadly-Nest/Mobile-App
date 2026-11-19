@@ -104,7 +104,7 @@ export default function StaffOnboardingScreen() {
                     { opacity: pressed ? 0.85 : 1 },
                   ]}
                 >
-                  <Text style={styles.nextBtnText}>Get Started</Text>
+                  <Text style={[styles.nextBtnText, { color: "#000000" }]}>Get Started</Text>
                 </Pressable>
               ) : (
                 <>
@@ -125,7 +125,7 @@ export default function StaffOnboardingScreen() {
                       { opacity: pressed ? 0.85 : 1 },
                     ]}
                   >
-                    <Text style={styles.nextBtnText}>Next</Text>
+                    <Text style={[styles.nextBtnText, { color: "#000000" }]}>Next</Text>
                   </Pressable>
                 </>
               )}
@@ -140,7 +140,7 @@ export default function StaffOnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#2B2B2B",
+    backgroundColor: "#404040",
   },
   bgImage: {
     flex: 1,
@@ -168,13 +168,13 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
     lineHeight: 36,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     textAlign: "center",
     marginBottom: 10,
   },
   subtitle: {
     ...typeScale.caption,
-    color: "rgba(255, 255, 255, 0.85)",
+    color: "#404040",
     textAlign: "center",
     marginBottom: 24,
   },
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   },
   activeDot: {
     width: 32,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
   },
   inactiveDot: {
     width: 6,
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   skipBtn: {
     flex: 1,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.7)",
     backgroundColor: "transparent",
@@ -216,12 +216,12 @@ const styles = StyleSheet.create({
   skipBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
   },
   nextBtn: {
     flex: 1,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#F96951", // Oxblood
     alignItems: "center",
     justifyContent: "center",
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   nextBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   fullWidthBtn: {
     width: "100%",

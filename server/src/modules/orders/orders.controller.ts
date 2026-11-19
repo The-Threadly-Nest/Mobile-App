@@ -10,6 +10,14 @@ import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guar
 export class OrdersController {
   constructor(@Inject(OrdersService) private readonly service: OrdersService) { }
 
+  @Post("existing-measurements")
+  @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
+  @AllowedRoles("customer")
+  @RateLimit("existing-measurements-order", 30, 3600000, true)
+  postExistingMeasurements(@RequestInput(ordersInputs.postExistingMeasurements) input: OrdersInput<"postExistingMeasurements">) {
+    return this.service.postExistingMeasurements(input);
+  }
+
   @Post("measurement-bookings")
   @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
   @AllowedRoles("customer")

@@ -502,8 +502,8 @@ export default function AdminDrawScreen() {
             {/* Back */}
             <Pressable
               onPress={() => router.back()}
-              style={({ pressed }) => [styles.floatBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-            >
+              style={state => [(({ pressed }) => [styles.floatBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 16.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon size={24} color="#453332" />
             </Pressable>
 
@@ -594,8 +594,8 @@ export default function AdminDrawScreen() {
         <View style={styles.headerLeft}>
           <Pressable
             onPress={() => router.back()}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#2B2B2B" />
           </Pressable>
           <Text style={styles.headerTitle}>Sketchpad</Text>

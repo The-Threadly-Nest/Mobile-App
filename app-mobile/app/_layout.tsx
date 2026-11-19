@@ -44,6 +44,8 @@ export default function RootLayout() {
   }, []);
   useEffect(() => { if (animationFinished && dataReady) setShowBrandSplash(false); }, [animationFinished, dataReady]);
   const [fontsLoaded, fontError] = useFonts({
+    "Fraunces-Regular": require("@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.ttf"),
+    "Fraunces-SemiBold": require("@expo-google-fonts/fraunces/600SemiBold/Fraunces_600SemiBold.ttf"),
     "InstrumentSans-Regular": require("../assets/fonts/InstrumentSans-Regular.ttf"),
     "InstrumentSans-Medium": require("../assets/fonts/InstrumentSans-Medium.ttf"),
     "InstrumentSans-SemiBold": require("../assets/fonts/InstrumentSans-SemiBold.ttf"),

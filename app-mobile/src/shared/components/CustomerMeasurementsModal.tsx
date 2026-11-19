@@ -56,7 +56,7 @@ export default function CustomerMeasurementsModal({ visible, onClose, rows, load
             <View style={styles.empty}>
               <Text accessibilityRole="alert" style={styles.text}>{error}</Text>
               <Pressable accessibilityRole="button" onPress={onRetry} disabled={loading} style={styles.retry}>
-                <Text style={styles.buttonText}>Try again</Text>
+                <Text style={[styles.buttonText, { color: "#000000" }]}>Try again</Text>
               </Pressable>
             </View>
           ) : null}
@@ -116,7 +116,7 @@ export default function CustomerMeasurementsModal({ visible, onClose, rows, load
           ) : null}
 
           <Pressable accessibilityRole="button" onPress={onClose} style={({ pressed }) => [styles.done, pressed && { opacity: 0.8 }]}>
-            <Text style={styles.buttonText}>Done</Text>
+            <Text style={[styles.buttonText, { color: "#000000" }]}>Done</Text>
           </Pressable>
         </View>
       </View>
@@ -126,34 +126,34 @@ export default function CustomerMeasurementsModal({ visible, onClose, rows, load
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(43, 43, 43,0.4)", alignItems: "center", justifyContent: "center", paddingHorizontal: 20, paddingVertical: 20 },
-  card: { width: "100%", maxWidth: 440, flexShrink: 1, backgroundColor: "#FFFDF9", borderRadius: 28, padding: 20, gap: 18 },
+  card: { width: "100%", maxWidth: 440, flexShrink: 1, backgroundColor: "#FFFFFF", borderRadius: 28, padding: 20, gap: 18 },
   header: { flexDirection: "row", alignItems: "center", gap: 10 },
-  headingIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#F9E8D3", alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, fontFamily: "InstrumentSans-SemiBold", fontSize: 19, color: "#4A403B" },
-  iconButton: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 22, backgroundColor: "#F9E8D3" },
+  headingIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  title: { flex: 1, fontFamily: "InstrumentSans-SemiBold", fontSize: 19, color: "#453332" },
+  iconButton: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 36, backgroundColor: "#FFFFFF" },
   scroll: { flexShrink: 1 },
   houseList: { gap: 4, paddingBottom: 2 },
   houseRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 16 },
   houseAvatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: "#453332", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 },
   houseAvatarImg: { width: 52, height: 52, borderRadius: 26 },
-  houseAvatarLetter: { fontFamily: "InstrumentSans-SemiBold", fontSize: 20, color: "#FFFDF9" },
+  houseAvatarLetter: { fontFamily: "InstrumentSans-SemiBold", fontSize: 20, color: "#FFFFFF" },
   houseInfo: { flex: 1 },
-  houseName: { ...typeScale.compactLabel, color: "#4A403B" },
+  houseName: { ...typeScale.compactLabel, color: "#453332" },
   houseCount: { fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#453332", marginTop: 2 },
   content: { gap: 20, paddingBottom: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  metric: { flexBasis: "45%", flexGrow: 1, backgroundColor: "#FFFDF9", borderRadius: 16, paddingHorizontal: 16, paddingVertical: 16, minHeight: 94, gap: 10 },
-  label: { fontFamily: "InstrumentSans-Regular", fontSize: 13, lineHeight: 18, color: "#4A403B" },
+  metric: { flexBasis: "45%", flexGrow: 1, backgroundColor: "#FFFFFF", borderRadius: 16, paddingHorizontal: 16, paddingVertical: 16, minHeight: 94, gap: 10 },
+  label: { fontFamily: "InstrumentSans-Regular", fontSize: 13, lineHeight: 18, color: "#000000" },
   reading: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 6 },
-  value: { fontFamily: "InstrumentSans-SemiBold", fontSize: 27, lineHeight: 34, color: "#4A403B" },
-  unit: { fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#4A403B" },
+  value: { fontFamily: "InstrumentSans-SemiBold", fontSize: 27, lineHeight: 34, color: "#000000" },
+  unit: { fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#000000" },
   loading: { paddingVertical: 16 },
-  text: { fontFamily: "InstrumentSans-Regular", fontSize: 14, lineHeight: 21, color: "#4A403B", textAlign: "center" },
-  hint: { ...typeScale.caption, color: "#4A403B", textAlign: "center", maxWidth: 260 },
+  text: { fontFamily: "InstrumentSans-Regular", fontSize: 14, lineHeight: 21, color: "#000000", textAlign: "center" },
+  hint: { ...typeScale.caption, color: "#404040", textAlign: "center", maxWidth: 260 },
   empty: { paddingVertical: 18, gap: 12, alignItems: "center" },
-  emptyIcon: { height: 64, width: 64, borderRadius: 20, backgroundColor: "#F9E8D3", justifyContent: "center", alignItems: "center", marginBottom: 4 },
-  emptyTitle: { fontFamily: "InstrumentSans-SemiBold", fontSize: 17, color: "#4A403B" },
+  emptyIcon: { height: 64, width: 64, borderRadius: 20, backgroundColor: "#FFFFFF", justifyContent: "center", alignItems: "center", marginBottom: 4 },
+  emptyTitle: { fontFamily: "InstrumentSans-SemiBold", fontSize: 17, color: "#453332" },
   retry: { minHeight: 44, paddingHorizontal: 20, backgroundColor: "#F96951", borderRadius: 22, justifyContent: "center" },
   done: { minHeight: 50, borderRadius: 25, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center" },
-  buttonText: { ...typeScale.button, color: "#FFFDF9" },
+  buttonText: { ...typeScale.button, color: "#FFFFFF" },
 });

@@ -41,8 +41,8 @@ export default function BookingConfirmationScreen() {
           <Pressable
             onPress={() => router.replace("/(customer)/(tabs)/browse" as any)}
             className="w-10 h-10 items-center justify-center mr-4"
-            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-          >
+            style={state => [(({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
           <Text className="font-display text-[20px] font-bold text-black">
@@ -62,7 +62,7 @@ export default function BookingConfirmationScreen() {
             className="w-full max-w-[376px] h-[56px] bg-tomato rounded-full items-center justify-center"
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
           >
-            <Text className="font-body-semibold text-[16px] text-white">Return to Browse</Text>
+            <Text className="font-body-semibold text-[16px] text-white" style={{ color: "#000000" }}>Return to Browse</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -76,8 +76,8 @@ export default function BookingConfirmationScreen() {
         <Pressable
           onPress={() => router.replace("/(customer)/(tabs)/browse" as any)}
           className="w-10 h-10 items-center justify-center mr-4"
-          style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-        >
+          style={state => [(({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#2B2B2B" />
         </Pressable>
         <Text className="font-display text-[20px] font-bold text-black">
@@ -191,7 +191,7 @@ export default function BookingConfirmationScreen() {
           className="w-full max-w-[376px] h-[63px] self-center bg-tomato rounded-full items-center justify-center mt-1"
           style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
         >
-          <Text className="font-body-semibold text-[16px] text-white">
+          <Text className="font-body-semibold text-[16px] text-white" style={{ color: "#000000" }}>
             View My Requests
           </Text>
         </Pressable>

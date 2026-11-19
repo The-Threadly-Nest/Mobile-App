@@ -10,7 +10,7 @@ export default function AllReviewsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Pressable style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} onPress={() => router.back()} hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
         <Text style={styles.headerTitle}>Customer Reviews</Text>
@@ -44,19 +44,19 @@ const styles = StyleSheet.create({
 
 
   },
-  headerTitle: { ...typeScale.pageTitle, color: "#4A403B" },
+  headerTitle: { ...typeScale.pageTitle, color: "#453332" },
   emptyState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 8,
   },
   emptyBody: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
   },
 });

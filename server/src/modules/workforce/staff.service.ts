@@ -13,6 +13,20 @@ import { sendStaffInviteEmail } from "../../lib/mailer";
 export class StaffService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
 
+  async deleteByStaffId(input: StaffInput<"deleteByStaffId">) {
+    const house = await this.getOwnFashionHouse(input.authUserId!);
+    // Archive access rather than destroying the identity referenced by old
+    // orders. SessionGuard rejects inactive accounts immediately.
+    return this.database.identityClient.$transaction(async tx => {
+      const rows = await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM users WHERE id = ${routeParam(input, "staffId")} AND "fashionHouseId" = ${house.id} AND role = 'staff' FOR UPDATE`;
+      if (!rows.length) return rejectRequest({ error: "Staff member not found in your fashion house." }, 404);
+      const outstanding = await tx.order.count({ where: { staffId: rows[0].id, status: { notIn: ["completed", "delivered", "declined", "cancelled"] } } });
+      if (outstanding) return rejectRequest({ error: "Reassign this staff member's unfinished orders before removing them." }, 409);
+      await tx.user.update({ where: { id: rows[0].id }, data: { active: false, pushToken: null, resetTokenHash: null, resetTokenPurpose: "staff_removed", resetTokenExpiresAt: null } });
+      return { success: true };
+    });
+  }
+
   async getMe(input: StaffInput<"getMe">) {
 
     const user = await this.database.client.user.findUnique({
@@ -50,7 +64,8 @@ export class StaffService {
     const { name, email, password } = input.body;
 
     const existing = await this.database.identityClient.user.findUnique({ where: { email } });
-    if (existing) {
+    const restoring = existing?.role === "staff" && existing.fashionHouseId === fh.id && existing.resetTokenPurpose === "staff_removed" && !existing.active;
+    if (existing && !restoring) {
       if (existing.role === "admin") {
         return rejectRequest({
           error: "This email is registered to a Fashion House Admin and cannot be added as a staff member.",
@@ -71,8 +86,7 @@ export class StaffService {
 
     // Credential writes use the identity connection after checking house ownership.
     // The runtime RLS insert policy intentionally forbids password hashes.
-    const staffUser = await this.database.identityClient.user.create({
-      data: {
+    const staffData = {
         name: name ? name.trim() : null,
         email,
         passwordHash: await hashPassword(temporaryPassword),
@@ -83,8 +97,10 @@ export class StaffService {
         resetTokenExpiresAt,
         resetTokenPurpose: "staff_temporary_password",
         resetTokenSentAt: new Date(),
-      },
-    });
+      };
+    const staffUser = restoring
+      ? await this.database.identityClient.user.update({ where: { id: existing!.id }, data: staffData })
+      : await this.database.identityClient.user.create({ data: staffData });
 
     let emailSent = true;
     try {
@@ -103,7 +119,7 @@ export class StaffService {
     const fh = await this.getOwnFashionHouse(input.authUserId!);
 
     const staff = await this.database.client.user.findMany({
-      where: { fashionHouseId: fh.id, role: "staff" },
+      where: { fashionHouseId: fh.id, role: "staff", OR: [{ resetTokenPurpose: null }, { resetTokenPurpose: { not: "staff_removed" } }] },
       select: {
         id: true,
         name: true,

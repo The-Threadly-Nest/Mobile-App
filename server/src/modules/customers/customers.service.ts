@@ -7,6 +7,7 @@ import { DatabaseService } from "../../core/database/database.service";
 import { getOwnFashionHouseId } from "../../core/auth/account-identity";
 import { type CollectionPagination } from "../../schemas/pagination.schema";
 import { collectionWindow, collectionPage } from "../../lib/pagination";
+import { sendNotificationToUser } from "../../lib/notifications";
 
 // GET /api/customers — List all unique customers for this fashion house with aggregated order counts
 
@@ -15,6 +16,25 @@ import { collectionWindow, collectionPage } from "../../lib/pagination";
 @Injectable()
 export class CustomersService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
+
+  async postByIdLinkAccount(input: CustomersInput<"postByIdLinkAccount">) {
+    const fashionHouseId = getOwnFashionHouseId(input);
+    const customer = await this.database.client.customer.findFirst({ where: { id: routeParam(input, "id"), fashionHouseId } });
+    if (!customer) return rejectRequest({ error: "Customer not found in your fashion house." }, 404);
+    if (customer.userId) return rejectRequest({ error: "This record is already linked to an account." }, 409);
+    // Exact, verified email only. Never infer measurement ownership from a name.
+    const account = await this.database.identityClient.user.findFirst({
+      where: { email: input.body.email, role: "customer", active: true, emailVerifiedAt: { not: null } },
+      select: { id: true },
+    });
+    if (!account) return rejectRequest({ error: "Ask the customer to register and verify this email first." }, 400);
+    const changed = await this.database.client.customer.updateMany({
+      where: { id: customer.id, fashionHouseId, userId: null }, data: { userId: account.id },
+    });
+    if (!changed.count) return rejectRequest({ error: "This customer record changed. Refresh and try again." }, 409);
+    void sendNotificationToUser(account.id, "Measurements linked", "Your fashion house linked your existing customer record. You can now view your measurements in your profile.", { screen: "profile" });
+    return { success: true, userId: account.id };
+  }
 
   async get(input: CustomersInput<"get">) {
 

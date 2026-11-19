@@ -128,7 +128,7 @@ export default function ActivateAccountScreen() {
               style={styles.continueBtn}
               onPress={handleContinueExperience}
             >
-              <Text style={styles.continueBtnText}>Continue your experience</Text>
+              <Text style={[styles.continueBtnText, { color: "#000000" }]}>Continue your experience</Text>
             </Pressable>
           </View>
         </View>
@@ -144,7 +144,7 @@ export default function ActivateAccountScreen() {
       >
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {/* Back Button */}
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
+          <Pressable style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]} onPress={() => router.back()} hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
 
@@ -211,7 +211,7 @@ export default function ActivateAccountScreen() {
             </Pressable>
           </View>
           <Text style={styles.passwordHint}>Set a password with 8+ characters, an uppercase letter and a number. Leave blank to keep the password your admin provided.</Text>
-          <Pressable onPress={() => void google.promptAsync()} disabled={google.loading} style={styles.submitBtn}><Text style={styles.submitBtnText}>{google.loading ? "Connecting…" : "Activate with Google"}</Text></Pressable>
+          <Pressable onPress={() => void google.promptAsync()} disabled={google.loading} style={styles.submitBtn}><Text style={[styles.submitBtnText, { color: "#000000" }]}>{google.loading ? "Connecting…" : "Activate with Google"}</Text></Pressable>
           <Text style={styles.passwordHint}>Use the exact email address that received the invitation.</Text>
           {google.error ? <Text style={styles.errorText}>{google.error}</Text> : null}
 
@@ -234,7 +234,7 @@ export default function ActivateAccountScreen() {
               onPress={handleActivate}
               disabled={code.join("").length < 4 || loading}
             >
-              <Text style={styles.submitBtnText}>{loading ? "Activating..." : "Activate Account"}</Text>
+              <Text style={[styles.submitBtnText, { color: "#000000" }]}>{loading ? "Activating..." : "Activate Account"}</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -275,17 +275,17 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 8,
   },
   subtitle: {
     ...typeScale.caption,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 32,
   },
   emailHighlight: {
     fontFamily: "InstrumentSans-SemiBold",
-    color: "#4A403B",
+    color: "#404040",
   },
   otpRow: {
     flexDirection: "row",
@@ -295,11 +295,11 @@ const styles = StyleSheet.create({
   otpBox: {
     width: 64,
     height: 64,
-    borderRadius: 14,
+    borderRadius: 8,
     textAlign: "center",
     fontFamily: "InstrumentSans-Regular",
     fontSize: 26,
-    color: "#4A403B",
+    color: "#000000",
   },
   otpBoxEmpty: {
     backgroundColor: "#FFFFFF",
@@ -327,13 +327,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   passwordToggle: { padding: 16 },
   passwordHint: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 20,
   },
   errorText: {
@@ -352,12 +352,12 @@ const styles = StyleSheet.create({
   resendLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   resendAction: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   resendDisabled: {
     color: "#453332",
@@ -365,13 +365,13 @@ const styles = StyleSheet.create({
   resendTimer: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   resendHelp: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
     lineHeight: 19,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
     marginBottom: 20,
   },
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   changeEmailText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     textDecorationLine: "underline",
   },
   submitContainer: {
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: "#F96951",
-    borderRadius: 50,
+    borderRadius: 36,
     paddingVertical: 16,
     alignItems: "center",
     justifyContent: "center",
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#000000",
   },
 
   /* Verified Screen Styles */
@@ -420,14 +420,14 @@ const styles = StyleSheet.create({
   verifiedTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
-    color: "#4A403B",
+    color: "#453332",
     textAlign: "center",
     marginBottom: 12,
   },
   verifiedSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#404040",
     textAlign: "center",
     maxWidth: 280,
     lineHeight: 20,
@@ -440,13 +440,13 @@ const styles = StyleSheet.create({
   },
   continueBtn: {
     backgroundColor: "#F96951",
-    borderRadius: 50,
+    borderRadius: 36,
     paddingVertical: 18,
     alignItems: "center",
     justifyContent: "center",
   },
   continueBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#000000",
   },
 });

@@ -212,7 +212,7 @@ export default function TabsLayout() {
           borderTopWidth: 0,
           backgroundColor: "#F96951",
           elevation: 5,
-          shadowColor: "#2B2B2B",
+          shadowColor: "#404040",
           shadowOpacity: 0.12,
           shadowRadius: 6,
           shadowOffset: { width: 0, height: 3 },
@@ -271,7 +271,7 @@ export default function TabsLayout() {
           tabBarBadge: activityCount > 0 ? (activityCount > 99 ? "99+" : activityCount) : undefined,
           tabBarBadgeStyle: {
             backgroundColor: "#453332",
-            color: "#FFFDF9",
+            color: "#FFFFFF",
             fontSize: 12,
             minWidth: 24,
             height: 24,

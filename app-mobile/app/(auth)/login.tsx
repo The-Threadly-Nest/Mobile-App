@@ -152,7 +152,7 @@ export default function LoginScreen() {
           {/* Form Fields */}
           <View style={styles.formContainer}>
             {/* Email Input */}
-            <View style={[styles.inputContainer, isLandscape && { height: 48, marginBottom: 14 }]}>
+            <View style={[styles.inputContainer, isLandscape && { marginBottom: 14 }]}>
               <View pointerEvents="none" style={styles.labelWrapper}>
                 <Text style={styles.labelText}>Email</Text>
               </View>
@@ -171,7 +171,7 @@ export default function LoginScreen() {
             </View>
 
             {/* Password Input */}
-            <View style={[styles.inputContainer, { marginBottom: 8 }, isLandscape && { height: 48, marginBottom: 4 }]}>
+            <View style={[styles.inputContainer, { marginBottom: 8 }, isLandscape && { marginBottom: 4 }]}>
               <View pointerEvents="none" style={styles.labelWrapper}>
                 <Text style={styles.labelText}>Password</Text>
               </View>
@@ -186,7 +186,7 @@ export default function LoginScreen() {
               />
               <Pressable
                 onPress={() => setShowPassword((v) => !v)}
-                style={[styles.eyeIconBtn, isLandscape && { top: 13 }]}
+                style={styles.eyeIconBtn}
               >
                 {showPassword ? (
                   <EyeOff size={18} color="#2B2B2B" />
@@ -222,7 +222,7 @@ export default function LoginScreen() {
               {loading ? (
                 <ActivityIndicator color="#FFFDF9" />
               ) : (
-                <Text style={styles.logInBtnText}>Log In</Text>
+                <Text style={[styles.logInBtnText, { color: "#000000" }]}>Log In</Text>
               )}
             </Pressable>
 
@@ -312,46 +312,43 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
   },
   formContainer: {
     width: "100%",
   },
   inputContainer: {
     position: "relative",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "rgba(69, 51, 50, 0.35)",
-    borderRadius: 14,
-    height: 56,
-    justifyContent: "center",
-    paddingHorizontal: 14,
+    height: 82,
+    justifyContent: "flex-end",
     marginBottom: 24,
   },
   labelWrapper: {
     position: "absolute",
-    top: -10,
-    left: 16,
-    paddingHorizontal: 6,
-    backgroundColor: "#FFFFFF",
-    zIndex: 1,
+    top: 0,
+    left: 0,
   },
   labelText: {
     ...typeScale.label,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#000000",
   },
   textInput: {
-    fontFamily: "InstrumentSans-Regular",
-    fontSize: 15,
-    color: "#4A403B",
-    paddingRight: 32,
-    height: "100%",
+    fontFamily: "InstrumentSans-Medium",
+    fontSize: 16,
+    color: "#000000",
+    paddingHorizontal: 16,
+    paddingRight: 48,
+    height: 56,
+    borderWidth: 1,
+    borderColor: "#DFDFDF",
+    borderRadius: 36,
+    backgroundColor: "#FFFFFF",
   },
   eyeIconBtn: {
     position: "absolute",
     right: 14,
-    top: 18,
+    bottom: 18,
   },
   forgotPasswordWrapper: {
     alignSelf: "flex-end",
@@ -360,7 +357,7 @@ const styles = StyleSheet.create({
   forgotPasswordText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   errorText: {
     fontFamily: "InstrumentSans-Regular",
@@ -371,7 +368,7 @@ const styles = StyleSheet.create({
   logInBtn: {
     width: "100%",
     height: 63,
-    borderRadius: 31.5,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -380,7 +377,7 @@ const styles = StyleSheet.create({
   logInBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#000000",
     letterSpacing: 0.2,
   },
   signupLinkRow: {
@@ -392,12 +389,12 @@ const styles = StyleSheet.create({
   signupLinkText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   signupLinkBold: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   dividerContainer: {
     display: "none",
@@ -415,13 +412,13 @@ const styles = StyleSheet.create({
     display: "none",
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     paddingHorizontal: 16,
   },
   googleBtn: {
     width: "100%",
     height: 63,
-    borderRadius: 31.5,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "#F96951",
     backgroundColor: "transparent",
@@ -434,14 +431,14 @@ const styles = StyleSheet.create({
   googleBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     letterSpacing: 0.2,
   },
   disclaimerText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
     lineHeight: 16,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
     paddingHorizontal: 16,
   },

@@ -141,11 +141,11 @@ export default function PersonalizeScreen() {
                     numberOfLines={1}
                     adjustsFontSizeToFit={true}
                     minimumFontScale={1.0}
-                    style={[
+                    style={[[
                       styles.pillText,
                       isLandscape && { fontSize: 13 },
                       isSelected ? styles.pillTextSelected : styles.pillTextUnselected,
-                    ]}
+                    ], { color: "#000000" }]}
                   >
                     {item}
                   </Text>
@@ -173,18 +173,18 @@ export default function PersonalizeScreen() {
                   ]}
                 >
                   <Text
-                    style={[
+                    style={[[
                       styles.budgetSymbolText,
                       isSelected ? styles.budgetTextSelected : styles.budgetTextUnselected,
-                    ]}
+                    ], { color: "#000000" }]}
                   >
                     {option.symbol}
                   </Text>
                   <Text
-                    style={[
+                    style={[[
                       styles.budgetLabelText,
                       isSelected ? styles.budgetTextSelected : styles.budgetTextUnselected,
-                    ]}
+                    ], { color: "#000000" }]}
                   >
                     {option.label}
                   </Text>
@@ -222,11 +222,11 @@ export default function PersonalizeScreen() {
                   )}
                   <Text
                     numberOfLines={1}
-                    style={[
+                    style={[[
                       styles.pillText,
                       isLandscape && { fontSize: 13 },
                       isSelected ? styles.pillTextSelected : styles.pillTextUnselected,
-                    ]}
+                    ], { color: "#000000" }]}
                   >
                     {item}
                   </Text>
@@ -251,7 +251,7 @@ export default function PersonalizeScreen() {
             {loading ? (
               <ActivityIndicator color="#FFFDF9" />
             ) : (
-              <Text style={styles.continueBtnText}>Continue</Text>
+              <Text style={[styles.continueBtnText, { color: "#000000" }]}>Continue</Text>
             )}
           </Pressable>
 
@@ -293,14 +293,14 @@ const styles = StyleSheet.create({
   },
   progressBarFill: {
     height: "100%",
-    backgroundColor: "#453332",
+    backgroundColor: "#F1E194",
     borderRadius: 2,
   },
   categoryLabel: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 12,
     letterSpacing: 1.2,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 12,
     textTransform: "uppercase",
   },
@@ -308,14 +308,14 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 30,
     lineHeight: 36,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 8,
   },
   subtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 15,
     lineHeight: 22,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 32,
   },
   section: {
@@ -323,13 +323,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 4,
   },
   sectionSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 16,
   },
   pillsWrapContainer: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 10,
     paddingVertical: 12,
-    borderRadius: 999,
+    borderRadius: 36,
     borderWidth: 1,
   },
   pillButtonEqual: {
@@ -363,14 +363,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   pillTextUnselected: {
-    color: "#4A403B",
+    color: "#000000",
   },
   pillTextSelected: {
-    color: "#FFFDF9",
+    color: "#000000",
   },
   budgetSegmentContainer: {
     flexDirection: "row",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 28,
     padding: 4,
     height: 60,
@@ -398,10 +398,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   budgetTextUnselected: {
-    color: "#4A403B",
+    color: "#000000",
   },
   budgetTextSelected: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   actionsContainer: {
     marginTop: 20,
@@ -411,20 +411,20 @@ const styles = StyleSheet.create({
   continueBtn: {
     width: "100%",
     height: 63,
-    borderRadius: 31.5,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
   },
   continueBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.2,
   },
   skipBtn: {
     width: "100%",
     height: 63,
-    borderRadius: 31.5,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.4)",
     backgroundColor: "transparent",
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
   skipBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     letterSpacing: 0.2,
   },
 });

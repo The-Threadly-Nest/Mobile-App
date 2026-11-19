@@ -104,7 +104,7 @@ export default function CartScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerButton} onPress={() => router.back()} activeOpacity={0.75}>
+        <TouchableOpacity style={[styles.headerButton, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} onPress={() => router.back()} activeOpacity={0.75} hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </TouchableOpacity>
         <View style={styles.headerTitleGroup}>
@@ -124,7 +124,7 @@ export default function CartScreen() {
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
           <Text style={styles.emptyBody}>Choose ready-for-pickup clothes from the marketplace.</Text>
           <TouchableOpacity style={styles.browseButton} onPress={() => router.replace("/(customer)/(tabs)/browse")} activeOpacity={0.85}>
-            <Text style={styles.browseButtonText}>Browse styles</Text>
+            <Text style={[styles.browseButtonText, { color: "#000000" }]}>Browse styles</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -172,7 +172,7 @@ export default function CartScreen() {
                 activeOpacity={0.85}
                 disabled={placingOrderFor !== null}
               >
-                <Text style={styles.continueButtonText}>
+                <Text style={[styles.continueButtonText, { color: "#000000" }]}>
                   {placingOrderFor === group.fashionHouseId ? "Placing order…" : `Place order with ${group.vendorName}`}
                 </Text>
               </TouchableOpacity>
@@ -212,7 +212,7 @@ export default function CartScreen() {
                 router.replace("/(customer)/(tabs)/orders");
               }}
             >
-              <Text style={styles.modalPrimaryBtnText}>View My Orders</Text>
+              <Text style={[styles.modalPrimaryBtnText, { color: "#000000" }]}>View My Orders</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -243,41 +243,41 @@ const styles = StyleSheet.create({
   gap: 8, },
   headerButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" , marginRight: 0, },
   headerTitleGroup: { flex: 1, alignItems: "center" },
-  headerTitle: { ...typeScale.pageTitle, color: "#4A403B" },
-  headerSubtitle: { ...typeScale.caption, color: "#4A403B", marginTop: 2 },
+  headerTitle: { ...typeScale.pageTitle, color: "#453332" },
+  headerSubtitle: { ...typeScale.caption, color: "#404040", marginTop: 2 },
   clearButton: { width: 44, height: 44, alignItems: "flex-end", justifyContent: "center" },
   clearText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#F96951" },
   content: { paddingHorizontal: 20, paddingBottom: 40 },
   groupSection: { marginBottom: 28 },
   groupHeader: { flexDirection: "row", alignItems: "center", paddingBottom: 10, borderBottomWidth: 0, borderBottomColor: "#453332" },
-  groupLabel: { fontFamily: "InstrumentSans-SemiBold", fontSize: 9, letterSpacing: 1, color: "#4A403B" },
-  groupName: { fontFamily: "InstrumentSans-Regular", fontSize: 20, color: "#4A403B", marginTop: 2 },
-  groupSubtotal: { fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#4A403B" },
+  groupLabel: { fontFamily: "InstrumentSans-SemiBold", fontSize: 9, letterSpacing: 1, color: "#000000" },
+  groupName: { fontFamily: "InstrumentSans-Regular", fontSize: 20, color: "#000000", marginTop: 2 },
+  groupSubtotal: { fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#000000" },
   itemRow: { flexDirection: "row", paddingVertical: 14, borderBottomWidth: 0, borderBottomColor: "#453332" },
-  itemImage: { width: 86, height: 102, borderRadius: 14, backgroundColor: "#FFFDF9" },
+  itemImage: { width: 86, height: 102, borderRadius: 14, backgroundColor: "#FFFFFF" },
   itemImageContent: { width: "100%", height: "100%", borderRadius: 14 },
   itemDetails: { flex: 1, marginLeft: 12 },
-  itemName: { fontFamily: "InstrumentSans-SemiBold", fontSize: 14, lineHeight: 18, color: "#4A403B" },
-  itemOptions: { fontFamily: "InstrumentSans-Regular", fontSize: 11, color: "#4A403B", marginTop: 4 },
-  itemPrice: { fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#4A403B", marginTop: 5 },
+  itemName: { fontFamily: "InstrumentSans-SemiBold", fontSize: 14, lineHeight: 18, color: "#000000" },
+  itemOptions: { fontFamily: "InstrumentSans-Regular", fontSize: 11, color: "#000000", marginTop: 4 },
+  itemPrice: { fontFamily: "Fraunces-SemiBold", fontSize: 13, color: "#000000", marginTop: 5 },
   itemActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
-  quantityControl: { flexDirection: "row", alignItems: "center", borderRadius: 14, backgroundColor: "#FFFDF9", padding: 3 },
-  quantityButton: { width: 28, height: 28, borderRadius: 11, backgroundColor: "#F9E8D3", alignItems: "center", justifyContent: "center" },
-  quantityText: { width: 28, textAlign: "center", fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#4A403B" },
-  removeButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: "#F9E8D3", alignItems: "center", justifyContent: "center" },
-  continueButton: { minHeight: 50, borderRadius: 25, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center", paddingHorizontal: 18, marginTop: 14 },
+  quantityControl: { flexDirection: "row", alignItems: "center", borderRadius: 14, backgroundColor: "#FFFFFF", padding: 3 },
+  quantityButton: { width: 28, height: 28, borderRadius: 36, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  quantityText: { width: 28, textAlign: "center", fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" },
+  removeButton: { width: 34, height: 34, borderRadius: 36, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  continueButton: { minHeight: 50, borderRadius: 36, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center", paddingHorizontal: 18, marginTop: 14 },
   continueButtonDisabled: { opacity: 0.6 },
-  continueButtonText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#FFFDF9", textAlign: "center" },
+  continueButtonText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000", textAlign: "center" },
   totalRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 12, paddingBottom: 4 },
-  totalLabel: { fontFamily: "InstrumentSans-SemiBold", fontSize: 16, color: "#4A403B" },
-  totalPrice: { fontFamily: "InstrumentSans-Regular", fontSize: 24, color: "#4A403B" },
-  multiHouseNote: { fontFamily: "InstrumentSans-Regular", fontSize: 12, lineHeight: 18, color: "#4A403B", textAlign: "center", paddingHorizontal: 20 },
+  totalLabel: { fontFamily: "InstrumentSans-SemiBold", fontSize: 16, color: "#000000" },
+  totalPrice: { fontFamily: "Fraunces-SemiBold", fontSize: 24, color: "#000000" },
+  multiHouseNote: { fontFamily: "InstrumentSans-Regular", fontSize: 12, lineHeight: 18, color: "#000000", textAlign: "center", paddingHorizontal: 20 },
   emptyState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 36 },
-  emptyIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: "#F9E8D3", alignItems: "center", justifyContent: "center", marginBottom: 18 },
-  emptyTitle: { fontFamily: "InstrumentSans-Regular", fontSize: 22, color: "#4A403B" },
-  emptyBody: { fontFamily: "InstrumentSans-Regular", fontSize: 14, lineHeight: 21, color: "#4A403B", textAlign: "center", marginTop: 8, marginBottom: 24 },
-  browseButton: { height: 52, borderRadius: 26, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
-  browseButtonText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#FFFDF9" },
+  emptyIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginBottom: 18 },
+  emptyTitle: { fontFamily: "InstrumentSans-Regular", fontSize: 22, color: "#453332" },
+  emptyBody: { fontFamily: "InstrumentSans-Regular", fontSize: 14, lineHeight: 21, color: "#000000", textAlign: "center", marginTop: 8, marginBottom: 24 },
+  browseButton: { height: 52, borderRadius: 36, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
+  browseButtonText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#000000" },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(43, 43, 43, 0.55)",
@@ -288,12 +288,12 @@ const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     maxWidth: 340,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     paddingHorizontal: 24,
     paddingVertical: 28,
     alignItems: "center",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 20,
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 24,
-    color: "#4A403B",
+    color: "#453332",
     textAlign: "center",
     marginBottom: 8,
   },
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#404040",
     textAlign: "center",
     marginBottom: 24,
     paddingHorizontal: 4,
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   modalPrimaryBtn: {
     width: "100%",
     height: 50,
-    borderRadius: 25,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   modalPrimaryBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   modalSecondaryBtn: {
     marginTop: 12,
@@ -345,6 +345,6 @@ const styles = StyleSheet.create({
   modalSecondaryBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
 });

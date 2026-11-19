@@ -24,7 +24,10 @@ export default function CatalogItemDetailScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
-  const { showAlert } = useAppAlert();
+  const { showAlert, showConfirm } = useAppAlert();
+  const [hasSavedMeasurements, setHasSavedMeasurements] = useState(false);
+  const [placingSavedOrder, setPlacingSavedOrder] = useState(false);
+  const savedOrderKey = React.useRef("");
   const addItemToCart = useCartStore((s) => s.addItem);
 
   const {
@@ -93,6 +96,35 @@ export default function CatalogItemDetailScreen() {
   const vendorName = garmentData?.fashionHouse?.shopName || "";
   const isCustomFit = garmentData?.fulfillmentType !== "ready_to_wear";
 
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    setHasSavedMeasurements(false);
+    savedOrderKey.current = "";
+    if (fashionHouseId && isCustomFit) {
+      apiFetch<Array<{ customer: { fashionHouse: { id: string } } }>>("/api/measurements/my-measurements", { silent: true })
+        .then(rows => { if (active) setHasSavedMeasurements(rows.some(row => row.customer?.fashionHouse?.id === fashionHouseId)); })
+        .catch(() => { /* Keep appointment booking available if measurement lookup fails. */ });
+    }
+    return () => { active = false; };
+  }, [fashionHouseId, isCustomFit]));
+
+  const handleUseSavedMeasurements = () => {
+    if (!garmentData || placingSavedOrder) return;
+    showConfirm("Use saved measurements?", `Use your measurements saved with ${vendorName} for ${garmentName}? If your fit has changed, book a new measurement instead. The admin will confirm details and the final price in chat.`, {
+      confirmLabel: "Place order",
+      onConfirm: async () => {
+        setPlacingSavedOrder(true);
+        if (!savedOrderKey.current) savedOrderKey.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        try {
+          await apiFetch("/api/orders/existing-measurements", { method: "POST", headers: { "Idempotency-Key": savedOrderKey.current }, body: JSON.stringify({ catalogItemId: garmentData.id }), silent: true });
+          router.push({ pathname: "/(customer)/direct-chat/[fashionHouseId]", params: { fashionHouseId, fashionHouseName: vendorName } });
+          showAlert("Order placed", "Your order request is saved. Chat with the admin to confirm the details.");
+        } catch (error) { showAlert("Couldn't place order", error instanceof Error ? error.message : "Please try again."); }
+        finally { setPlacingSavedOrder(false); }
+      },
+    });
+  };
+
   const handleBookMeasurement = () => {
     const targetHouseId = garmentData?.fashionHouseId || garmentData?.fashionHouse?.id;
     if (!garmentData || !targetHouseId) return;
@@ -150,8 +182,8 @@ export default function CatalogItemDetailScreen() {
               onPress={() => router.back()}
               accessibilityRole="button"
               accessibilityLabel="Back"
-              style={({ pressed }) => [styles.navCircleBtn, { opacity: pressed ? 0.75 : 1 }]}
-            >
+              style={state => [(({ pressed }) => [styles.navCircleBtn, { opacity: pressed ? 0.75 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon size={24} color="#FFFDF9" />
             </Pressable>
 
@@ -192,7 +224,7 @@ export default function CatalogItemDetailScreen() {
 
           <View style={styles.priceRatingRow}><Text style={styles.mainPrice}>{garmentPriceFormatted}</Text></View>
           {!isCustomFit && (
-            <Text style={{ fontFamily: "InstrumentSans-Medium", color: "#4A403B", marginTop: 4, marginBottom: 8 }}>
+            <Text style={{ fontFamily: "InstrumentSans-Medium", color: "#000000", marginTop: 4, marginBottom: 8 }}>
               Ready for pickup
             </Text>
           )}
@@ -289,10 +321,13 @@ export default function CatalogItemDetailScreen() {
 
           {/* Purchase actions follow size and colour choices. */}
           <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
-            {isCustomFit ? <Pressable disabled={!garmentData || loading || Boolean(error)} style={styles.addToCartBtn} onPress={handleBookMeasurement}><Text style={styles.addToCartText}>Book measurement</Text></Pressable>
+            {isCustomFit ? <View style={{ flex: 1, gap: 10 }}>
+              {hasSavedMeasurements ? <Pressable disabled={placingSavedOrder} style={styles.addToCartBtn} onPress={handleUseSavedMeasurements}><Text style={[styles.addToCartText, { color: "#000000" }]}>{placingSavedOrder ? "Placing order…" : "Order with saved measurements"}</Text></Pressable> : null}
+              <Pressable disabled={!garmentData || loading || Boolean(error) || placingSavedOrder} style={styles.addToCartBtn} onPress={handleBookMeasurement}><Text style={[styles.addToCartText, { color: "#000000" }]}>{hasSavedMeasurements ? "Book new measurement" : "Book measurement"}</Text></Pressable>
+            </View>
               : <View style={{ flexDirection: "row", gap: 10, width: "100%" }}>
-                <Pressable disabled={!garmentData || loading || Boolean(error)} style={[styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#F9E8D3", elevation: 0, shadowOpacity: 0 }]} onPress={() => handleAddToCart()}><Text style={[styles.addToCartText, { color: "#F96951" }]}>Add to cart</Text></Pressable>
-                <Pressable disabled={!garmentData || loading || Boolean(error)} style={[styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#F96951" }]} onPress={() => handleAddToCart(true)}><Text style={styles.addToCartText}>Buy now</Text></Pressable>
+                <Pressable disabled={!garmentData || loading || Boolean(error)} style={[styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#FFFFFF", elevation: 0, shadowOpacity: 0 }]} onPress={() => handleAddToCart()}><Text style={[[styles.addToCartText, { color: "#F96951" }], { color: "#000000" }]}>Add to cart</Text></Pressable>
+                <Pressable disabled={!garmentData || loading || Boolean(error)} style={[styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#F96951" }]} onPress={() => handleAddToCart(true)}><Text style={[styles.addToCartText, { color: "#000000" }]}>Buy now</Text></Pressable>
               </View>}
           </View>
         </View>
@@ -312,7 +347,7 @@ const styles = StyleSheet.create({
   heroContainer: {
     width: "100%",
     position: "relative",
-    backgroundColor: "#2B2B2B",
+    backgroundColor: "#404040",
   },
   heroImage: {
     width: "100%",
@@ -367,7 +402,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#E4D5B7",
+    backgroundColor: "#DFDFDF",
     alignSelf: "center",
     marginBottom: 16,
   },
@@ -384,23 +419,23 @@ const styles = StyleSheet.create({
   garmentTitle: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 22,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.3,
   },
   categorySubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#404040",
     marginTop: 2,
   },
   favoriteCard: {
     width: 46,
     height: 46,
     borderRadius: 16,
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -419,14 +454,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   mainPrice: {
-    fontFamily: "InstrumentSans-Bold",
+    fontFamily: "Fraunces-SemiBold",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#404040",
   },
   originalPrice: {
-    fontFamily: "InstrumentSans-Regular",
+    fontFamily: "Fraunces-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
     textDecorationLine: "line-through",
     marginLeft: 8,
   },
@@ -440,7 +475,7 @@ const styles = StyleSheet.create({
   discountBadgeText: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 11,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   ratingBadge: {
     flexDirection: "row",
@@ -450,11 +485,11 @@ const styles = StyleSheet.create({
   ratingScore: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   descriptionText: {
     ...typeScale.body,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 16,
   },
   socialStatsRow: {
@@ -471,12 +506,12 @@ const styles = StyleSheet.create({
   statText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   divider: {
     display: "none",
     height: 1,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     marginBottom: 18,
   },
   sectionBlock: {
@@ -484,7 +519,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 10,
   },
   variantRow: {
@@ -495,32 +530,32 @@ const styles = StyleSheet.create({
   roundPill: {
     width: 38,
     height: 38,
-    borderRadius: 999,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "#453332",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
   roundPillActive: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderColor: "#F96951",
   },
   roundPillDisabled: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderColor: "transparent",
   },
   roundPillText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   roundPillTextActive: {
     fontFamily: "InstrumentSans-Bold",
-    color: "#4A403B",
+    color: "#000000",
   },
   roundPillTextDisabled: {
-    color: "#4A403B",
+    color: "#000000",
   },
   colorRow: {
     flexDirection: "row",
@@ -530,16 +565,16 @@ const styles = StyleSheet.create({
   colorPill: {
     height: 38,
     minWidth: 44,
-    borderRadius: 999,
+    borderRadius: 36,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#453332",
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
   colorPillActive: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderColor: "#F96951",
   },
   vendorCard: {
@@ -548,7 +583,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     marginVertical: 12,
   },
@@ -569,17 +604,17 @@ const styles = StyleSheet.create({
   vendorAvatarLetter: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   vendorNameText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   vendorSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 11,
-    color: "#453332",
+    color: "#404040",
     marginTop: 1,
   },
   bottomBar: {
@@ -591,12 +626,12 @@ const styles = StyleSheet.create({
   addToCartBtn: {
     backgroundColor: "#F96951",
     height: 54,
-    borderRadius: 27,
+    borderRadius: 36,
     width: "100%",
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
     shadowRadius: 5,
@@ -605,6 +640,6 @@ const styles = StyleSheet.create({
   addToCartText: {
     fontFamily: "InstrumentSans-Bold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
 });

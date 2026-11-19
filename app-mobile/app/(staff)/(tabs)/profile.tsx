@@ -97,7 +97,7 @@ export default function StaffProfileScreen() {
           ]}
         >
           <LogOut size={18} color="#FFFFFF" />
-          <Text style={styles.logoutBtnText}>Log Out</Text>
+          <Text style={[styles.logoutBtnText, { color: "#000000" }]}>Log Out</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 20,
   },
   profileCard: {
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderWidth: 0,
     borderColor: "rgba(69, 51, 50, 0.5)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0,
     shadowRadius: 8,
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
@@ -150,11 +150,11 @@ const styles = StyleSheet.create({
   userName: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 6,
   },
   roleBadge: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
@@ -166,13 +166,13 @@ const styles = StyleSheet.create({
     color: "#453332",
   },
   infoCard: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 20,
     marginBottom: 24,
     borderWidth: 0,
     borderColor: "rgba(69, 51, 50, 0.5)",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0,
     shadowRadius: 8,
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   sectionHeader: {
     ...typeScale.sectionTitle,
     letterSpacing: 1,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 0,
   },
   infoRow: {
@@ -196,18 +196,18 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 2,
   },
   infoValue: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   divider: {
     display: "none",
     height: 1,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     marginVertical: 14,
   },
   logoutBtn: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     height: 52,
-    borderRadius: 26,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     borderWidth: 0,
     borderColor: "rgba(69, 51, 50, 0.3)",
@@ -224,6 +224,6 @@ const styles = StyleSheet.create({
   logoutBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#FFFFFF",
+    color: "#000000",
   },
 });

@@ -103,18 +103,18 @@ export default function AdminStaffMoodBoardScreen() {
       <View style={{ paddingTop: SCREEN_TOP_SPACING, paddingBottom: 16 }} className="flex-row items-center px-5 gap-2">
         <Pressable
           onPress={() => router.push("/(admin)/staff" as any)}
-          style={{
+          style={[{
             width: 44,
             height: 44,
             borderRadius: 22,
             borderWidth: 1,
             borderColor: "rgba(69, 51, 50, 0.25)",
-            backgroundColor: "#F9E8D3",
+            backgroundColor: "#FFFFFF",
             alignItems: "center",
             justifyContent: "center",
             marginRight: 0,
-          }}
-        >
+          }, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
         <View className="flex-1">
@@ -123,7 +123,7 @@ export default function AdminStaffMoodBoardScreen() {
               fontFamily: "InstrumentSans-Regular",
               fontSize: 24,
               lineHeight: 28,
-              color: "#4A403B",
+              color: "#000000",
               letterSpacing: -0.2,
             }}
           >
@@ -172,7 +172,7 @@ export default function AdminStaffMoodBoardScreen() {
                     className="bg-tomato py-1.5 px-2 rounded-lg flex-row items-center justify-center gap-1"
                   >
                     <Sparkles size={12} color="#453332" />
-                    <Text className="font-body-semibold text-white text-[10px]">Promote</Text>
+                    <Text className="font-body-semibold text-white text-[10px]" style={{ color: "#000000" }}>Promote</Text>
                   </Pressable>
                 )}
               </View>

@@ -315,7 +315,7 @@ export default function AdminDashboard() {
               style={{
                 fontFamily: "InstrumentSans-SemiBold",
                 fontSize: 16,
-                color: "#4A403B",
+                color: "#000000",
               }}
               numberOfLines={1}
             >
@@ -336,7 +336,7 @@ export default function AdminDashboard() {
               alignItems: "center",
               justifyContent: "center",
               elevation: 2,
-              shadowColor: "#2B2B2B",
+              shadowColor: "#404040",
               shadowOpacity: 0.08,
               shadowRadius: 6,
               shadowOffset: { width: 0, height: 2 },
@@ -359,7 +359,7 @@ export default function AdminDashboard() {
                   paddingHorizontal: 4,
                 }}
               >
-                <Text style={{ fontFamily: "InstrumentSans-Bold", fontSize: 10.5, color: "#FFFDF9" }}>
+                <Text style={{ fontFamily: "InstrumentSans-Bold", fontSize: 10.5, color: "#FFFFFF" }}>
                   {activityCount > 99 ? "99+" : activityCount}
                 </Text>
               </View>
@@ -379,7 +379,7 @@ export default function AdminDashboard() {
               paddingVertical: 18,
               paddingHorizontal: 16,
               elevation: 2,
-              shadowColor: "#2B2B2B",
+              shadowColor: "#404040",
               shadowOpacity: 0.10,
               shadowRadius: 12,
               shadowOffset: { width: 0, height: 2 },
@@ -390,7 +390,7 @@ export default function AdminDashboard() {
               style={{
                 fontFamily: "InstrumentSans-Bold",
                 fontSize: 34,
-                color: "#4A403B",
+                color: "#000000",
                 marginBottom: 4,
               }}
             >
@@ -401,7 +401,7 @@ export default function AdminDashboard() {
                 fontFamily: "InstrumentSans-SemiBold",
                 fontSize: 10,
                 letterSpacing: 0.8,
-                color: "#4A403B",
+                color: "#000000",
                 textTransform: "uppercase",
               }}
             >
@@ -419,7 +419,7 @@ export default function AdminDashboard() {
               paddingVertical: 18,
               paddingHorizontal: 16,
               elevation: 2,
-              shadowColor: "#2B2B2B",
+              shadowColor: "#404040",
               shadowOpacity: 0.10,
               shadowRadius: 12,
               shadowOffset: { width: 0, height: 2 },
@@ -430,7 +430,7 @@ export default function AdminDashboard() {
               style={{
                 fontFamily: "InstrumentSans-Bold",
                 fontSize: 34,
-                color: "#4A403B",
+                color: "#000000",
                 marginBottom: 4,
               }}
             >
@@ -441,7 +441,7 @@ export default function AdminDashboard() {
                 fontFamily: "InstrumentSans-SemiBold",
                 fontSize: 10,
                 letterSpacing: 0.8,
-                color: "#4A403B",
+                color: "#000000",
                 textTransform: "uppercase",
               }}
             >
@@ -458,7 +458,7 @@ export default function AdminDashboard() {
             padding: 18,
             marginBottom: 16,
             elevation: 2,
-            shadowColor: "#2B2B2B",
+            shadowColor: "#404040",
             shadowOpacity: 0.10,
             shadowRadius: 12,
             shadowOffset: { width: 0, height: 2 },
@@ -466,7 +466,7 @@ export default function AdminDashboard() {
         >
           {/* Revenue Header */}
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-            <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#4A403B" }}>
+            <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#000000" }}>
               Total Revenue
             </Text>
 
@@ -486,7 +486,7 @@ export default function AdminDashboard() {
                 paddingVertical: 4,
               }}
             >
-              <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 11, color: "#4A403B" }}>{periodLabels[revenuePeriod]}</Text>
+              <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 11, color: "#000000" }}>{periodLabels[revenuePeriod]}</Text>
               <ChevronDown size={11} color="#453332" />
             </Pressable>
           </View>
@@ -496,16 +496,16 @@ export default function AdminDashboard() {
             style={{
               fontFamily: "InstrumentSans-Bold",
               fontSize: 22,
-              color: "#4A403B",
+              color: "#000000",
               marginBottom: 10,
             }}
           >
             {totalRevenue != null ? formatCurrency(totalRevenue) : revenueLoading ? "Updating…" : "Unavailable"}
           </Text>
 
-          {revenueError ? <Pressable onPress={() => setRevenueRevision(value => value + 1)}><Text style={{ color: "#4A403B", fontSize: 12 }}>Couldn't refresh revenue. Tap to retry.</Text></Pressable> : null}
+          {revenueError ? <Pressable onPress={() => setRevenueRevision(value => value + 1)}><Text style={{ color: "#000000", fontSize: 12 }}>Couldn't refresh revenue. Tap to retry.</Text></Pressable> : null}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 }}>
-            <Text style={{ flex: 1, fontFamily: "InstrumentSans-Regular", color: "#4A403B", fontSize: 12 }}>Paid invoices · {periodLabels[revenuePeriod].toLowerCase()}</Text>
+            <Text style={{ flex: 1, fontFamily: "InstrumentSans-Regular", color: "#000000", fontSize: 12 }}>Paid invoices · {periodLabels[revenuePeriod].toLowerCase()}</Text>
             <Pressable onPress={() => router.push("/(admin)/invoices")} style={{ minHeight: 44, justifyContent: "center" }}><Text style={{ color: "#F96951", fontSize: 12, textDecorationLine: "underline" }}>See Details</Text></Pressable>
           </View>
           <Modal visible={periodPickerOpen} transparent animationType="fade" onRequestClose={() => setPeriodPickerOpen(false)}>
@@ -523,7 +523,7 @@ export default function AdminDashboard() {
         {displayRequests.length > 0 && (
           <View style={{ marginBottom: 18 }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 17, color: "#4A403B" }}>
+              <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 17, color: "#000000" }}>
                 Order requests
               </Text>
               <Pressable onPress={() => router.push("/(admin)/escalations")}>
@@ -546,17 +546,17 @@ export default function AdminDashboard() {
                     padding: 14,
                     marginBottom: 10,
                     elevation: 1,
-                    shadowColor: "#2B2B2B",
+                    shadowColor: "#404040",
                     shadowOpacity: 0.03,
                     shadowRadius: 6,
                   }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#4A403B" }}>
+                      <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#000000" }}>
                         {customerName}
                       </Text>
-                      <Text numberOfLines={1} style={{ fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#4A403B" }}>
+                      <Text numberOfLines={1} style={{ fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#000000" }}>
                         {detail}
                       </Text>
                     </View>
@@ -622,7 +622,7 @@ export default function AdminDashboard() {
                       {assignLoadingId === item.id ? (
                         <ActivityIndicator size="small" color="#FFFDF9" />
                       ) : (
-                        <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#FFFDF9" }}>{item.orderId && isReadyToWear(item) ? "Accept order" : "Assign"}</Text>
+                        <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#FFFFFF" }}>{item.orderId && isReadyToWear(item) ? "Accept order" : "Assign"}</Text>
                       )}
                     </Pressable>
 
@@ -649,7 +649,7 @@ export default function AdminDashboard() {
                         justifyContent: "center",
                       }}
                     >
-                      <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#4A403B" }}>Decline</Text>
+                      <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>Decline</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -672,7 +672,7 @@ export default function AdminDashboard() {
               style={{
                 fontFamily: "InstrumentSans-Bold",
                 fontSize: 15,
-                color: "#4A403B",
+                color: "#000000",
               }}
             >
               My Listed Items
@@ -713,7 +713,7 @@ export default function AdminDashboard() {
                   borderRadius: 18,
                   overflow: "hidden",
                   elevation: 2,
-                  shadowColor: "#2B2B2B",
+                  shadowColor: "#404040",
                   shadowOpacity: 0.05,
                   shadowRadius: 12,
                   shadowOffset: { width: 0, height: 2 },
@@ -733,7 +733,7 @@ export default function AdminDashboard() {
                     style={{
                       fontFamily: "InstrumentSans-SemiBold",
                       fontSize: 13,
-                      color: "#4A403B",
+                      color: "#000000",
                       marginBottom: 2,
                     }}
                   >
@@ -754,7 +754,7 @@ export default function AdminDashboard() {
                       style={{
                         fontFamily: "InstrumentSans-Regular",
                         fontSize: 11,
-                        color: "#4A403B",
+                        color: "#000000",
                       }}
                     >
                       Price on request
@@ -798,7 +798,7 @@ export default function AdminDashboard() {
                 style={{
                   fontFamily: "InstrumentSans-SemiBold",
                   fontSize: 12,
-                  color: "#4A403B",
+                  color: "#000000",
                   textAlign: "center",
                 }}
               >

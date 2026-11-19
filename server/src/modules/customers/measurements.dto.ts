@@ -7,6 +7,7 @@ export const measurementsInputs = {
   getCheckByCustomerName: {},
   post: { body: measurementCaptureSchema },
   getCustomerByCustomerId: {},
+  getBookingByBookingId: {},
   postParseVoice: {},
 } as const;
 

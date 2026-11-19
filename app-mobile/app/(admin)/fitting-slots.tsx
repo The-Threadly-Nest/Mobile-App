@@ -27,6 +27,24 @@ export default function AdminFittingSlotsScreen() {
   const [bookingSchedule, setBookingSchedule] = useState<WeeklyBookingSchedule | null>(null);
   const [scheduleTimezone, setScheduleTimezone] = useState("Africa/Lagos");
   const [savingSchedule, setSavingSchedule] = useState(false);
+  const blockAvailability = async (slot?: any) => {
+    if (!bookingSchedule || savingSchedule) return;
+    const next = slot ? {
+      ...bookingSchedule,
+      blockedPeriods: [...(bookingSchedule.blockedPeriods || []), {
+        date: selectedDate, startTime: slot.time,
+        endTime: (() => { const end = Number(slot.time.slice(0, 2)) * 60 + Number(slot.time.slice(3)) + (slot.durationMinutes || bookingSchedule.durationMinutes); return `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`; })(),
+      }],
+    } : { ...bookingSchedule, blockedDates: [...new Set([...bookingSchedule.blockedDates, selectedDate])] };
+    setSavingSchedule(true);
+    try {
+      const response = await slotsApi.saveSchedule(next, scheduleTimezone);
+      setBookingSchedule(response.schedule);
+      await fetchSlots();
+      showAlert("Availability blocked", "Customers cannot book this availability. Existing confirmed appointments are unchanged.");
+    } catch (error) { showAlert("Couldn't block availability", error instanceof Error ? error.message : "Please try again."); }
+    finally { setSavingSchedule(false); }
+  };
   const [slotsList, setSlotsList] = useState<any[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(true);
   const [isEditingSchedule, setIsEditingSchedule] = useState(false);
@@ -161,8 +179,8 @@ export default function AdminFittingSlotsScreen() {
         <View style={styles.header}>
           <Pressable
             onPress={() => router.push("/(admin)/settings" as any)}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
           <Text style={styles.headerTitle}>Fitting Slots</Text>
@@ -199,14 +217,14 @@ export default function AdminFittingSlotsScreen() {
                   onPress={() => setSelectedDate(dStr)}
                   style={[styles.dateChip, isSelected && styles.dateChipActive]}
                 >
-                  <Text style={[styles.dateDayName, isSelected && styles.dateDayNameActive]}>
+                  <Text style={[[styles.dateDayName, isSelected && styles.dateDayNameActive], { color: "#000000" }]}>
                     {dayName}
                   </Text>
-                  <Text style={[styles.dateDayNum, isSelected && styles.dateDayNumActive]}>
+                  <Text style={[[styles.dateDayNum, isSelected && styles.dateDayNumActive], { color: "#000000" }]}>
                     {dayNum}
                   </Text>
                   <View style={[styles.countBadge, isSelected && styles.countBadgeActive]}>
-                    <Text style={[styles.countText, isSelected && styles.countTextActive]}>
+                    <Text style={[[styles.countText, isSelected && styles.countTextActive], { color: "#000000" }]}>
                       {count > 0 ? `${count} slots` : "Off"}
                     </Text>
                   </View>
@@ -223,6 +241,7 @@ export default function AdminFittingSlotsScreen() {
                 {dailySlots.length} {dailySlots.length === 1 ? "slot" : "slots"}
               </Text>
             </View>
+            <Pressable disabled={savingSchedule || !bookingSchedule} onPress={() => void blockAvailability()} style={{ paddingVertical: 12 }}><Text>Block this day</Text></Pressable>
 
             {loadingSlots ? (
               <ActivityIndicator color="#453332" style={{ marginVertical: 24 }} />
@@ -236,7 +255,7 @@ export default function AdminFittingSlotsScreen() {
               <View style={styles.slotsList}>
                 {dailySlots.map((slot) => {
                   // Cannot delete for today or past days; can only delete upcoming future slots
-                  const canDelete = !slot.booked && slot.date > todayStr;
+                  const canDelete = !slot.booked && Boolean(bookingSchedule);
 
                   return (
                     <View key={slot.id} style={styles.slotRow}>
@@ -259,7 +278,9 @@ export default function AdminFittingSlotsScreen() {
 
                       {canDelete && (
                         <Pressable
-                          onPress={() => void handleDeleteSlot(slot.id)}
+                          accessibilityLabel={`Block ${slot.time}`}
+                          disabled={savingSchedule}
+                          onPress={() => void blockAvailability(slot)}
                           hitSlop={8}
                           style={styles.deleteBtn}
                         >
@@ -309,7 +330,7 @@ export default function AdminFittingSlotsScreen() {
               {savingSchedule ? (
                 <ActivityIndicator color="#FFFDF9" />
               ) : (
-                <Text style={styles.primaryBtnText}>Save & Generate Slots</Text>
+                <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Save & Generate Slots</Text>
               )}
             </Pressable>
           ) : (
@@ -317,7 +338,7 @@ export default function AdminFittingSlotsScreen() {
               onPress={() => setIsEditingSchedule(true)}
               style={({ pressed }) => [styles.primaryBtn, { opacity: pressed ? 0.85 : 1 }]}
             >
-              <Text style={styles.primaryBtnText}>Edit & Generate</Text>
+              <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Edit & Generate</Text>
             </Pressable>
           )}
         </View>
@@ -359,7 +380,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   scrollContent: {
@@ -368,7 +389,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 12,
   },
   dateStrip: {
@@ -378,7 +399,7 @@ const styles = StyleSheet.create({
   dateChip: {
     width: 64,
     height: 76,
-    borderRadius: 999,
+    borderRadius: 36,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.08)",
@@ -393,7 +414,7 @@ const styles = StyleSheet.create({
   dateDayName: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 10,
-    color: "#4A403B",
+    color: "#453332",
     textTransform: "uppercase",
   },
   dateDayNameActive: {
@@ -402,10 +423,10 @@ const styles = StyleSheet.create({
   dateDayNum: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#000000",
   },
   dateDayNumActive: {
-    color: "#FFFDF9",
+    color: "#000000",
   },
   countBadge: {
     marginTop: 2,
@@ -414,7 +435,7 @@ const styles = StyleSheet.create({
   countText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 10,
-    color: "#4A403B",
+    color: "#000000",
   },
   countTextActive: {
     color: "rgba(255, 255, 255, 0.9)",
@@ -434,12 +455,12 @@ const styles = StyleSheet.create({
   dailyDateTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   dailyTotalCount: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   emptyDayBox: {
     paddingVertical: 32,
@@ -448,7 +469,7 @@ const styles = StyleSheet.create({
   emptyDayText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
   },
   slotsList: {
@@ -467,12 +488,12 @@ const styles = StyleSheet.create({
   slotTimeText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
   },
   slotDurationText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 2,
   },
   availableBadge: {
@@ -497,7 +518,7 @@ const styles = StyleSheet.create({
   bookedBadgeText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
   },
   deleteBtn: {
     padding: 6,
@@ -514,7 +535,7 @@ const styles = StyleSheet.create({
   cancelText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   divider: {
     display: "none",
@@ -534,13 +555,13 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
   },
   primaryBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
 });

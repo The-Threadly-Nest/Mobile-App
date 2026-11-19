@@ -103,8 +103,8 @@ export default function AdminSketchDetailScreen() {
         <View style={styles.headerRow}>
           <Pressable
             onPress={() => router.back()}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#2B2B2B" />
           </Pressable>
           <Text style={styles.headerTitle}>Sketch Detail</Text>
@@ -147,7 +147,7 @@ export default function AdminSketchDetailScreen() {
               { opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={styles.promoteBtnText}>Promote to Public Catalog</Text>
+            <Text style={[styles.promoteBtnText, { color: "#000000" }]}>Promote to Public Catalog</Text>
           </Pressable>
         )}
       </ScrollView>
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
   },
   imageCard: {
     width: "100%",
@@ -261,20 +261,20 @@ const styles = StyleSheet.create({
   authorBadgeText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 12.5,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   statusSubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 28,
     paddingHorizontal: 2,
   },
   promoteBtn: {
     width: "100%",
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   promoteBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   promotedBanner: {
     width: "100%",
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   promotedBannerText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   modalOverlay: {
     flex: 1,
@@ -306,20 +306,20 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 20,
   },
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 4,
   },
   modalSub: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   errorText: {
     fontFamily: "InstrumentSans-Regular",

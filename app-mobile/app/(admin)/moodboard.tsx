@@ -175,8 +175,8 @@ export default function AdminMoodBoardRedesignScreen() {
           <View style={styles.headerLeft}>
             <Pressable
               onPress={() => router.push("/(admin)/settings" as any)}
-              style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-            >
+              style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon size={24} color="#2B2B2B" />
             </Pressable>
             <Text style={styles.headerTitle}>Moodboards</Text>
@@ -188,7 +188,7 @@ export default function AdminMoodBoardRedesignScreen() {
             style={({ pressed }) => [styles.drawBtn, { opacity: pressed ? 0.85 : 1 }]}
           >
             <Paintbrush size={14} color="#FFFDF9" />
-            <Text style={styles.drawBtnText}>Draw</Text>
+            <Text style={[styles.drawBtnText, { color: "#000000" }]}>Draw</Text>
           </Pressable>
         </View>
 
@@ -346,11 +346,11 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
   },
   drawBtn: {
     height: 38,
-    borderRadius: 19,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     paddingHorizontal: 16,
     flexDirection: "row",
@@ -360,13 +360,13 @@ const styles = StyleSheet.create({
   drawBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   introSubtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 28,
   },
   loaderContainer: {
@@ -392,12 +392,12 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   tailorName: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#453332",
   },
   sketchGrid: {
     flexDirection: "row",
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     aspectRatio: 0.95,
     borderRadius: 18,
     overflow: "hidden",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     padding: 8,
     position: "relative",
   },
@@ -436,20 +436,20 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 20,
   },
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 4,
   },
   modalSub: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   errorText: {
     fontFamily: "InstrumentSans-Regular",

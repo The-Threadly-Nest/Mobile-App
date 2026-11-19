@@ -81,7 +81,7 @@ export default function FlowMessageCard({
 
           {primaryButtonLabel && (
             <Pressable onPress={onPrimaryPress} style={styles.primaryBtn}>
-              <Text style={styles.primaryBtnText}>{primaryButtonLabel}</Text>
+              <Text style={[styles.primaryBtnText, { color: "#000000" }]}>{primaryButtonLabel}</Text>
               <ChevronRight size={13} color="#FFFDF9" />
             </Pressable>
           )}
@@ -93,7 +93,7 @@ export default function FlowMessageCard({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderColor: "#453332",
     borderWidth: 1.5,
     borderRadius: 20,
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     flexBasis: "100%",
-    color: "#4A403B",
+    color: "#453332",
     flex: 1,
   },
   dismissBtn: {
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
     lineHeight: 18,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 8,
   },
   stepsContainer: {
@@ -175,12 +175,12 @@ const styles = StyleSheet.create({
   stepNumberText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 11,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   stepItemText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     flex: 1,
   },
   buttonRow: {
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   primaryBtn: {
     flexDirection: "row",
@@ -205,11 +205,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F96951",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: 36,
     gap: 4,
   },
   primaryBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
 });

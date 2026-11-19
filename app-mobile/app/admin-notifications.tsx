@@ -47,7 +47,7 @@ export default function AdminNotificationsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back"
           hitSlop={4}
-          style={styles.back}
+          style={[styles.back, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 0.5, marginRight: 0, padding: 0 }]}
           onPress={() => router.canGoBack() ? router.back() : router.replace("/(admin)/dashboard")}
         >
           <BackArrowIcon />
@@ -107,10 +107,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 22, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 12 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { fontFamily: "InstrumentSans-Regular", fontSize: 18, color: "#4A403B" },
+  title: { fontFamily: "InstrumentSans-Regular", fontSize: 18, color: "#453332" },
   tabs: { flexDirection: "row", height: 48, marginHorizontal: 48, marginTop: -12, marginBottom: 8 },
   tab: { flex: 1, alignItems: "center", justifyContent: "flex-end", paddingBottom: 8, position: "relative" },
-  tabText: { fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#4A403B" },
+  tabText: { fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#000000" },
   activeText: { color: "#F96951" },
   activeLine: { position: "absolute", bottom: 0, left: 0, right: 0, height: 2, backgroundColor: "#453332" },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingBottom: 80, gap: 12 },
@@ -119,11 +119,11 @@ const styles = StyleSheet.create({
   messageList: { paddingHorizontal: 24, paddingBottom: 24 },
   emptyList: { flexGrow: 1 },
   messageRow: { minHeight: 78, flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15 },
-  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E4D5B7", alignItems: "center", justifyContent: "center" },
+  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DFDFDF", alignItems: "center", justifyContent: "center" },
   avatarText: { fontFamily: "InstrumentSans-Medium", fontSize: 12, color: "#453332" },
   messageContent: { flex: 1, gap: 5 },
-  messageName: { fontFamily: "InstrumentSans-Regular", fontSize: 16, color: "#4A403B" },
-  messagePreview: { fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#4A403B" },
+  messageName: { fontFamily: "InstrumentSans-Regular", fontSize: 16, color: "#000000" },
+  messagePreview: { fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#000000" },
   badge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center" },
   badgeText: { fontFamily: "InstrumentSans-Regular", fontSize: 10, color: "#FFFFFF" },
 });

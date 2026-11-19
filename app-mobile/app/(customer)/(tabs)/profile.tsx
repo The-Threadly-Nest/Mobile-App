@@ -298,7 +298,7 @@ export default function CustomerProfileScreen() {
             onPress={() => {
               // Opening the inbox does not mark every thread read. The backend
               // updates unread counts when the actual conversation is read.
-              router.push({ pathname: "/(customer)/(tabs)/conversations" as any, params: { tab: "messages" } });
+              router.push({ pathname: "/(customer)/messages", params: { tab: "messages" } });
             }}
             className="flex-row items-center p-4 rounded-2xl min-h-[78px]"
           >
@@ -318,7 +318,7 @@ export default function CustomerProfileScreen() {
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ color: '#FFFDF9', fontSize: 11, fontFamily: 'InstrumentSans-Bold' }}>
+                <Text style={{ color: "#FFFFFF", fontSize: 11, fontFamily: 'InstrumentSans-Bold' }}>
                   {totalUnread > 99 ? '99+' : totalUnread}
                 </Text>
               </View>
@@ -419,7 +419,7 @@ export default function CustomerProfileScreen() {
                   className="flex-row items-center bg-tomato px-3.5 py-1.5 rounded-full"
                 >
                   <Check size={13} color="#FFFDF9" style={{ marginRight: 4 }} />
-                  <Text className="font-body text-[12px] text-white font-medium">{savingContact ? "Saving..." : "Save"}</Text>
+                  <Text className="font-body text-[12px] text-white font-medium" style={{ color: "#000000" }}>{savingContact ? "Saving..." : "Save"}</Text>
                 </Pressable>
               )}
             </View>
@@ -500,5 +500,4 @@ export default function CustomerProfileScreen() {
     </SafeAreaView>
   );
 }
-
 

@@ -298,6 +298,7 @@ export async function apiFetchCollectionPage<T>(
 }
 
 export interface WeeklyBookingSchedule {
+  blockedPeriods?: Array<{ date: string; startTime: string; endTime: string }>;
   days: number[];
   startTime: string;
   endTime: string;

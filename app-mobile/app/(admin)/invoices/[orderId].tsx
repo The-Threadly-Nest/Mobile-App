@@ -599,8 +599,8 @@ export default function InvoiceDetailScreen() {
                 router.push("/(admin)/orders" as any);
               }
             }}
-            style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-          >
+            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+           hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
 
@@ -640,7 +640,7 @@ export default function InvoiceDetailScreen() {
                   style={{
                     fontFamily: "InstrumentSans-Regular",
                     fontSize: 26,
-                    color: "#4A403B",
+                    color: "#000000",
                     transform: [{ rotate: "-20deg" }],
                     textAlign: "center",
                   }}
@@ -720,7 +720,7 @@ export default function InvoiceDetailScreen() {
                 <View style={[styles.infoCol, { alignItems: "flex-end" }]}>
                   <Text style={styles.fieldLabel}>ORDER & DATE</Text>
                   <Text style={styles.fieldValue}>{invoice.orderNumber}</Text>
-                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#4A403B", marginTop: 2 }}>
+                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#000000", marginTop: 2 }}>
                     {invoice.date}
                   </Text>
                 </View>
@@ -747,12 +747,12 @@ export default function InvoiceDetailScreen() {
               {/* Tax & Breakdown Calculation Row */}
               <View style={{ marginTop: 14, marginBottom: 12, zIndex: 1 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 6 }}>
-                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#4A403B" }}>Subtotal</Text>
-                  <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 14, color: "#4A403B" }}>{formatMoney(invoice.subtotal, invoice.currency)}</Text>
+                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#000000" }}>Subtotal</Text>
+                  <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 14, color: "#000000" }}>{formatMoney(invoice.subtotal, invoice.currency)}</Text>
                 </View>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 6 }}>
-                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#4A403B" }}>VAT / Tax ({(invoice.taxRate * 100).toLocaleString()}%)</Text>
-                  <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 14, color: "#4A403B" }}>{formatMoney(invoice.taxAmount, invoice.currency)}</Text>
+                  <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#000000" }}>VAT / Tax ({(invoice.taxRate * 100).toLocaleString()}%)</Text>
+                  <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 14, color: "#000000" }}>{formatMoney(invoice.taxAmount, invoice.currency)}</Text>
                 </View>
               </View>
 
@@ -778,7 +778,7 @@ export default function InvoiceDetailScreen() {
                   style={{
                     fontFamily: "InstrumentSans-SemiBold",
                     fontSize: 11,
-                    color: "#4A403B",
+                    color: "#000000",
                     letterSpacing: 0.8,
                     marginBottom: 8,
                     textAlign: "center",
@@ -788,23 +788,23 @@ export default function InvoiceDetailScreen() {
                 </Text>
                 <View style={{ gap: 14, width: "100%" }}>
                   <View>
-                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#4A403B", marginBottom: 2 }}>BANK</Text>
-                    <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#4A403B" }}>{invoice.bankName || "Not configured"}</Text>
+                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>BANK</Text>
+                    <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>{invoice.bankName || "Not configured"}</Text>
                   </View>
                   <View>
-                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#4A403B", marginBottom: 2 }}>ACCOUNT NO.</Text>
-                    <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#4A403B" }}>{invoice.accountNumber || "—"}</Text>
+                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>ACCOUNT NO.</Text>
+                    <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>{invoice.accountNumber || "—"}</Text>
                   </View>
                   <View>
-                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#4A403B", marginBottom: 2 }}>BENEFICIARY</Text>
-                    <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#4A403B" }}>{invoice.accountName || "—"}</Text>
+                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>BENEFICIARY</Text>
+                    <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>{invoice.accountName || "—"}</Text>
                   </View>
                 </View>
               </View>
 
               {/* Footer Tag */}
               <View style={{ marginTop: 16, alignItems: "center", zIndex: 1 }}>
-                <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 11, color: "#4A403B", textAlign: "center" }}>
+                <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 11, color: "#000000", textAlign: "center" }}>
                   Owuja
                 </Text>
               </View>
@@ -838,7 +838,7 @@ export default function InvoiceDetailScreen() {
                   { opacity: pressed ? 0.75 : isPaid ? 0.5 : 1 },
                 ]}
               >
-                <Text style={styles.primaryBtnText}>{isGenerating ? "Generating…" : "Generate invoice"}</Text>
+                <Text style={[styles.primaryBtnText, { color: "#000000" }]}>{isGenerating ? "Generating…" : "Generate invoice"}</Text>
               </Pressable>
             </View>
           </View>
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   scrollContent: {
@@ -945,7 +945,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 28,
     padding: 24,
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
     shadowRadius: 12,
@@ -958,15 +958,15 @@ const styles = StyleSheet.create({
   },
   atelierName: {
     flexShrink: 1,
-    fontFamily: "InstrumentSans-Regular",
+    fontFamily: "Fraunces-SemiBold",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 4,
   },
   invoiceSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#404040",
   },
   dashedLine: {
     borderStyle: "dashed",
@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     ...typeScale.label,
-    color: "#4A403B",
+    color: "#000000",
     letterSpacing: 0.5,
     marginBottom: 6,
   },
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
   },
   itemsTable: {
     marginTop: 4,
@@ -1010,14 +1010,14 @@ const styles = StyleSheet.create({
   itemName: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     flex: 1,
     paddingRight: 12,
   },
   itemPrice: {
-    fontFamily: "InstrumentSans-SemiBold",
+    fontFamily: "Fraunces-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   tableBottomBorder: {
     borderBottomWidth: 0,
@@ -1033,17 +1033,17 @@ const styles = StyleSheet.create({
   totalLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#000000",
   },
   totalAmount: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#000000",
   },
   statusPill: {
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 36,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1061,7 +1061,7 @@ const styles = StyleSheet.create({
     color: "#453332",
   },
   paidText: {
-    color: "#4A403B",
+    color: "#000000",
   },
   actionButtonsContainer: {
     marginTop: 28,
@@ -1074,19 +1074,19 @@ const styles = StyleSheet.create({
   primaryBtn: {
     flex: 1,
     height: 52,
-    borderRadius: 26,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
   },
   primaryBtnText: {
     ...typeScale.button,
-    color: "#FFFFFF",
+    color: "#000000",
   },
   outlineBtn: {
     flex: 1,
     height: 52,
-    borderRadius: 26,
+    borderRadius: 36,
     backgroundColor: "transparent",
     borderWidth: 1.5,
     borderColor: "#F96951",
@@ -1096,12 +1096,12 @@ const styles = StyleSheet.create({
   outlineBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#453332",
   },
   secondaryBtn: {
     width: "100%",
     height: 50,
-    borderRadius: 25,
+    borderRadius: 36,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
@@ -1111,7 +1111,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#404040",
   },
   modalOverlay: {
     flex: 1,
@@ -1124,7 +1124,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 28,
     padding: 24,
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.12,
     shadowRadius: 16,
@@ -1139,12 +1139,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#453332",
   },
   modalSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 20,
     lineHeight: 20,
   },
@@ -1152,7 +1152,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 16,
-    borderRadius: 18,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.12)",
     marginBottom: 12,
@@ -1169,12 +1169,12 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 2,
   },
   optionDesc: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
 });

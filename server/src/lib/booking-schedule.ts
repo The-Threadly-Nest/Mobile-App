@@ -18,6 +18,7 @@ export function generateWeeklySlots(schedule: BookingSchedule, timezone: string,
     generatedThrough = date;
     if (!schedule.days.includes(local.getUTCDay()) || schedule.blockedDates.includes(date)) continue;
     for (let minute = toMinutes(schedule.startTime); minute + schedule.durationMinutes <= toMinutes(schedule.endTime); minute += schedule.durationMinutes) {
+      if ((schedule.blockedPeriods || []).some(period => period.date === date && minute < toMinutes(period.endTime) && minute + schedule.durationMinutes > toMinutes(period.startTime))) continue;
       const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
       let startsAt: Date, windowEnd: Date;
       try {

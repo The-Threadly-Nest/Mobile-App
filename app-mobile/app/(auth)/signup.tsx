@@ -173,7 +173,7 @@ export default function SignupScreen() {
                   color={role === "customer" ? "#FFFDF9" : "#2B2B2B"}
                   strokeWidth={2}
                 />
-                <Text style={[styles.roleTabText, role === "customer" && styles.roleTabTextActive]}>
+                <Text style={[[styles.roleTabText, role === "customer" && styles.roleTabTextActive], { color: "#000000" }]}>
                   Customer
                 </Text>
               </Pressable>
@@ -187,14 +187,14 @@ export default function SignupScreen() {
                   color={role === "admin" ? "#FFFDF9" : "#2B2B2B"}
                   strokeWidth={2}
                 />
-                <Text style={[styles.roleTabText, role === "admin" && styles.roleTabTextActive]}>
+                <Text style={[[styles.roleTabText, role === "admin" && styles.roleTabTextActive], { color: "#000000" }]}>
                   Fashion House
                 </Text>
               </Pressable>
             </View>
 
             {/* Full Name Input */}
-            <View style={[styles.inputContainer, isLandscape && { height: 46, marginBottom: 10 }]}>
+            <View style={[styles.inputContainer, isLandscape && { marginBottom: 10 }]}>
               <View style={styles.labelWrapper}>
                 <Text style={styles.labelText}>Full Name</Text>
               </View>
@@ -212,7 +212,7 @@ export default function SignupScreen() {
 
             {/* Business Name Input (Admin / Fashion House Flow) */}
             {role === "admin" && (
-              <View style={[styles.inputContainer, isLandscape && { height: 46, marginBottom: 10 }]}>
+              <View style={[styles.inputContainer, isLandscape && { marginBottom: 10 }]}>
                 <View style={styles.labelWrapper}>
                   <Text style={styles.labelText}>Business Name</Text>
                 </View>
@@ -230,7 +230,7 @@ export default function SignupScreen() {
             )}
 
             {/* Email Input */}
-            <View style={[styles.inputContainer, isLandscape && { height: 46, marginBottom: 10 }]}>
+            <View style={[styles.inputContainer, isLandscape && { marginBottom: 10 }]}>
               <View style={styles.labelWrapper}>
                 <Text style={styles.labelText}>Email</Text>
               </View>
@@ -248,7 +248,7 @@ export default function SignupScreen() {
             </View>
 
             {/* Password Input */}
-            <View style={[styles.inputContainer, { marginBottom: 12 }, isLandscape && { height: 46, marginBottom: 8 }]}>
+            <View style={[styles.inputContainer, { marginBottom: 12 }, isLandscape && { marginBottom: 8 }]}>
               <View style={styles.labelWrapper}>
                 <Text style={styles.labelText}>Password</Text>
               </View>
@@ -262,7 +262,7 @@ export default function SignupScreen() {
               />
               <Pressable
                 onPress={() => setShowPassword((v) => !v)}
-                style={[styles.eyeIconBtn, isLandscape && { top: 13 }]}
+                style={styles.eyeIconBtn}
               >
                 {showPassword ? (
                   <EyeOff size={18} color="#2B2B2B" />
@@ -295,7 +295,7 @@ export default function SignupScreen() {
               {loading ? (
                 <ActivityIndicator color="#FFFDF9" />
               ) : (
-                <Text style={styles.createAccountText}>Create Account</Text>
+                <Text style={[styles.createAccountText, { color: "#000000" }]}>Create Account</Text>
               )}
             </Pressable>
 
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   headerLoginPrompt: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#453332",
   },
   headerLoginLink: {
     fontFamily: "InstrumentSans-SemiBold",
@@ -406,14 +406,14 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#404040",
   },
   formContainer: {
     width: "100%",
   },
   roleTabContainer: {
     flexDirection: "row",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     borderRadius: 999,
     padding: 3.5,
     marginBottom: 26,
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   },
   roleTabActive: {
     backgroundColor: "#F96951",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -438,51 +438,48 @@ const styles = StyleSheet.create({
   roleTabText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13.5,
-    color: "#4A403B",
+    color: "#000000",
   },
   roleTabTextActive: {
     fontFamily: "InstrumentSans-SemiBold",
-    color: "#FFFDF9",
+    color: "#000000",
   },
   inputContainer: {
     position: "relative",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "rgba(69, 51, 50, 0.35)",
-    borderRadius: 14,
-    height: 56,
-    justifyContent: "center",
-    paddingHorizontal: 14,
+    height: 82,
+    justifyContent: "flex-end",
     marginBottom: 24,
   },
   labelWrapper: {
     position: "absolute",
-    top: -10,
-    left: 16,
-    paddingHorizontal: 6,
-    backgroundColor: "#FFFFFF",
-    zIndex: 1,
+    top: 0,
+    left: 0,
   },
   labelText: {
     ...typeScale.label,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#000000",
   },
   textInput: {
-    fontFamily: "InstrumentSans-Regular",
-    fontSize: 15,
-    color: "#4A403B",
-    paddingRight: 32,
-    height: "100%",
+    fontFamily: "InstrumentSans-Medium",
+    fontSize: 16,
+    color: "#000000",
+    paddingHorizontal: 16,
+    paddingRight: 48,
+    height: 56,
+    borderWidth: 1,
+    borderColor: "#DFDFDF",
+    borderRadius: 36,
+    backgroundColor: "#FFFFFF",
   },
   eyeIconBtn: {
     position: "absolute",
     right: 14,
-    top: 18,
+    bottom: 18,
   },
   helperText: {
     ...typeScale.caption,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 24,
     marginTop: 0,
   },
@@ -501,18 +498,18 @@ const styles = StyleSheet.create({
   roleToggleLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   roleToggleValue: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     textDecorationLine: "underline",
   },
   createAccountBtn: {
     width: "100%",
     height: 54,
-    borderRadius: 27,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -521,7 +518,7 @@ const styles = StyleSheet.create({
   createAccountText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15.5,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.2,
   },
   dividerContainer: {
@@ -541,13 +538,13 @@ const styles = StyleSheet.create({
     display: "none",
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     paddingHorizontal: 12,
   },
   googleBtn: {
     width: "100%",
     height: 54,
-    borderRadius: 27,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "#F96951",
     backgroundColor: "transparent",
@@ -560,14 +557,14 @@ const styles = StyleSheet.create({
   googleBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     letterSpacing: 0.2,
   },
   disclaimerText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 11,
     lineHeight: 15,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
     paddingHorizontal: 12,
   },

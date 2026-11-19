@@ -1,23 +1,16 @@
 import React, { useState, useCallback, useRef } from "react";
 import { View, FlatList, Pressable, ActivityIndicator, RefreshControl, Image, StyleSheet, AppState } from "react-native";
 import { Text } from "@/shared/components/Typography";
-import { Image as AssetImage } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, useFocusEffect, useLocalSearchParams, usePathname } from "expo-router";
-import { MessageSquare, Bell } from "lucide-react-native";
+import { router, useFocusEffect } from "expo-router";
+import { MessageSquare } from "lucide-react-native";
 import { apiFetch } from "@/shared/utils/apiClient";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { createPageCacheOwner, readPageCache, writePageCache } from "@/shared/services/pageCache";
 import { formatChatDate } from "@/shared/utils/formatters";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
-import { type MessageThread, unreadMessages, visibleMessageThreads } from "@/shared/utils/messageThreads";
-
-const assets = {
-  badge: require("../../../assets/messages/unread.svg"),
-  divider: require("../../../assets/messages/tab-line.svg"),
-  active: require("../../../assets/messages/active-line.svg"),
-};
+import { type MessageThread, visibleMessageThreads } from "@/shared/utils/messageThreads";
 
 function formatThreadTime(value: string | null): string {
   if (!value) return "";
@@ -30,14 +23,10 @@ function formatThreadTime(value: string | null): string {
 }
 
 export default function CustomerMessagesScreen() {
-  const conversationsOnly = usePathname().endsWith("/conversations");
-  const { tab: requestedTab } = useLocalSearchParams<{ tab?: string }>();
   const role = useAuthStore(state => state.role);
   const email = useAuthStore(state => state.email);
   const cacheOwner = createPageCacheOwner(role, email);
   const [threads, setThreads] = useState<MessageThread[]>([]);
-  const [tab, setTab] = useState<"messages" | "notifications">("messages");
-  useFocusEffect(useCallback(() => { setTab(requestedTab === "notifications" ? "notifications" : "messages"); }, [requestedTab]));
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -80,8 +69,7 @@ export default function CustomerMessagesScreen() {
     return () => { focused.current = false; request.current++; clearInterval(timer); subscription.remove(); };
   }, [cacheOwner, fetchThreads]));
 
-  const unread = unreadMessages(threads);
-  const visible = visibleMessageThreads(threads, tab);
+  const visible = visibleMessageThreads(threads, "messages");
 
   const renderThread = ({ item }: { item: MessageThread }) => {
     const initials = item.fashionHouseName?.trim().split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase() || "FH";
@@ -114,20 +102,12 @@ export default function CustomerMessagesScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={4} style={styles.back}
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={4} style={[styles.back, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 0.5, marginRight: 0, padding: 0 }]}
           onPress={() => router.canGoBack() ? router.back() : router.replace("/(customer)/(tabs)/browse")}>
           <BackArrowIcon />
         </Pressable>
-        <Text style={styles.title}>{tab === "notifications" ? "Notifications" : "Messages"}</Text>
+        <Text style={styles.title}>My Messages</Text>
       </View>
-      {!conversationsOnly && <View style={styles.tabs} accessibilityRole="tablist">
-        <AssetImage source={assets.divider} style={styles.tabDivider} contentFit="fill" />
-        {(["notifications", "messages"] as const).map(value => <Pressable key={value} accessibilityRole="tab"
-          accessibilityState={{ selected: tab === value }} onPress={() => setTab(value)} style={styles.tab}>
-          <Text style={[styles.tabText, tab === value && styles.activeText]}>{value === "messages" ? `Messages${unread ? ` (${unread})` : ""}` : "Notifications"}</Text>
-          {tab === value && <AssetImage source={assets.active} style={styles.activeLine} contentFit="contain" />}
-        </Pressable>)}
-      </View>}
       {error ? <View style={styles.error} accessibilityLiveRegion="polite">
         <Text style={styles.errorText}>{error}</Text>
         <Pressable accessibilityRole="button" onPress={() => { void fetchThreads(true); }} style={styles.retry}><Text style={styles.retryText}>Retry</Text></Pressable>
@@ -137,9 +117,9 @@ export default function CustomerMessagesScreen() {
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void fetchThreads(true); }} tintColor="#453332" />}
         ListEmptyComponent={loading ? <ActivityIndicator color="#453332" accessibilityLabel="Loading conversations" /> : !error ? <View style={styles.empty}>
-          {tab === "notifications" ? <Bell size={28} color="#2B2B2B" /> : <MessageSquare size={28} color="#2B2B2B" />}
-          <Text style={styles.emptyTitle}>{tab === "notifications" ? "You're all caught up" : "No messages yet"}</Text>
-          <Text style={styles.emptyText}>{tab === "notifications" ? "Unread conversation alerts appear here." : "Your conversations with fashion houses will appear here."}</Text>
+          <MessageSquare size={28} color="#2B2B2B" />
+          <Text style={styles.emptyTitle}>No chats yet</Text>
+          <Text style={styles.emptyText}>Your conversations with fashion houses will appear here.</Text>
         </View> : undefined} />
     </SafeAreaView>
   );
@@ -150,17 +130,11 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 22, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 12 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   backAsset: { width: 39.7906, height: 39.7907 },
-  title: { fontFamily: "InstrumentSans-Regular", fontSize: 17, color: "#4A403B" },
-  tabs: { flexDirection: "row", height: 48, marginBottom: 12 },
-  tab: { flex: 1, alignItems: "center", justifyContent: "center", paddingBottom: 2 },
-  tabText: { fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#4A403B" },
-  activeText: { fontFamily: "InstrumentSans-SemiBold", color: "#F96951" },
-  tabDivider: { display: "none", position: "absolute", bottom: 0, alignSelf: "center", width: 332.473, height: 0.884236 },
-  activeLine: { position: "absolute", bottom: 0, width: 129.099, height: 1.76847 },
+  title: { fontFamily: "InstrumentSans-Regular", fontSize: 17, color: "#453332" },
   list: { paddingHorizontal: 24, paddingBottom: 110 },
   row: { flexDirection: "row", alignItems: "center", minHeight: 78, gap: 14, paddingVertical: 15 },
   pressed: { opacity: 0.65 },
-  avatar: { width: 32, height: 32, borderRadius: 16, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "#F9E8D3" },
+  avatar: { width: 32, height: 32, borderRadius: 16, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
   avatarImage: { width: 32, height: 32 },
   initials: { fontFamily: "InstrumentSans-Medium", fontSize: 12, color: "#453332" },
   content: { flex: 1, minWidth: 0, gap: 5 },
@@ -173,10 +147,10 @@ const styles = StyleSheet.create({
   badgeAsset: { position: "absolute", width: 19.4532, height: 19.4532 },
   badgeText: { fontFamily: "InstrumentSans-Regular", fontSize: 10, color: "#4A403B" },
   badgeSpacer: { height: 19.4532 },
-  separator: { display: "none", height: 1, backgroundColor: "#FFFDF9" },
+  separator: { display: "none", height: 1, backgroundColor: "#FFFFFF" },
   emptyList: { flexGrow: 1, justifyContent: "center" },
   empty: { alignItems: "center", gap: 12, paddingHorizontal: 24, paddingBottom: 80 },
-  emptyTitle: { fontFamily: "InstrumentSans-Medium", fontSize: 18, color: "#4A403B" },
+  emptyTitle: { fontFamily: "InstrumentSans-Medium", fontSize: 18, color: "#453332" },
   emptyText: { fontFamily: "InstrumentSans-Regular", fontSize: 14, lineHeight: 21, textAlign: "center", color: "#4A403B" },
   error: { paddingHorizontal: 24, paddingVertical: 12, gap: 6 },
   errorText: { fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#F96951" },

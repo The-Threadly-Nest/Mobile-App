@@ -22,14 +22,14 @@ function defaultFamily(style: StyleProp<TextStyle>) {
 // Explicit style and NativeWind font variants still take precedence.
 export type Text = React.ComponentRef<typeof NativeText>;
 export const Text = forwardRef<Text, TextProps>(({ style, ...props }, ref) => (
-  <NativeText ref={ref} {...props} style={[{ fontFamily: defaultFamily(style), color: "#4A403B" }, style]} />
+  <NativeText ref={ref} {...props} style={[{ fontFamily: defaultFamily(style), color: "#000000" }, style]} />
 ));
 Text.displayName = "OwujaText";
 cssInterop(Text, { className: "style" });
 
 export type TextInput = React.ComponentRef<typeof NativeTextInput>;
 export const TextInput = forwardRef<TextInput, TextInputProps>(({ style, ...props }, ref) => (
-  <NativeTextInput ref={ref} {...props} style={[{ fontFamily: defaultFamily(style), color: "#4A403B" }, style]} />
+  <NativeTextInput ref={ref} {...props} style={[{ fontFamily: defaultFamily(style), color: "#000000" }, style]} />
 ));
 TextInput.displayName = "OwujaTextInput";
 cssInterop(TextInput, { className: "style" });

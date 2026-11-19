@@ -525,8 +525,8 @@ export default function StaffChatScreen() {
             if (router.canGoBack()) router.back();
             else router.replace("/(staff)/dashboard");
           }}
-          style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}
-        >
+          style={state => [(({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
 
@@ -831,7 +831,7 @@ export default function StaffChatScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#DFDFDF",
   },
   headerBar: {
     flexDirection: "row",
@@ -865,11 +865,11 @@ const styles = StyleSheet.create({
   headerNameText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#453332",
+    color: "#404040",
   },
   headerSubtitleText: {
     ...typeScale.caption,
-    color: "#453332",
+    color: "#404040",
     marginTop: 2,
   },
   presenceRow: {
@@ -947,18 +947,18 @@ const styles = StyleSheet.create({
     maxWidth: "82%",
     paddingHorizontal: 8,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 12,
     overflow: "visible",
   },
   sentBubble: {
     alignSelf: "flex-end",
     backgroundColor: "#453332",
-    borderBottomRightRadius: 4,
+    borderBottomRightRadius: 12,
   },
   receivedBubble: {
     alignSelf: "flex-start",
-    backgroundColor: "rgba(69, 51, 50, 0.25)",
-    borderBottomLeftRadius: 4,
+    backgroundColor: "#DFDFDF",
+    borderBottomLeftRadius: 12,
   },
   bubbleText: {
     fontFamily: "InstrumentSans-Regular",
@@ -966,10 +966,10 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   sentText: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   receivedText: {
-    color: "#453332",
+    color: "#000000",
   },
   statusRow: {
     flexDirection: "row",
@@ -999,14 +999,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   recordingContainer: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderWidth: 1,
     borderColor: "#453332",
     gap: 12,
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
@@ -1031,7 +1031,7 @@ const styles = StyleSheet.create({
   trashCircleBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 36,
     backgroundColor: "rgba(249, 105, 81, 0.1)",
     alignItems: "center",
     justifyContent: "center",
@@ -1043,7 +1043,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(69, 51, 50, 0.08)",
     paddingHorizontal: 24,
     paddingVertical: 11,
-    borderRadius: 999,
+    borderRadius: 36,
   },
   pausePillText: {
     fontFamily: "InstrumentSans-SemiBold",
@@ -1053,7 +1053,7 @@ const styles = StyleSheet.create({
   sendCircleBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -1061,17 +1061,17 @@ const styles = StyleSheet.create({
   toolCircleBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "#453332",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
   textInputWrapper: {
     flex: 1,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "#453332",
     backgroundColor: "#FFFFFF",
@@ -1099,7 +1099,7 @@ const styles = StyleSheet.create({
   sendBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -1112,13 +1112,13 @@ const styles = StyleSheet.create({
     bottom: 74,
     left: 16,
     right: 16,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderRadius: 24,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: "#453332",
-    shadowColor: "#2B2B2B",
+    shadowColor: "#404040",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 6,
@@ -1128,8 +1128,8 @@ const styles = StyleSheet.create({
   emojiChip: {
     width: 40,
     height: 40,
-    borderRadius: 999,
-    backgroundColor: "#F9E8D3",
+    borderRadius: 36,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#453332",
     alignItems: "center",

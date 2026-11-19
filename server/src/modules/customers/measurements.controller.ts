@@ -13,6 +13,13 @@ import { SessionGuard, RolesGuard, AllowedRoles } from "../../core/auth/access.g
 export class MeasurementsController {
   constructor(@Inject(MeasurementsService) private readonly service: MeasurementsService) { }
 
+  @Get("booking/:bookingId")
+  @UseGuards(SessionGuard, RolesGuard)
+  @AllowedRoles("admin", "staff")
+  getBookingByBookingId(@RequestInput(measurementsInputs.getBookingByBookingId) input: MeasurementsInput<"getBookingByBookingId">) {
+    return this.service.getBookingByBookingId(input);
+  }
+
   @Get("my-measurements")
   @UseGuards(SessionGuard)
   @HttpCode(200)

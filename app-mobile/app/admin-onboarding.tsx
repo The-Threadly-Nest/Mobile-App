@@ -71,7 +71,7 @@ export default function AdminOnboardingSlidesScreen() {
                 fontFamily: "InstrumentSans-Regular",
                 fontSize: 24,
                 lineHeight: 32,
-                color: "#FFFDF9",
+                color: "#FFFFFF",
                 marginBottom: 8,
               }}
             >
@@ -133,7 +133,7 @@ export default function AdminOnboardingSlidesScreen() {
                   style={{
                     fontFamily: "InstrumentSans-SemiBold",
                     fontSize: 15,
-                    color: "#FFFDF9",
+                    color: "#FFFFFF",
                     letterSpacing: 0.2,
                   }}
                 >
@@ -160,7 +160,7 @@ export default function AdminOnboardingSlidesScreen() {
                     style={{
                       fontFamily: "InstrumentSans-SemiBold",
                       fontSize: 15,
-                      color: "#FFFDF9",
+                      color: "#FFFFFF",
                       letterSpacing: 0.2,
                     }}
                   >
@@ -187,7 +187,7 @@ export default function AdminOnboardingSlidesScreen() {
                     style={{
                       fontFamily: "InstrumentSans-SemiBold",
                       fontSize: 15,
-                      color: "#FFFDF9",
+                      color: "#FFFFFF",
                       letterSpacing: 0.2,
                     }}
                   >
@@ -242,7 +242,7 @@ export default function AdminOnboardingSlidesScreen() {
             fontFamily: "InstrumentSans-Regular",
             fontSize: 32,
             lineHeight: 40,
-            color: "#FFFDF9",
+            color: "#FFFFFF",
             marginBottom: 12,
             textAlign: "center",
           }}
@@ -305,7 +305,7 @@ export default function AdminOnboardingSlidesScreen() {
               style={{
                 fontFamily: "InstrumentSans-SemiBold",
                 fontSize: 16,
-                color: "#FFFDF9",
+                color: "#FFFFFF",
                 letterSpacing: 0.2,
               }}
             >
@@ -322,7 +322,7 @@ export default function AdminOnboardingSlidesScreen() {
                 height: 63,
                 borderRadius: 31.5,
                 borderWidth: 1,
-                borderColor: "#FFFDF9",
+                borderColor: "#FFFFFF",
                 alignItems: "center",
                 justifyContent: "center",
                 opacity: pressed ? 0.75 : 1,
@@ -332,7 +332,7 @@ export default function AdminOnboardingSlidesScreen() {
                 style={{
                   fontFamily: "InstrumentSans-SemiBold",
                   fontSize: 16,
-                  color: "#FFFDF9",
+                  color: "#FFFFFF",
                   letterSpacing: 0.2,
                 }}
               >
@@ -357,7 +357,7 @@ export default function AdminOnboardingSlidesScreen() {
                 style={{
                   fontFamily: "InstrumentSans-SemiBold",
                   fontSize: 16,
-                  color: "#FFFDF9",
+                  color: "#FFFFFF",
                   letterSpacing: 0.2,
                 }}
               >

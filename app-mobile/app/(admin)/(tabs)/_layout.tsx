@@ -43,7 +43,7 @@ function CenterPlusTabIcon({ focused }: { focused: boolean }) {
           overflow: "hidden",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#F9E8D3",
+          backgroundColor: "#FFFFFF",
         }}
       >
         <Plus size={22} color="#F96951" strokeWidth={2.4} />
@@ -136,7 +136,7 @@ function MoreIcon({ color, unreadCount }: { color: string; focused: boolean; unr
             justifyContent: "center",
           }}
         >
-          <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 12, color: "#FFFDF9", textAlign: "center" }}>
+          <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 12, color: "#FFFFFF", textAlign: "center" }}>
             {unreadCount}
           </Text>
         </View>
@@ -278,7 +278,7 @@ export default function AdminLayout() {
         tabBarShowLabel: false,
         tabBarStyle: {
           height: 54, paddingTop: 0, paddingBottom: 0, borderRadius: 27, borderTopWidth: 0,
-          backgroundColor: "#F96951", elevation: 5, shadowColor: "#2B2B2B",
+          backgroundColor: "#F96951", elevation: 5, shadowColor: "#404040",
           shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
         },
         tabBarItemStyle: { height: 54 },

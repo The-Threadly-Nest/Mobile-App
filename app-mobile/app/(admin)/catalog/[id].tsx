@@ -170,8 +170,8 @@ export default function AdminEditGarmentScreen() {
           <View style={{ flexDirection: "row", alignItems: "center" , gap: 8, }}>
             <Pressable
               onPress={() => router.push("/(admin)/catalog" as any)}
-              style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-            >
+              style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon size={24} color="#453332" />
             </Pressable>
             <Text style={styles.headerTitle}>Edit Garment</Text>
@@ -259,7 +259,7 @@ export default function AdminEditGarmentScreen() {
             />
 
             <CatalogOfferingFields type={fulfillmentType} onTypeChange={setFulfillmentType} sizes={sizesText} onSizesChange={setSizesText} colors={colorsText} onColorsChange={setColorsText} category={category} onCategoryChange={setCategory} disabled={saving || !loaded} />
-            <TextInput accessibilityLabel="Garment details" value={description} onChangeText={setDescription} multiline placeholder="Describe this garment" maxLength={1000} style={{ minHeight: 100, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "#453332", color: "#4A403B", marginBottom: 20, textAlignVertical: "top" }} />
+            <TextInput accessibilityLabel="Garment details" value={description} onChangeText={setDescription} multiline placeholder="Describe this garment" maxLength={1000} style={{ minHeight: 100, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "#453332", color: "#000000", marginBottom: 20, textAlignVertical: "top" }} />
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
           </KeyboardAwareScrollView>
         )}
@@ -277,7 +277,7 @@ export default function AdminEditGarmentScreen() {
             {saving ? (
               <ActivityIndicator color="#FFFDF9" />
             ) : (
-              <Text style={styles.submitBtnText}>Save Changes</Text>
+              <Text style={[styles.submitBtnText, { color: "#000000" }]}>Save Changes</Text>
             )}
           </Pressable>
         </View>
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   deleteHeaderBtn: {
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     ...typeScale.label,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 8,
   },
   imagePickerBox: {
@@ -352,13 +352,13 @@ const styles = StyleSheet.create({
   pickerTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 2,
   },
   pickerSub: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
   },
   loadingBox: {
     flex: 1,
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
   },
   previewBox: {
     width: "100%",
@@ -395,16 +395,16 @@ const styles = StyleSheet.create({
   changeBadgeText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 12,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   textInput: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 36,
     paddingHorizontal: 16,
     height: 52,
     fontFamily: "InstrumentSans-Medium",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50,0.08)",
     marginBottom: 24,
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -437,6 +437,6 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 20,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
 });

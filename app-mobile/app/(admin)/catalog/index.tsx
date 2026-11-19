@@ -110,8 +110,8 @@ export default function AdminCatalogListScreen() {
       <View style={styles.header}>
         <Pressable
           onPress={() => router.push("/(admin)/settings" as any)}
-          style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-        >
+          style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+         hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
         <Text style={styles.headerTitle}>Garment Catalog</Text>
@@ -143,7 +143,7 @@ export default function AdminCatalogListScreen() {
               style={styles.emptyActionBtn}
             >
               <Plus size={18} color="#FFFDF9" style={{ marginRight: 6 }} />
-              <Text style={styles.emptyActionBtnText}>Upload First Garment</Text>
+              <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>Upload First Garment</Text>
             </Pressable>
           </View>
         ) : (
@@ -199,7 +199,7 @@ export default function AdminCatalogListScreen() {
                 {loadingMore ? (
                   <ActivityIndicator size="small" color="#FFFDF9" />
                 ) : (
-                  <Text style={styles.emptyActionBtnText}>Load more</Text>
+                  <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>Load more</Text>
                 )}
               </Pressable>
             ) : null}
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   scrollContent: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   subtext: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 20,
     lineHeight: 20,
   },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 6,
   },
   emptySub: {
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   emptyActionBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#FFFDF9",
+    color: "#000000",
   },
   gridContainer: {
     flexDirection: "row",
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: "hidden",
     position: "relative",
-    backgroundColor: "#F9E8D3",
+    backgroundColor: "#FFFFFF",
     shadowColor: "#2B2B2B",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,

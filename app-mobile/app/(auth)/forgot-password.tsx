@@ -58,7 +58,7 @@ export default function ForgotPasswordScreen() {
           isLandscape && { maxWidth: 620, alignSelf: "center", width: "100%" },
         ]}
       >
-        <Pressable onPress={handleBack} style={{ marginBottom: 24, width: 44, height: 44, justifyContent: "center" , alignItems: "center", marginRight: 0, }}>
+        <Pressable onPress={handleBack} style={[{ marginBottom: 24, width: 44, height: 44, justifyContent: "center" , alignItems: "center", marginRight: 0, }, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]} hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
 

@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 4,
   },
   inputRow: {
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#453332",
-    borderRadius: 12,
+    borderRadius: 36,
     height: 46,
     paddingHorizontal: 12,
     backgroundColor: "#FFFFFF",
@@ -190,19 +190,19 @@ const styles = StyleSheet.create({
   codeText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   divider: {
     width: 1,
     height: 20,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     marginHorizontal: 8,
   },
   textInput: {
     flex: 1,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     paddingVertical: 0,
     height: "100%",
   },
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalContent: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 20,
-    color: "#4A403B",
+    color: "#000000",
   },
   closeBtn: {
     padding: 6,
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    borderRadius: 36,
     paddingHorizontal: 12,
     height: 46,
     marginBottom: 16,
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   countryItem: {
     flexDirection: "row",
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   countryItemSelected: {
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFFFF",
   },
   itemFlag: {
     fontSize: 22,
@@ -273,11 +273,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "InstrumentSans-Medium",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   itemCode: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
 });

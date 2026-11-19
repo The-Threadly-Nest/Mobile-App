@@ -3,11 +3,11 @@ import { TextProps } from "react-native";
 import { Text } from "@/shared/components/Typography";
 
 /**
- * Semantic headline helper. Both headline and body utilities use Instrument Sans.
+ * Editorial headings use Fraunces; supporting copy uses Instrument Sans.
  */
 export function Headline({ children, className = "", ...rest }: TextProps & { className?: string }) {
   return (
-    <Text className={`font-display text-black ${className}`} {...rest}>
+    <Text className={`font-display text-mocha ${className}`} {...rest}>
       {children}
     </Text>
   );
@@ -15,7 +15,7 @@ export function Headline({ children, className = "", ...rest }: TextProps & { cl
 
 export function Subtext({ children, className = "", ...rest }: TextProps & { className?: string }) {
   return (
-    <Text className={`font-body text-black ${className}`} {...rest}>
+    <Text className={`font-body text-charcoal ${className}`} {...rest}>
       {children}
     </Text>
   );

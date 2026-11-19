@@ -53,7 +53,7 @@ export function FloatingTabBar({ bottomInset, state, descriptors, emitter, navig
           flexDirection: "row",
           alignItems: "center",
           elevation: 6,
-          shadowColor: "#2B2B2B",
+          shadowColor: "#404040",
           shadowOpacity: 0.25,
           shadowRadius: 10,
           shadowOffset: { width: 0, height: 4 },
@@ -63,7 +63,7 @@ export function FloatingTabBar({ bottomInset, state, descriptors, emitter, navig
         {visibleRoutes.map((route: any) => {
           const options = descriptors[route.key]?.options ?? {};
           const focused = state.routes[state.index]?.key === route.key;
-          const icon = options.tabBarIcon?.({ focused, color: "#FFFDF9", size: 24 });
+          const icon = options.tabBarIcon?.({ focused, color: focused ? "#FFFFFF" : "#000000", size: 24 });
           const badge = options.tabBarBadge;
 
           return (

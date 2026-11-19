@@ -147,8 +147,8 @@ export default function AdminNewGarmentScreen() {
               onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel="Go back"
-              style={({ pressed }) => [styles.circularBackBtn, { opacity: pressed ? 0.75 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-            >
+              style={state => [(({ pressed }) => [styles.circularBackBtn, { opacity: pressed ? 0.75 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon />
             </Pressable>
 
@@ -281,7 +281,7 @@ export default function AdminNewGarmentScreen() {
             {saving ? (
               <ActivityIndicator color="#FFFDF9" />
             ) : (
-              <Text style={styles.submitBtnText}>Save Changes</Text>
+              <Text style={[styles.submitBtnText, { color: "#000000" }]}>Save Changes</Text>
             )}
           </Pressable>
         </View>
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     letterSpacing: -0.2,
   },
   resetBtn: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     ...typeScale.label,
-    color: "#4A403B",
+    color: "#000000",
     letterSpacing: 0.8,
     textTransform: "uppercase",
     marginBottom: 8,
@@ -353,14 +353,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#453332",
-    borderRadius: 10,
+    borderRadius: 36,
     height: 52,
     justifyContent: "center",
     paddingHorizontal: 16,
   },
   textInput: {
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     paddingVertical: 0,
   },
   photoRow: {
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     width: 92,
     height: 92 * 4 / 3,
     aspectRatio: 3 / 4,
-    borderRadius: 16,
+    borderRadius: 24,
     overflow: "hidden",
     position: "relative",
     backgroundColor: "#FFFFFF",
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     right: 6,
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: 36,
     backgroundColor: "rgba(43, 43, 43, 0.55)",
     alignItems: "center",
     justifyContent: "center",
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
   },
   uploadingText: {
     fontSize: 10,
-    color: "#4A403B",
+    color: "#000000",
   },
   photoAddSlot: {
     width: 92,
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   },
   addText: {
     fontSize: 11,
-    color: "#4A403B",
+    color: "#000000",
     fontWeight: "500",
   },
   priceRow: {
@@ -437,13 +437,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#453332",
-    borderRadius: 10,
+    borderRadius: 36,
     justifyContent: "center",
     paddingHorizontal: 14,
   },
   priceTextInput: {
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     paddingVertical: 0,
   },
   checkboxOption: {
@@ -468,12 +468,12 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     marginLeft: 6,
     fontWeight: "500",
   },
   checkboxLabelActive: {
-    color: "#4A403B",
+    color: "#000000",
   },
   detailsContainer: {
     backgroundColor: "#FFFFFF",
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   detailsTextInput: {
     fontSize: 13,
     lineHeight: 20,
-    color: "#4A403B",
+    color: "#000000",
     paddingVertical: 0,
   },
   errorText: {
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     height: 56,
-    borderRadius: 28,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -514,6 +514,6 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#000000",
   },
 });

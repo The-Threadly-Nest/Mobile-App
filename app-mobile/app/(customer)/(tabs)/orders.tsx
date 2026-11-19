@@ -103,7 +103,7 @@ export default function CustomerOrdersScreen() {
       >
         {/* Title */}
         <View style={[{ width: "100%", maxWidth: 376, alignSelf: "center", marginBottom: 4 }, isLandscape && { maxWidth: 600 }]}>
-          <Text style={{ ...typeScale.pageTitle, fontFamily: "InstrumentSans-Medium", color: "#4A403B" }}>
+          <Text style={{ ...typeScale.pageTitle, fontFamily: "InstrumentSans-Medium", color: "#000000" }}>
             My Orders
           </Text>
         </View>
@@ -119,7 +119,7 @@ export default function CustomerOrdersScreen() {
             <Text
               className={`font-body-medium text-[13px] ${activeTab === "active" ? "text-white" : "text-[#4A403B]"
                 }`}
-            >
+             style={{ color: "#000000" }}>
               Active ({activeOrders.length})
             </Text>
           </Pressable>
@@ -133,7 +133,7 @@ export default function CustomerOrdersScreen() {
             <Text
               className={`font-body-medium text-[13px] ${activeTab === "completed" ? "text-white" : "text-[#4A403B]"
                 }`}
-            >
+             style={{ color: "#000000" }}>
               Completed ({completedOrders.length})
             </Text>
           </Pressable>
@@ -148,7 +148,7 @@ export default function CustomerOrdersScreen() {
               <Text
                 className={`font-body-medium text-[13px] ${activeTab === "declined" ? "text-white" : "text-[#4A403B]"
                   }`}
-              >
+               style={{ color: "#000000" }}>
                 Declined ({declinedOrders.length})
               </Text>
             </Pressable>
@@ -227,14 +227,14 @@ export default function CustomerOrdersScreen() {
                           {order.atelierName}
                         </Text>
                         {isDeclined ? (
-                          <View style={{ backgroundColor: "#FFFDF9", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
+                          <View style={{ backgroundColor: "#FFFFFF", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
                             <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 10, color: "#F96951" }}>
                               Declined
                             </Text>
                           </View>
                         ) : isCancelled ? (
-                          <View style={{ backgroundColor: "#FFFDF9", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1, borderColor: "#453332" }}>
-                            <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 10, color: "#4A403B" }}>
+                          <View style={{ backgroundColor: "#FFFFFF", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1, borderColor: "#453332" }}>
+                            <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 10, color: "#000000" }}>
                               Cancelled
                             </Text>
                           </View>
@@ -282,7 +282,7 @@ export default function CustomerOrdersScreen() {
                 {loadingMore ? (
                   <ActivityIndicator size="small" color="#453332" />
                 ) : (
-                  <Text style={{ color: "#4A403B", fontFamily: "InstrumentSans-SemiBold" }}>Load more orders</Text>
+                  <Text style={{ color: "#000000", fontFamily: "InstrumentSans-SemiBold" }}>Load more orders</Text>
                 )}
               </Pressable>
             ) : null}

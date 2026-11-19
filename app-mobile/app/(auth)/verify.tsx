@@ -210,7 +210,7 @@ export default function VerifyEmailScreen() {
               style={({ pressed }) => [styles.continueBtn, isLandscape && { paddingVertical: 14 }, { opacity: pressed ? 0.85 : 1 }]}
               onPress={handleContinueExperience}
             >
-              <Text style={styles.continueBtnText}>Continue your experience</Text>
+              <Text style={[styles.continueBtnText, { color: "#000000" }]}>Continue your experience</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -240,7 +240,7 @@ export default function VerifyEmailScreen() {
           ]}
         >
           {/* Back Button */}
-          <Pressable style={[styles.backBtn, isLandscape && { marginBottom: 12 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]} onPress={handleBackNav}>
+          <Pressable style={[[styles.backBtn, isLandscape && { marginBottom: 12 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }], { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]} onPress={handleBackNav} hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
 
@@ -354,17 +354,17 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 8,
   },
   subtitle: {
     ...typeScale.caption,
-    color: "#4A403B",
+    color: "#404040",
     marginBottom: 32,
   },
   emailHighlight: {
     fontFamily: "InstrumentSans-SemiBold",
-    color: "#4A403B",
+    color: "#453332",
   },
   otpRow: {
     flexDirection: "row",
@@ -374,11 +374,11 @@ const styles = StyleSheet.create({
   otpBox: {
     width: 64,
     height: 64,
-    borderRadius: 14,
+    borderRadius: 8,
     textAlign: "center",
     fontFamily: "InstrumentSans-Regular",
     fontSize: 26,
-    color: "#4A403B",
+    color: "#404040",
   },
   otpBoxEmpty: {
     backgroundColor: "#FFFFFF",
@@ -413,20 +413,20 @@ const styles = StyleSheet.create({
   resendLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   resendAction: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   resendDisabled: {
-    color: "#4A403B",
+    color: "#000000",
   },
   resendTimer: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   changeEmailBtn: {
     alignItems: "center",
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   changeEmailText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     textDecorationLine: "underline",
   },
 
@@ -457,14 +457,14 @@ const styles = StyleSheet.create({
   verifiedTitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
     marginBottom: 12,
   },
   verifiedSubtitle: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
     maxWidth: 280,
     lineHeight: 20,
@@ -477,13 +477,13 @@ const styles = StyleSheet.create({
   },
   continueBtn: {
     backgroundColor: "#F96951",
-    borderRadius: 50,
+    borderRadius: 36,
     paddingVertical: 18,
     alignItems: "center",
     justifyContent: "center",
   },
   continueBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#000000",
   },
 });

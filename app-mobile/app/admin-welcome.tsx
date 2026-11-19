@@ -61,7 +61,7 @@ export default function AdminWelcomeScreen() {
                 { opacity: pressed ? 0.85 : 1 },
               ]}
             >
-              <Text style={styles.createAccountText}>Create Account</Text>
+              <Text style={[styles.createAccountText, { color: "#000000" }]}>Create Account</Text>
             </Pressable>
 
             {/* Log In — Outlined Oxblood */}
@@ -115,12 +115,12 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
     lineHeight: 36,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 10,
   },
   subtitle: {
     ...typeScale.caption,
-    color: "#4A403B",
+    color: "#404040",
   },
   buttonsContainer: {
     gap: 12,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   createAccountBtn: {
     width: "100%",
     height: 63,
-    borderRadius: 31.5,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
@@ -138,13 +138,13 @@ const styles = StyleSheet.create({
   createAccountText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.2,
   },
   logInBtn: {
     width: "100%",
     height: 63,
-    borderRadius: 31.5,
+    borderRadius: 36,
     borderWidth: 1.5,
     borderColor: "#F96951",
     backgroundColor: "transparent",
@@ -154,14 +154,14 @@ const styles = StyleSheet.create({
   logInText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     letterSpacing: 0.2,
   },
   disclaimerText: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 12,
     lineHeight: 16,
-    color: "#4A403B",
+    color: "#000000",
     textAlign: "center",
     marginTop: 8,
     paddingHorizontal: 16,

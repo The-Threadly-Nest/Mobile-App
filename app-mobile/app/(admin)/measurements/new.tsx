@@ -68,6 +68,7 @@ export default function NewMeasurementScreen() {
 
   const params = useLocalSearchParams<{
     customerName?: string;
+    customerId?: string;
     bookingId?: string;
     orderId?: string;
     fulfillmentType?: string;
@@ -98,7 +99,49 @@ export default function NewMeasurementScreen() {
   const [isRecording, setIsRecording] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loadingMeasurements, setLoadingMeasurements] = useState(true);
+  const [measurementLoadError, setMeasurementLoadError] = useState("");
+  const [resolvedCustomerId, setResolvedCustomerId] = useState(params.customerId);
+  const [history, setHistory] = useState<Array<{ id: string; field: string; value: number; unit: string; recordedAt: string }>>([]);
   const { showAlert } = useAppAlert();
+
+  useEffect(() => {
+    let active = true;
+    setLoadingMeasurements(true);
+    setMeasurementLoadError("");
+    (async () => {
+      try {
+        let customerId = params.customerId;
+        let bookingRows: typeof history | undefined;
+        if (params.bookingId && !customerId) {
+          const prior = await apiFetch<{ customerId: string | null; measurements: typeof history }>(`/api/measurements/booking/${encodeURIComponent(params.bookingId)}`, { silent: true });
+          customerId = prior.customerId || undefined;
+          bookingRows = prior.measurements;
+        } else if (!customerId && params.customerName) {
+          const check = await apiFetch<{ customerId: string | null }>(`/api/measurements/check/${encodeURIComponent(params.customerName)}`, { silent: true });
+          customerId = check.customerId || undefined;
+        }
+        const rows = bookingRows ?? (customerId ? await apiFetch<typeof history>(`/api/measurements/customer/${encodeURIComponent(customerId)}`, { silent: true }) : []);
+        if (!active) return;
+        setResolvedCustomerId(customerId);
+        setHistory(rows);
+        const latest = new Map<string, typeof rows[number]>();
+        for (const row of rows) if (!latest.has(row.field)) latest.set(row.field, row);
+        const standard: Record<string, string> = {};
+        const custom: CustomField[] = [];
+        for (const row of latest.values()) {
+          const value = String(Math.round((row.unit === "cm" ? row.value / 2.54 : row.value) * 100) / 100);
+          if (DEFAULT_MEASUREMENTS.some(item => item.key === row.field)) standard[row.field] = value;
+          else custom.push({ id: row.id, label: row.field, value });
+        }
+        setValues(standard);
+        setCustomFields(custom);
+      } catch (error) {
+        if (active) setMeasurementLoadError(error instanceof Error ? error.message : "Could not load previous measurements.");
+      } finally { if (active) setLoadingMeasurements(false); }
+    })();
+    return () => { active = false; };
+  }, [params.customerId, params.customerName, params.bookingId]);
 
   const handleValueChange = (key: string, val: string) => {
     setValues((prev) => ({ ...prev, [key]: val }));
@@ -210,7 +253,7 @@ export default function NewMeasurementScreen() {
   };
 
   const handleSave = async () => {
-    if (saving) return;
+    if (saving || loadingMeasurements || measurementLoadError) return;
     if (!customerName.trim()) {
       showAlert("Missing Name", "Please enter the customer's name before saving.");
       return;
@@ -220,7 +263,10 @@ export default function NewMeasurementScreen() {
     try {
       // Build final measurements payload
       const payload = {
+        customerId: resolvedCustomerId,
+        bookingId: params.bookingId,
         customerName: customerName.trim(),
+        unit: "in",
         entryMethod,
         standard: values,
         custom: customFields.map((f) => ({ label: f.label, value: f.value })),
@@ -274,13 +320,13 @@ export default function NewMeasurementScreen() {
           <View style={[styles.header, isLandscape && { marginBottom: 16 }]}>
             <Pressable
                 onPress={() => router.canGoBack() ? router.back() : router.replace("/(admin)/dashboard")}
-              style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }]}
-            >
+              style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+             hitSlop={10}>
               <BackArrowIcon size={24} color="#453332" />
             </Pressable>
 
             <Text style={[styles.headerTitle, isLandscape && { fontSize: 22 }]}>
-              New Measurement
+              {history.length ? "Edit Measurements" : "New Measurement"}
             </Text>
           </View>
 
@@ -300,6 +346,15 @@ export default function NewMeasurementScreen() {
           </View>
 
           {/* Entry Method Segmented Pill */}
+          {loadingMeasurements ? <ActivityIndicator color="#453332" /> : null}
+          {measurementLoadError ? <Text accessibilityRole="alert">{measurementLoadError} Please go back and reopen this customer before saving.</Text> : null}
+          {history.length ? <View style={styles.sectionGroup}>
+            <Text style={styles.sectionLabel}>Previous measurements</Text>
+            <Text>Latest values are filled below in inches. Saving keeps the previous records.</Text>
+            <ScrollView style={{ maxHeight: 180 }} nestedScrollEnabled>
+              {history.map(row => <Text key={row.id}>{row.field}: {row.value} {row.unit} · {new Date(row.recordedAt).toLocaleDateString()}</Text>)}
+            </ScrollView>
+          </View> : null}
           <View style={styles.sectionGroup}>
             <Text style={styles.sectionLabel}>Entry Method</Text>
             <View style={styles.segmentContainer}>
@@ -312,10 +367,10 @@ export default function NewMeasurementScreen() {
                 ]}
               >
                 <Text
-                  style={[
+                  style={[[
                     styles.segmentText,
                     entryMethod === "manual" ? styles.segmentTextActive : styles.segmentTextInactive,
-                  ]}
+                  ], { color: "#000000" }]}
                 >
                   Manual
                 </Text>
@@ -330,10 +385,10 @@ export default function NewMeasurementScreen() {
                 ]}
               >
                 <Text
-                  style={[
+                  style={[[
                     styles.segmentText,
                     entryMethod === "voice" ? styles.segmentTextActive : styles.segmentTextInactive,
-                  ]}
+                  ], { color: "#000000" }]}
                 >
                   Voice
                 </Text>
@@ -355,10 +410,10 @@ export default function NewMeasurementScreen() {
                 <RecordVoiceIcon color={isRecording ? "#FFFDF9" : "#453332"} />
               </View>
               <Text
-                style={[
+                style={[[
                   styles.voiceRecordText,
                   isRecording && styles.voiceRecordTextActive,
-                ]}
+                ], { color: "#000000" }]}
               >
                 {isRecording ? "Recording... (Tap to stop)" : "Record"}
               </Text>
@@ -459,7 +514,7 @@ export default function NewMeasurementScreen() {
         <View style={[styles.saveBtnWrapper, isLandscape && { paddingTop: 6, paddingBottom: 10 }]}>
           <Pressable
             onPress={handleSave}
-            disabled={saving}
+            disabled={saving || loadingMeasurements || Boolean(measurementLoadError)}
             style={({ pressed }) => [
               styles.saveBtn,
               isLandscape && { height: 44, borderRadius: 22 },
@@ -469,7 +524,7 @@ export default function NewMeasurementScreen() {
             {saving ? (
               <ActivityIndicator color="#FFFDF9" />
             ) : (
-              <Text style={styles.saveBtnText}>Save to Customer Profile</Text>
+              <Text style={[styles.saveBtnText, { color: "#000000" }]}>Save to Customer Profile</Text>
             )}
           </Pressable>
         </View>
@@ -505,7 +560,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#453332",
     flex: 1,
   },
   sectionGroup: {
@@ -514,12 +569,12 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#453332",
     marginBottom: 8,
   },
   inputContainer: {
     height: 54,
-    borderRadius: 14,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.3)",
     backgroundColor: "#FFFFFF",
@@ -529,7 +584,7 @@ const styles = StyleSheet.create({
   textInput: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     height: "100%",
   },
   segmentContainer: {
@@ -543,7 +598,7 @@ const styles = StyleSheet.create({
   segmentBtn: {
     flex: 1,
     height: "100%",
-    borderRadius: 23,
+    borderRadius: 36,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -558,16 +613,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   segmentTextActive: {
-    color: "#FFFDF9",
+    color: "#000000",
   },
   segmentTextInactive: {
-    color: "#4A403B",
+    color: "#000000",
   },
   badgeText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 12,
     letterSpacing: 1.2,
-    color: "#4A403B",
+    color: "#000000",
     marginTop: 8,
     marginBottom: 16,
   },
@@ -583,7 +638,7 @@ const styles = StyleSheet.create({
   gridLabel: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 6,
   },
   customLabelRow: {
@@ -594,7 +649,7 @@ const styles = StyleSheet.create({
   },
   gridInputBox: {
     height: 52,
-    borderRadius: 14,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.3)",
     backgroundColor: "#FFFFFF",
@@ -604,7 +659,7 @@ const styles = StyleSheet.create({
   gridInput: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
     height: "100%",
   },
   addCustomBtn: {
@@ -616,7 +671,7 @@ const styles = StyleSheet.create({
   addCustomBtnText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 15,
-    color: "#4A403B",
+    color: "#000000",
   },
   addCustomBox: {
     backgroundColor: "#FFFFFF",
@@ -629,7 +684,7 @@ const styles = StyleSheet.create({
   addCustomTitle: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 13,
-    color: "#4A403B",
+    color: "#000000",
     marginBottom: 6,
   },
   addCustomRow: {
@@ -640,25 +695,25 @@ const styles = StyleSheet.create({
   addCustomInput: {
     flex: 1,
     height: 42,
-    borderRadius: 10,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: "rgba(69, 51, 50, 0.25)",
     paddingHorizontal: 12,
     fontFamily: "InstrumentSans-Regular",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   addCustomConfirmBtn: {
     width: 42,
     height: 42,
-    borderRadius: 10,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
   },
   voiceRecordPill: {
     height: 56,
-    borderRadius: 999,
+    borderRadius: 36,
     backgroundColor: "rgba(69, 51, 50, 0.25)",
     flexDirection: "row",
     alignItems: "center",
@@ -675,10 +730,10 @@ const styles = StyleSheet.create({
   voiceRecordText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#4A403B",
+    color: "#000000",
   },
   voiceRecordTextActive: {
-    color: "#FFFDF9",
+    color: "#FFFFFF",
   },
   transcriptBanner: {
     backgroundColor: "#FFFFFF",
@@ -691,7 +746,7 @@ const styles = StyleSheet.create({
   transcriptLabel: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 12,
-    color: "#4A403B",
+    color: "#000000",
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 4,
@@ -699,7 +754,7 @@ const styles = StyleSheet.create({
   transcriptText: {
     fontFamily: "InstrumentSans-Medium",
     fontSize: 14,
-    color: "#4A403B",
+    color: "#000000",
   },
   saveBtnWrapper: {
     paddingHorizontal: 24,
@@ -712,14 +767,14 @@ const styles = StyleSheet.create({
     maxWidth: 380,
     alignSelf: "center",
     height: 58,
-    borderRadius: 29,
+    borderRadius: 36,
     backgroundColor: "#F96951",
     alignItems: "center",
     justifyContent: "center",
   },
   saveBtnText: {
     ...typeScale.button,
-    color: "#FFFDF9",
+    color: "#FFFFFF",
     letterSpacing: 0.2,
   },
 });
