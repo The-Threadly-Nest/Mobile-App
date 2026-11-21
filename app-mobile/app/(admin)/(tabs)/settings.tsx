@@ -15,6 +15,7 @@ import {
   Calendar,
   LogOut,
   MessageSquare,
+  WalletCards,
 } from "lucide-react-native";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { adminApi } from "@/shared/utils/apiClient";
@@ -129,6 +130,16 @@ export default function AdminSettingsScreen() {
                 <User size={22} color={TOMATO} strokeWidth={1.8} />
               </View>
               <Text style={styles.menuRowTitle}>Personal Info</Text>
+              <ProfileDesignIcon name="chevron" />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: "/(admin)/profile-edit", params: { section: "payment" } })}
+              style={({ pressed }) => [styles.menuRow, { opacity: pressed ? 0.75 : 1 }]}
+            >
+              <View style={styles.iconCircle}><WalletCards size={22} color={TOMATO} strokeWidth={1.8} /></View>
+              <Text style={styles.menuRowTitle}>Payment details</Text>
               <ProfileDesignIcon name="chevron" />
             </Pressable>
 

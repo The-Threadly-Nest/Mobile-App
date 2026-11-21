@@ -20,6 +20,7 @@ import {
 } from "lucide-react-native";
 import CachedImage from "@/shared/components/CachedImage";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
+import SellerPaymentCard from "@/shared/components/SellerPaymentCard";
 import { apiFetch, invalidateReadCache } from "@/shared/utils/apiClient";
 import { generateOrderNumber } from "@/shared/utils/orderUtils";
 import { normalizeStatus } from "@/shared/domain/statuses";
@@ -243,6 +244,7 @@ export default function OrderDetailScreen() {
             })}
           </View>
 
+          {order?.id && !order.isBooking && !orderId?.startsWith("esc-") ? <SellerPaymentCard orderId={order.id} /> : null}
           {readyToWear && nextReadyStatus ? <Text style={{ color: "#000000", fontSize: 13, marginBottom: 14 }}>Next: {nextReadyStatus.label}</Text> : null}
           {!readyToWear ? <Text style={{ color: "#000000", fontSize: 13, lineHeight: 20, marginBottom: 14 }}>The assigned staff member updates custom-fit progress.</Text> : null}
           <View style={{ flexDirection: "row", gap: 12 }}>

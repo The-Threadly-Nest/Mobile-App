@@ -1,6 +1,6 @@
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useMemo, useRef, useState } from "react";
-import { Alert, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "@/shared/components/Typography";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -14,6 +14,7 @@ import { createIdempotencyKey } from "@/shared/utils/idempotency";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
+import OrderPaymentPanel from "@/shared/components/OrderPaymentPanel";
 
 interface CartGroup {
   fashionHouseId: string;
@@ -32,6 +33,8 @@ export default function CartScreen() {
   const { showConfirm, showAlert } = useAppAlert();
   const [successOrder, setSuccessOrder] = useState<{ id: string; vendorName: string; total: number } | null>(null);
   const [placingOrderFor, setPlacingOrderFor] = useState<string | null>(null);
+  const [checkoutError, setCheckoutError] = useState("");
+  const [paymentBusy, setPaymentBusy] = useState(false);
   const checkoutKeysRef = useRef<Record<string, { key: string; signature: string }>>({});
   const checkoutBusy = useRef(false);
 
@@ -61,6 +64,7 @@ export default function CartScreen() {
     }
     if (checkoutBusy.current) return;
     checkoutBusy.current = true;
+    setCheckoutError("");
     const signature = JSON.stringify(group.items.map(item => ({ id: item.id, quantity: item.quantity, size: item.selectedSize, color: item.selectedColor })));
     if (checkoutKeysRef.current[group.fashionHouseId]?.signature !== signature) checkoutKeysRef.current[group.fashionHouseId] = { key: createIdempotencyKey("catalog-checkout"), signature };
     const checkoutKey = checkoutKeysRef.current[group.fashionHouseId].key;
@@ -68,6 +72,7 @@ export default function CartScreen() {
     try {
       const order = await apiFetch<{ id: string }>("/api/orders/catalog-checkout", {
         method: "POST",
+        silent: true,
         headers: { "Idempotency-Key": checkoutKey },
         body: JSON.stringify({
           fashionHouseId: group.fashionHouseId,
@@ -86,8 +91,9 @@ export default function CartScreen() {
         vendorName: group.vendorName,
         total: group.subtotal,
       });
-    } catch {
-      // apiFetch presents the server error. Keep the same key so a retry cannot duplicate the order.
+    } catch (error) {
+      // Keep errors in the same popup, and retain the original order key.
+      setCheckoutError(error instanceof Error ? error.message : "We couldn't prepare checkout. Please check your orders before trying again.");
     } finally {
       checkoutBusy.current = false;
       setPlacingOrderFor(null);
@@ -187,45 +193,34 @@ export default function CartScreen() {
         </ScrollView>
       )}
 
-      {/* Order saved, payment still required. */}
+      {/* One popup changes from preparation to payment to verified result. */}
       <Modal
-        visible={successOrder !== null}
+        visible={placingOrderFor !== null || successOrder !== null || Boolean(checkoutError)}
         transparent
         animationType="fade"
-        onRequestClose={() => setSuccessOrder(null)}
+        onRequestClose={() => { if (!placingOrderFor && !paymentBusy) { setSuccessOrder(null); setCheckoutError(""); } }}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalIconCircle}>
-              <ShoppingBag size={28} color="#FFFFFF" strokeWidth={2} />
-            </View>
-            <Text style={styles.modalTitle}>Payment required</Text>
-            <Text style={styles.modalSubtitle}>
-              Your order with {successOrder?.vendorName} is saved. Continue to checkout to pay. It has not been paid yet.
-            </Text>
-
-            <TouchableOpacity
-              style={styles.modalPrimaryBtn}
-              activeOpacity={0.85}
-              onPress={() => {
-                if (!successOrder) return;
-                const orderId = successOrder.id;
-                setSuccessOrder(null);
-                router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId } } as any);
-              }}
-            >
-              <Text style={[styles.modalPrimaryBtnText, { color: "#000000" }]}>Pay now</Text>
-            </TouchableOpacity>
-
+          <View style={[styles.modalCard, { maxHeight: "85%", maxWidth: 400, alignItems: "stretch", paddingHorizontal: 20, paddingVertical: 20 }]}>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.modalTitle}>Checkout</Text>
+              {placingOrderFor ? <View style={{ padding: 24, gap: 16, alignItems: "center" }}>
+                <ActivityIndicator color="#453332" />
+                <Text style={styles.modalSubtitle}>Preparing your order…</Text>
+              </View> : successOrder ? <OrderPaymentPanel key={successOrder.id} orderId={successOrder.id} showUnavailable embedded onBusyChange={setPaymentBusy} /> : <Text style={styles.modalSubtitle}>{checkoutError}</Text>}
+            </ScrollView>
             <TouchableOpacity
               style={styles.modalSecondaryBtn}
+              disabled={placingOrderFor !== null || paymentBusy}
               activeOpacity={0.7}
               onPress={() => {
+                const orderId = successOrder?.id;
                 setSuccessOrder(null);
-                router.replace("/(customer)/(tabs)/orders");
+                setCheckoutError("");
+                if (orderId) router.push({ pathname: "/(customer)/orders/[orderId]", params: { orderId } });
               }}
             >
-              <Text style={styles.modalSecondaryBtnText}>Pay later</Text>
+              <Text style={styles.modalSecondaryBtnText}>{successOrder ? "View order" : "Back to cart"}</Text>
             </TouchableOpacity>
           </View>
         </View>

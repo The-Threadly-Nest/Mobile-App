@@ -5,7 +5,8 @@ import { View, Pressable, Image, ActivityIndicator, KeyboardAvoidingView, Platfo
 import { Text, TextInput } from "@/shared/components/Typography";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "@/shared/components/KeyboardAwareScrollView";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { colors, textStyles } from "@/shared/utils/designTokens";
 import * as ImagePicker from "expo-image-picker";
 import { Upload, Check, ChevronRight, Calendar } from "lucide-react-native";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
@@ -38,9 +39,11 @@ export default function AdminProfileEditScreen({
   embedded = false,
 }: { onClose?: () => void; embedded?: boolean } = {}) {
   const { showAlert } = useAppAlert();
+  const { section } = useLocalSearchParams<{ section?: string }>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(() => !embedded && section === "payment" ? 3 : 1);
+  useEffect(() => { if (!embedded && section === "payment") setCurrentStep(3); }, [section, embedded]);
 
   // Form states
   const [shopName, setShopName] = useState("");
@@ -401,10 +404,22 @@ export default function AdminProfileEditScreen({
             {/* ─── STEP 3: PAYMENT DETAILS ─── */}
             {currentStep === 3 && (
               <View>
-                <Text style={styles.stepTitle}>Invoice Payout Details</Text>
+                <Text style={styles.stepTitle}>Payments & bank details</Text>
                 <Text style={styles.stepSubtitle}>
-                  These bank details appear directly on official client invoices generated for {fashionHouseName}.
+                  Manage the bank details used on invoices for {fashionHouseName}.
                 </Text>
+
+                <View style={styles.paymentSummary}>
+                  <Text style={styles.paymentHeading}>How payments work</Text>
+                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Owuja commission</Text><Text style={styles.paymentValue}>10%</Text></View>
+                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Processing fees</Text><Text style={styles.paymentValue}>Deducted from seller earnings</Text></View>
+                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Ready-to-wear</Text><Text style={styles.paymentValue}>Full payment</Text></View>
+                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Custom fit</Text><Text style={styles.paymentValue}>50% deposit; balance at production</Text></View>
+                  <Text style={styles.paymentNote}>Online payments are held by Owuja. Seller release requires full payment, settlement, verification and customer confirmation.</Text>
+                </View>
+
+                <Text style={styles.paymentHeading}>Invoice bank details</Text>
+                <Text style={styles.paymentNote}>Saving these fields does not verify your Bachs payout account or enable withdrawals. Seller onboarding and payouts are not connected in the app yet.</Text>
 
                 <Text style={styles.fieldLabel}>Bank Name</Text>
                 <TextInput
@@ -513,6 +528,12 @@ export default function AdminProfileEditScreen({
 }
 
 const styles = StyleSheet.create({
+  paymentSummary: { backgroundColor: colors.background, borderRadius: 8, padding: 16, marginBottom: 24, gap: 12, elevation: 2, shadowColor: colors.secondary, shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
+  paymentHeading: { ...textStyles.titleSemibold, color: colors.secondary, marginBottom: 8 },
+  paymentRule: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  paymentLabel: { ...textStyles.bodyM, color: colors.additionalText, flex: 1 },
+  paymentValue: { ...textStyles.bodyMSemibold, color: colors.secondary, flex: 1, textAlign: "right" },
+  paymentNote: { ...textStyles.caption, color: colors.additionalText, marginBottom: 12 },
   header: {
     paddingTop: SCREEN_TOP_SPACING,
     paddingBottom: 16,

@@ -74,4 +74,13 @@ export class PaymentJournal {
   async customerAttempts(orderId: string, customerId: string) {
     return this.database.identityClient.$queryRaw<PaymentAttempt[]>`SELECT *,amount::text AS amount FROM payment_attempts WHERE "orderId"=${orderId} AND "customerId"=${customerId}`;
   }
+
+  // Internal financial reads, defensively joined to the server-verified tenant.
+  async houseCollections(houseId: string) {
+    return this.database.identityClient.$queryRaw<Array<{ currency: string; collected: string; orders: number }>>`SELECT p.currency, SUM(p.amount)::text AS collected, COUNT(DISTINCT p."orderId")::int AS orders FROM payment_attempts p JOIN orders o ON o.id=p."orderId" WHERE o."fashionHouseId"=${houseId} AND p.state='collected' GROUP BY p.currency ORDER BY p.currency`;
+  }
+
+  async houseOrderAttempts(houseId: string, orderId: string) {
+    return this.database.identityClient.$queryRaw<Array<{ phase: string; amount: string; currency: string; state: string; updatedAt: Date }>>`SELECT p.phase,p.amount::text AS amount,p.currency,p.state,p."updatedAt" FROM payment_attempts p JOIN orders o ON o.id=p."orderId" WHERE o."fashionHouseId"=${houseId} AND o.id=${orderId} ORDER BY p."createdAt",p.id`;
+  }
 }

@@ -1,5 +1,6 @@
 import { useActivityBadges, ActivityBadge } from "@/shared/components/ActivityBadges";
 import { useDashboardBack } from "@/shared/hooks/useDashboardBack";
+import SellerPaymentCard from "@/shared/components/SellerPaymentCard";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, ScrollView, Pressable, Modal, ActivityIndicator, RefreshControl, Image, useWindowDimensions } from "react-native";
 import { Text } from "@/shared/components/Typography";
@@ -657,6 +658,8 @@ export default function AdminDashboard() {
             })}
           </View>
         )}
+
+        <SellerPaymentCard />
 
         {/* ─── 6. My Listed Items / Admin Products (Figma Spec) ─── */}
         <View style={{ marginBottom: 20 }}>

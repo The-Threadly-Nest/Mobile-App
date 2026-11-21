@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
@@ -15,12 +15,14 @@ interface PaymentStatus {
   paid?: boolean; canCheckout?: boolean; needsReview?: boolean; message?: string;
 }
 
-export default function OrderPaymentPanel({ orderId, showUnavailable = false }: { orderId: string; showUnavailable?: boolean }) {
+export default function OrderPaymentPanel({ orderId, showUnavailable = false, embedded = false, onBusyChange }: { orderId: string; showUnavailable?: boolean; embedded?: boolean; onBusyChange?: (busy: boolean) => void }) {
   const userId = useAuthStore(s => s.userId);
   const token = useAuthStore(s => s.token);
   const [status, setStatus] = useState<PaymentStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [browserOpen, setBrowserOpen] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const submitting = useRef(false);
   const active = useRef(false);
   const controller = useRef<AbortController | null>(null);
@@ -76,7 +78,9 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false }: 
       if (checkout.checkoutUrl) {
         const url = new URL(checkout.checkoutUrl);
         if (url.protocol !== "https:" || !["checkout.bachs.io", "sandbox-checkout.bachs.io"].includes(url.hostname) || url.username || url.password || url.port) throw new Error("Unexpected payment link. Please contact support.");
-        await WebBrowser.openBrowserAsync(checkout.checkoutUrl);
+        setBrowserOpen(true);
+        try { await WebBrowser.openBrowserAsync(checkout.checkoutUrl); }
+        finally { if (sameSession()) setBrowserOpen(false); }
       }
       // A browser return/cancel never marks an order paid. Only signed,
       // provider-verified server records can change the status displayed here.
@@ -92,15 +96,16 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false }: 
     }
   };
 
-  if (!userId) return showUnavailable ? <View style={styles.card}><Text style={styles.title}>Refresh your session</Text><Text style={styles.body}>Please sign out and sign in again before paying. Your order is saved.</Text></View> : null;
-  if (!status?.enabled) return showUnavailable ? <View style={styles.card}>
+  const cardStyle = [styles.card, embedded && { padding: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 }];
+  if (!userId) return showUnavailable ? <View style={cardStyle}><Text style={styles.title}>Refresh your session</Text><Text style={styles.body}>Please sign out and sign in again before paying. Your order is saved.</Text></View> : null;
+  if (!status?.enabled) return showUnavailable ? <View style={cardStyle}>
     <Text style={styles.title}>{status ? "Payment unavailable" : "Checking checkout"}</Text>
     <Text style={styles.body}>{error || (status ? "Online payment is not available yet. Your order is saved but unpaid. Please try again later or contact the fashion house." : "Please wait while we check your order's payment details.")}</Text>
     <Button label="Check again" variant="secondary" onPress={() => void refresh()} />
   </View> : null;
   const amount = `${status.currency} ${Number(status.amountDue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  return <View style={styles.card}>
-    <Text style={styles.title}>{status.paid ? "Payment received" : "Payment"}</Text>
+  return <View style={cardStyle}>
+    <Text style={styles.title}>{status.paid ? "Payment received" : busy ? browserOpen ? "Secure payment" : "Preparing payment…" : status.needsReview ? "Verifying payment" : "Payment"}</Text>
     <Text style={styles.body}>{status.message}</Text>
     {!status.paid && <Text style={styles.amount}>{amount}</Text>}
     {error ? <Text accessibilityLiveRegion="polite" style={styles.body}>{error}</Text> : null}

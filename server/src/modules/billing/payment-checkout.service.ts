@@ -6,6 +6,7 @@ import { verifyBachsWebhook } from "./bachs-webhook";
 import { verifyCollectedSession } from "./payment-verification";
 import { PaymentJournal } from "./payment-journal";
 import { balanceIsDue, moneyUnits, type PaymentCurrency } from "./payment-policy";
+import { appLogger } from "../../core/logging";
 
 const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const checkoutResponse = z.object({ checkout_id: z.string().regex(/^[A-Za-z0-9_-]{1,150}$/), checkout_url: z.string().url() });
@@ -48,7 +49,12 @@ export class PaymentCheckoutService {
     if (!await this.journal.claim(attempt.id)) throw new ConflictException("This payment is being processed or requires reconciliation. Do not create another payment.");
     // Claim is committed BEFORE network I/O. On timeout/crash it stays submitting,
     // never automatically re-posted, even after the provider's 24h cache expires.
-    const response = checkoutResponse.parse(await this.provider.request<unknown>("/v1/checkout-sessions", { body: attempt.requestBody, idempotencyKey: attempt.providerKey }));
+    const parsedResponse = checkoutResponse.safeParse(await this.provider.request<unknown>("/v1/checkout-sessions", { body: attempt.requestBody, idempotencyKey: attempt.providerKey }));
+    if (!parsedResponse.success) {
+      appLogger.warn("Bachs checkout response did not match the expected checkout ID and URL format. Reconciliation required.");
+      throw new ConflictException("The payment provider returned an unexpected checkout response. Your order is saved; contact support before paying again.");
+    }
+    const response = parsedResponse.data;
     const url = new URL(response.checkout_url);
     if (url.protocol !== "https:" || !["checkout.bachs.io", "sandbox-checkout.bachs.io"].includes(url.hostname) || url.username || url.password || url.port) throw new ServiceUnavailableException("Unexpected payment checkout URL. Reconciliation required.");
     await this.journal.opened(attempt.id, response.checkout_id, response.checkout_url);

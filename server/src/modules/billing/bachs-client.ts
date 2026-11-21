@@ -1,4 +1,5 @@
-import { ServiceUnavailableException } from "@nestjs/common";
+import { ConflictException, HttpException, ServiceUnavailableException } from "@nestjs/common";
+import { appLogger } from "../../core/logging";
 
 /** Sandbox-only transport. Live money remains deliberately unavailable until
  * account setup, reconciliation and end-to-end sandbox verification are done. */
@@ -23,9 +24,18 @@ export class BachsSandboxClient {
       ...(options.body ? { body: JSON.stringify(options.body) } : {}),
       signal: AbortSignal.timeout(20000), redirect: "error",
     });
-    if (!response.ok) throw new ServiceUnavailableException("The payment provider could not complete this request. Please retry safely with the original payment reference.");
+    if (!response.ok) {
+      // Log only status and operation, never keys, request/response bodies or
+      // provider customer data. This distinguishes setup errors from outages.
+      appLogger.warn(`Bachs ${options.body ? "write" : "read"} rejected (HTTP ${response.status}).`);
+      if ([401, 403].includes(response.status)) throw new ConflictException("The payment provider's sandbox access is not configured correctly. Please contact support.");
+      if ([400, 422].includes(response.status)) throw new ConflictException("The payment provider rejected this checkout. Your order is saved; contact support before trying another payment.");
+      throw new ServiceUnavailableException("The payment provider could not confirm this request.");
+    }
     return await response.json() as T;
-    } catch {
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      appLogger.warn("Bachs request had a transport or response-reading failure. Its outcome requires reconciliation.");
       // Never expose upstream bodies, bearer tokens or transport internals.
       // Timeout does not mean a write failed: recover using the persisted key.
       throw new ServiceUnavailableException("The payment provider could not confirm this request. Please retry safely with the original payment reference.");
