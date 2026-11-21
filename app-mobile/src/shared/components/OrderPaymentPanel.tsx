@@ -15,7 +15,7 @@ interface PaymentStatus {
   paid?: boolean; canCheckout?: boolean; needsReview?: boolean; message?: string;
 }
 
-export default function OrderPaymentPanel({ orderId }: { orderId: string }) {
+export default function OrderPaymentPanel({ orderId, showUnavailable = false }: { orderId: string; showUnavailable?: boolean }) {
   const userId = useAuthStore(s => s.userId);
   const token = useAuthStore(s => s.token);
   const [status, setStatus] = useState<PaymentStatus | null>(null);
@@ -88,7 +88,12 @@ export default function OrderPaymentPanel({ orderId }: { orderId: string }) {
     }
   };
 
-  if (!status?.enabled || !userId) return null;
+  if (!userId) return showUnavailable ? <View style={styles.card}><Text style={styles.title}>Refresh your session</Text><Text style={styles.body}>Please sign out and sign in again before paying. Your order is saved.</Text></View> : null;
+  if (!status?.enabled) return showUnavailable ? <View style={styles.card}>
+    <Text style={styles.title}>{status ? "Payment unavailable" : "Checking checkout"}</Text>
+    <Text style={styles.body}>{error || (status ? "Online payment is not available yet. Your order is saved but unpaid. Please try again later or contact the fashion house." : "Please wait while we check your order's payment details.")}</Text>
+    <Button label="Check again" variant="secondary" onPress={() => void refresh()} />
+  </View> : null;
   const amount = `${status.currency} ${Number(status.amountDue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return <View style={styles.card}>
     <Text style={styles.title}>{status.paid ? "Payment received" : "Payment"}</Text>

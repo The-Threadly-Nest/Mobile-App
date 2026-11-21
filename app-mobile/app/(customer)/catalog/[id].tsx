@@ -326,7 +326,7 @@ export default function CatalogItemDetailScreen() {
               <Pressable disabled={!garmentData || loading || Boolean(error) || placingSavedOrder} style={styles.addToCartBtn} onPress={handleBookMeasurement}><Text style={[styles.addToCartText, { color: "#000000" }]}>{hasSavedMeasurements ? "Book new measurement" : "Book measurement"}</Text></Pressable>
             </View>
               : <View style={{ flexDirection: "row", gap: 10, width: "100%" }}>
-                <Pressable disabled={!garmentData || loading || Boolean(error)} style={[styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#FFFFFF", elevation: 0, shadowOpacity: 0 }]} onPress={() => handleAddToCart()}><Text style={[[styles.addToCartText, { color: "#F96951" }], { color: "#000000" }]}>Add to cart</Text></Pressable>
+                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error)} style={({ pressed }) => [styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: "#F96951", elevation: 0, shadowOpacity: 0, opacity: pressed ? 0.7 : 1 }]} onPress={() => handleAddToCart()}><Text style={[styles.addToCartText, { color: "#000000", fontFamily: "InstrumentSans-SemiBold" }]}>Add to cart</Text></Pressable>
                 <Pressable disabled={!garmentData || loading || Boolean(error)} style={[styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#F96951" }]} onPress={() => handleAddToCart(true)}><Text style={[styles.addToCartText, { color: "#000000" }]}>Buy now</Text></Pressable>
               </View>}
           </View>

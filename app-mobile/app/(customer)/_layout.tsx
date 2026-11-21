@@ -15,6 +15,7 @@ export default function CustomerLayout() {
       <Stack.Screen name="cart" />
       <Stack.Screen name="reviews/[fashionHouseId]" />
       <Stack.Screen name="orders/[orderId]" />
+      <Stack.Screen name="payment/[orderId]" />
       <Stack.Screen name="confirmation" options={{ presentation: "modal" }} />
     </Stack>
     <FloatingCart />

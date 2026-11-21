@@ -50,11 +50,18 @@ export class PaymentsService {
     if (!input.authUserId) throw new NotFoundException("Order not found.");
     const order = await this.database.client.order.findFirst({
       where: { id: input.params.orderId, customer: { userId: input.authUserId } },
-      include: { invoice: true },
+      include: { invoice: true, fashionHouse: { select: { currency: true } } },
     });
     if (!order) throw new NotFoundException("Order not found.");
     if (["declined", "cancelled"].includes(order.status)) throw new ConflictException("Payment is unavailable for this order.");
-    const invoice = order.invoice;
+    const customFit = !isReadyOrder(order.items);
+    // Ready-to-wear has an agreed catalog price already. A manual invoice and
+    // seller bank details must not prevent immediate platform-held checkout.
+    const invoice = order.invoice || (!customFit ? {
+      subtotal: order.price, taxAmount: Math.round(order.price * 0.075),
+      total: order.price + Math.round(order.price * 0.075),
+      currency: order.fashionHouse.currency, paymentStatus: "unpaid",
+    } : null);
     if (!invoice) throw new ConflictException("The fashion house must agree the price and generate an invoice first.");
     if (invoice.paymentStatus === "paid") throw new ConflictException("This invoice is already paid.");
     if (![invoice.subtotal, invoice.taxAmount, invoice.total].every(n => Number.isSafeInteger(n) && n >= 0) ||
@@ -62,7 +69,6 @@ export class PaymentsService {
       throw new ConflictException("The invoice needs review before payment.");
     }
     if (!["NGN", "USD"].includes(invoice.currency)) throw new ConflictException("This checkout currency is not supported yet.");
-    const customFit = !isReadyOrder(order.items);
     return {
       orderId: order.id, status: order.status, currency: invoice.currency, total: `${invoice.total}.00`,
       ...paymentSchedule(`${invoice.total}.00`, customFit), customFit,

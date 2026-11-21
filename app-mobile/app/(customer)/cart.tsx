@@ -4,7 +4,7 @@ import { Alert, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from "re
 import { Text } from "@/shared/components/Typography";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react-native";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react-native";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import CachedImage from "@/shared/components/CachedImage";
 import { CartItem, useCartStore } from "@/stores/useCartStore";
@@ -29,7 +29,7 @@ export default function CartScreen() {
   const clearFashionHouse = useCartStore((state) => state.clearFashionHouse);
   const clearCart = useCartStore((state) => state.clearCart);
   const { showConfirm, showAlert } = useAppAlert();
-  const [successOrder, setSuccessOrder] = useState<{ vendorName: string; total: number } | null>(null);
+  const [successOrder, setSuccessOrder] = useState<{ id: string; vendorName: string; total: number } | null>(null);
   const [placingOrderFor, setPlacingOrderFor] = useState<string | null>(null);
   const checkoutKeysRef = useRef<Record<string, { key: string; signature: string }>>({});
   const checkoutBusy = useRef(false);
@@ -66,7 +66,7 @@ export default function CartScreen() {
     const checkoutKey = checkoutKeysRef.current[group.fashionHouseId].key;
     setPlacingOrderFor(group.fashionHouseId);
     try {
-      await apiFetch<{ id: string }>("/api/orders/catalog-checkout", {
+      const order = await apiFetch<{ id: string }>("/api/orders/catalog-checkout", {
         method: "POST",
         headers: { "Idempotency-Key": checkoutKey },
         body: JSON.stringify({
@@ -82,6 +82,7 @@ export default function CartScreen() {
       delete checkoutKeysRef.current[group.fashionHouseId];
       clearFashionHouse(group.fashionHouseId);
       setSuccessOrder({
+        id: order.id,
         vendorName: group.vendorName,
         total: group.subtotal,
       });
@@ -173,7 +174,7 @@ export default function CartScreen() {
                 disabled={placingOrderFor !== null}
               >
                 <Text style={[styles.continueButtonText, { color: "#000000" }]}>
-                  {placingOrderFor === group.fashionHouseId ? "Placing order…" : `Place order with ${group.vendorName}`}
+                  {placingOrderFor === group.fashionHouseId ? "Preparing checkout…" : "Continue to payment"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -187,7 +188,7 @@ export default function CartScreen() {
         </ScrollView>
       )}
 
-      {/* Styled Order Placed Success Modal */}
+      {/* Order saved, payment still required. */}
       <Modal
         visible={successOrder !== null}
         transparent
@@ -197,22 +198,24 @@ export default function CartScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <View style={styles.modalIconCircle}>
-              <Check size={28} color="#FFFDF9" strokeWidth={2.5} />
+              <ShoppingBag size={28} color="#FFFFFF" strokeWidth={2} />
             </View>
-            <Text style={styles.modalTitle}>Order Placed!</Text>
+            <Text style={styles.modalTitle}>Payment required</Text>
             <Text style={styles.modalSubtitle}>
-              {successOrder?.vendorName} has received your order. You can track its progress in your orders tab.
+              Your order with {successOrder?.vendorName} is saved. Continue to checkout to pay. It has not been paid yet.
             </Text>
 
             <TouchableOpacity
               style={styles.modalPrimaryBtn}
               activeOpacity={0.85}
               onPress={() => {
+                if (!successOrder) return;
+                const orderId = successOrder.id;
                 setSuccessOrder(null);
-                router.replace("/(customer)/(tabs)/orders");
+                router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId } } as any);
               }}
             >
-              <Text style={[styles.modalPrimaryBtnText, { color: "#000000" }]}>View My Orders</Text>
+              <Text style={[styles.modalPrimaryBtnText, { color: "#000000" }]}>Pay now</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -220,10 +223,10 @@ export default function CartScreen() {
               activeOpacity={0.7}
               onPress={() => {
                 setSuccessOrder(null);
-                router.replace("/(customer)/(tabs)/browse");
+                router.replace("/(customer)/(tabs)/orders");
               }}
             >
-              <Text style={styles.modalSecondaryBtnText}>Continue Shopping</Text>
+              <Text style={styles.modalSecondaryBtnText}>Pay later</Text>
             </TouchableOpacity>
           </View>
         </View>
