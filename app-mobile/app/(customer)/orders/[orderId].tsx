@@ -312,7 +312,7 @@ export default function CustomerOrderDetailScreen() {
           </View>
         ) : null}
 
-        {!isEnded && orderData?.orderId ? <OrderPaymentPanel key={orderData.orderId} orderId={orderData.orderId} /> : null}
+        {!isEnded && orderData?.orderId ? <OrderPaymentPanel key={orderData.orderId} orderId={orderData.orderId} openInPaymentPage /> : null}
 
         {/* Action Pill Buttons */}
         <View style={styles.actionButtonRow}>

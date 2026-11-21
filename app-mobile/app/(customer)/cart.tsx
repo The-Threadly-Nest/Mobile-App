@@ -1,6 +1,6 @@
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "@/shared/components/Typography";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -14,7 +14,6 @@ import { createIdempotencyKey } from "@/shared/utils/idempotency";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
-import OrderPaymentPanel from "@/shared/components/OrderPaymentPanel";
 
 interface CartGroup {
   fashionHouseId: string;
@@ -31,10 +30,8 @@ export default function CartScreen() {
   const clearFashionHouse = useCartStore((state) => state.clearFashionHouse);
   const clearCart = useCartStore((state) => state.clearCart);
   const { showConfirm, showAlert } = useAppAlert();
-  const [successOrder, setSuccessOrder] = useState<{ id: string; vendorName: string; total: number } | null>(null);
   const [placingOrderFor, setPlacingOrderFor] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState("");
-  const [paymentBusy, setPaymentBusy] = useState(false);
   const checkoutKeysRef = useRef<Record<string, { key: string; signature: string }>>({});
   const checkoutBusy = useRef(false);
 
@@ -86,13 +83,9 @@ export default function CartScreen() {
       });
       delete checkoutKeysRef.current[group.fashionHouseId];
       clearFashionHouse(group.fashionHouseId);
-      setSuccessOrder({
-        id: order.id,
-        vendorName: group.vendorName,
-        total: group.subtotal,
-      });
+      router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId: order.id } });
     } catch (error) {
-      // Keep errors in the same popup, and retain the original order key.
+      // Keep the original order key when checkout preparation fails.
       setCheckoutError(error instanceof Error ? error.message : "We couldn't prepare checkout. Please check your orders before trying again.");
     } finally {
       checkoutBusy.current = false;
@@ -193,38 +186,7 @@ export default function CartScreen() {
         </ScrollView>
       )}
 
-      {/* One popup changes from preparation to payment to verified result. */}
-      <Modal
-        visible={placingOrderFor !== null || successOrder !== null || Boolean(checkoutError)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => { if (!placingOrderFor && !paymentBusy) { setSuccessOrder(null); setCheckoutError(""); } }}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, { maxHeight: "85%", maxWidth: 400, alignItems: "stretch", paddingHorizontal: 20, paddingVertical: 20 }]}>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.modalTitle}>Checkout</Text>
-              {placingOrderFor ? <View style={{ padding: 24, gap: 16, alignItems: "center" }}>
-                <ActivityIndicator color="#453332" />
-                <Text style={styles.modalSubtitle}>Preparing your order…</Text>
-              </View> : successOrder ? <OrderPaymentPanel key={successOrder.id} orderId={successOrder.id} showUnavailable embedded onBusyChange={setPaymentBusy} /> : <Text style={styles.modalSubtitle}>{checkoutError}</Text>}
-            </ScrollView>
-            <TouchableOpacity
-              style={styles.modalSecondaryBtn}
-              disabled={placingOrderFor !== null || paymentBusy}
-              activeOpacity={0.7}
-              onPress={() => {
-                const orderId = successOrder?.id;
-                setSuccessOrder(null);
-                setCheckoutError("");
-                if (orderId) router.push({ pathname: "/(customer)/orders/[orderId]", params: { orderId } });
-              }}
-            >
-              <Text style={styles.modalSecondaryBtnText}>{successOrder ? "View order" : "Back to cart"}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      {checkoutError ? <Text accessibilityLiveRegion="polite" style={{ color: "#404040", paddingHorizontal: 20, paddingVertical: 12 }}>{checkoutError}</Text> : null}
     </SafeAreaView>
   );
 }

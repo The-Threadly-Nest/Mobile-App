@@ -19,6 +19,7 @@ import { loadCatalogFavorites, saveCatalogFavorite } from "@/shared/utils/catalo
 import { useCartStore } from "@/stores/useCartStore";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { type CatalogProduct, readyItemError } from "@/shared/utils/catalogCommerce";
+import { createIdempotencyKey } from "@/shared/utils/idempotency";
 
 export default function CatalogItemDetailScreen() {
   const insets = useSafeAreaInsets();
@@ -28,6 +29,12 @@ export default function CatalogItemDetailScreen() {
   const [hasSavedMeasurements, setHasSavedMeasurements] = useState(false);
   const [placingSavedOrder, setPlacingSavedOrder] = useState(false);
   const [purchaseRowWidth, setPurchaseRowWidth] = useState(0);
+  const [buyNowPreparing, setBuyNowPreparing] = useState(false);
+  const [buyNowError, setBuyNowError] = useState("");
+  const buyNowLock = React.useRef(false);
+  const buyNowRequest = React.useRef<{ signature: string; key: string; orderId?: string } | null>(null);
+  const buyNowMounted = React.useRef(true);
+  useEffect(() => { buyNowMounted.current = true; return () => { buyNowMounted.current = false; }; }, []);
   const savedOrderKey = React.useRef("");
   const addItemToCart = useCartStore((s) => s.addItem);
 
@@ -144,15 +151,40 @@ export default function CatalogItemDetailScreen() {
       },
     });
   };
-  const handleAddToCart = (buyNow = false) => {
+  const handleAddToCart = () => {
     if (!garmentData) return;
     const problem = readyItemError(garmentData, selectedVariant, selectedColor);
     if (problem) { showAlert("Check your selection", problem); return; }
     const existing = useCartStore.getState().items.find(item => item.id === garmentData.id && item.selectedSize === selectedVariant && item.selectedColor === selectedColor);
     if (existing && existing.quantity >= 20) { showAlert("Quantity limit", "You can order up to 20 of this size and colour at once."); return; }
     addItemToCart({ id: garmentData.id, name: garmentData.name, price: garmentData.priceFrom!, image: garmentData.imageUrl, vendorName, fashionHouseId, selectedSize: selectedVariant, selectedColor });
-    if (buyNow) router.push("/(customer)/cart");
-    else showAlert("Added to cart", garmentData.name + " has been added to your cart.");
+    showAlert("Added to cart", garmentData.name + " has been added to your cart.");
+  };
+
+  const handleBuyNow = async () => {
+    if (!garmentData || buyNowLock.current) return;
+    const problem = readyItemError(garmentData, selectedVariant, selectedColor);
+    if (problem) { showAlert("Check your selection", problem); return; }
+    const body = { fashionHouseId, items: [{ catalogItemId: garmentData.id, quantity: 1, selectedSize: selectedVariant, selectedColor }] };
+    const signature = JSON.stringify(body);
+    if (buyNowRequest.current?.signature !== signature) buyNowRequest.current = { signature, key: createIdempotencyKey("buy-now") };
+    const request = buyNowRequest.current;
+    setBuyNowError("");
+    if (request.orderId) { router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId: request.orderId } }); return; }
+    buyNowLock.current = true; setBuyNowPreparing(true);
+    try {
+      const order = await apiFetch<{ id: string }>("/api/orders/catalog-checkout", { method: "POST", headers: { "Idempotency-Key": request.key }, body: signature, silent: true });
+      request.orderId = order.id;
+      if (buyNowMounted.current) router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId: order.id } });
+      // Buy now purchases this selection only; do not add, clear or checkout
+      // anything already in the customer's cart.
+    } catch (error) {
+      if (buyNowMounted.current) setBuyNowError(error instanceof Error ? error.message : "Couldn't prepare checkout. Check your orders before trying again.");
+      // Retain the same order key for retries after an uncertain response.
+    } finally {
+      buyNowLock.current = false;
+      if (buyNowMounted.current) setBuyNowPreparing(false);
+    }
   };
 
   // Never render a fabricated product page (price-on-request/custom-fit) while
@@ -345,11 +377,12 @@ export default function CatalogItemDetailScreen() {
             </View>
               : <View onLayout={event => setPurchaseRowWidth(event.nativeEvent.layout.width)} style={{ flexDirection: "row", gap: 10, width: "100%" }}>
                 <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error)} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#FFFFFF", opacity: pressed ? 0.7 : 1 }]} onPress={() => handleAddToCart()}><Text style={styles.purchaseButtonText}>Add to cart</Text></Pressable>
-                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error)} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#F96951", opacity: pressed ? 0.7 : 1 }]} onPress={() => handleAddToCart(true)}><Text style={styles.purchaseButtonText}>Buy now</Text></Pressable>
+                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error) || buyNowPreparing} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#F96951", opacity: pressed ? 0.7 : 1 }]} onPress={() => void handleBuyNow()}><Text style={styles.purchaseButtonText}>{buyNowPreparing ? "Preparing…" : "Buy now"}</Text></Pressable>
               </View>}
           </View>
         </View>
       </ScrollView>
+      {buyNowError ? <Text accessibilityLiveRegion="polite" style={{ color: "#404040", paddingHorizontal: 20, paddingVertical: 12 }}>{buyNowError}</Text> : null}
     </View>
   );
 }

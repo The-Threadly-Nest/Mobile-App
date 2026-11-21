@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
-import { useFocusEffect } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
+import { router, useFocusEffect } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { apiFetch } from "@/shared/utils/apiClient";
 import { Text } from "./Typography";
 import { Button } from "./Button";
 import { colors, textStyles } from "@/shared/utils/designTokens";
+import InAppPaymentWindow from "./InAppPaymentWindow";
+import { isBachsCheckoutUrl } from "@/shared/utils/paymentNavigation";
+import { API_BASE_URL } from "@/api/config";
 
 interface PaymentStatus {
   enabled: boolean; sandbox?: boolean; currency?: string; amountDue?: string;
@@ -15,15 +17,22 @@ interface PaymentStatus {
   paid?: boolean; canCheckout?: boolean; needsReview?: boolean; message?: string;
 }
 
-export default function OrderPaymentPanel({ orderId, showUnavailable = false, embedded = false, onBusyChange }: { orderId: string; showUnavailable?: boolean; embedded?: boolean; onBusyChange?: (busy: boolean) => void }) {
+export default function OrderPaymentPanel({ orderId, showUnavailable = false, embedded = false, fillSpace = false, autoStart = false, openInPaymentPage = false, onBusyChange, onWindowChange }: { orderId: string; showUnavailable?: boolean; embedded?: boolean; fillSpace?: boolean; autoStart?: boolean; openInPaymentPage?: boolean; onBusyChange?: (busy: boolean) => void; onWindowChange?: (open: boolean) => void }) {
   const userId = useAuthStore(s => s.userId);
   const token = useAuthStore(s => s.token);
   const [status, setStatus] = useState<PaymentStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [browserOpen, setBrowserOpen] = useState(false);
-  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
+  const [paymentWindow, setPaymentWindow] = useState<{ checkoutUrl: string; returnUrl: string; phase: string } | null>(null);
+  useEffect(() => { onBusyChange?.(busy || Boolean(paymentWindow)); }, [busy, paymentWindow, onBusyChange]);
+  useEffect(() => { onWindowChange?.(Boolean(paymentWindow)); }, [paymentWindow, onWindowChange]);
+  useEffect(() => {
+    // Close only after the server confirms the current instalment, not from a
+    // browser event. A confirmed deposit advances the server phase to balance.
+    if (paymentWindow && status?.enabled && (status.paid || (status.phase && status.phase !== paymentWindow.phase))) setPaymentWindow(null);
+  }, [paymentWindow, status]);
   const submitting = useRef(false);
+  const autoStarted = useRef(false);
   const active = useRef(false);
   const controller = useRef<AbortController | null>(null);
   const sameSession = useCallback(() => active.current && useAuthStore.getState().token === token, [token]);
@@ -59,6 +68,7 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
   }, [refresh]));
 
   const pay = async () => {
+    if (openInPaymentPage) { router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId } }); return; }
     if (submitting.current || !status?.canCheckout || !status.phase || !status.requestKey || !userId) return;
     submitting.current = true;
     setBusy(true);
@@ -70,17 +80,14 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
       let key = await SecureStore.getItemAsync(storageKey);
       if (!key) { key = status.requestKey; await SecureStore.setItemAsync(storageKey, key); }
       if (!sameSession()) return;
-      const checkout = await apiFetch<{ status: string; checkoutUrl?: string }>(`/api/payments/orders/${encodeURIComponent(orderId)}/checkout`, {
+      const checkout = await apiFetch<{ status: string; checkoutUrl?: string; returnUrl?: string }>(`/api/payments/orders/${encodeURIComponent(orderId)}/checkout`, {
         method: "POST", headers: { "Idempotency-Key": key },
         body: JSON.stringify({ phase: status.phase }), silent: true, timeoutMs: 30000,
       });
       if (!sameSession()) return;
       if (checkout.checkoutUrl) {
-        const url = new URL(checkout.checkoutUrl);
-        if (url.protocol !== "https:" || !["checkout.bachs.io", "sandbox-checkout.bachs.io"].includes(url.hostname) || url.username || url.password || url.port) throw new Error("Unexpected payment link. Please contact support.");
-        setBrowserOpen(true);
-        try { await WebBrowser.openBrowserAsync(checkout.checkoutUrl); }
-        finally { if (sameSession()) setBrowserOpen(false); }
+        if (!isBachsCheckoutUrl(checkout.checkoutUrl)) throw new Error("Unexpected payment link. Please contact support.");
+        setPaymentWindow({ checkoutUrl: checkout.checkoutUrl, returnUrl: checkout.returnUrl || `${API_BASE_URL}/api/payments/bachs/return`, phase: status.phase });
       }
       // A browser return/cancel never marks an order paid. Only signed,
       // provider-verified server records can change the status displayed here.
@@ -96,7 +103,15 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
     }
   };
 
+  useEffect(() => {
+    if (autoStart && status?.canCheckout && !autoStarted.current) {
+      autoStarted.current = true;
+      void pay();
+    }
+  }, [autoStart, status, pay]);
+
   const cardStyle = [styles.card, embedded && { padding: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 }];
+  if (paymentWindow) return <View style={[cardStyle, fillSpace && { flex: 1, minHeight: 0 }]}><InAppPaymentWindow {...paymentWindow} fillSpace={fillSpace} onClose={() => { setPaymentWindow(null); void refresh(); }} /></View>;
   if (!userId) return showUnavailable ? <View style={cardStyle}><Text style={styles.title}>Refresh your session</Text><Text style={styles.body}>Please sign out and sign in again before paying. Your order is saved.</Text></View> : null;
   if (!status?.enabled) return showUnavailable ? <View style={cardStyle}>
     <Text style={styles.title}>{status ? "Payment unavailable" : "Checking checkout"}</Text>
@@ -105,7 +120,7 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
   </View> : null;
   const amount = `${status.currency} ${Number(status.amountDue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return <View style={cardStyle}>
-    <Text style={styles.title}>{status.paid ? "Payment received" : busy ? browserOpen ? "Secure payment" : "Preparing payment…" : status.needsReview ? "Verifying payment" : "Payment"}</Text>
+    <Text style={styles.title}>{status.paid ? "Payment received" : busy ? "Preparing payment…" : status.needsReview ? "Verifying payment" : "Payment"}</Text>
     <Text style={styles.body}>{status.message}</Text>
     {!status.paid && <Text style={styles.amount}>{amount}</Text>}
     {error ? <Text accessibilityLiveRegion="polite" style={styles.body}>{error}</Text> : null}

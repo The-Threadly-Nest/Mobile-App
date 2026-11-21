@@ -45,7 +45,7 @@ export class PaymentCheckoutService {
       // No transfer_data or X-Account-Id: collection stays in platform balance.
     }) });
     if (attempt.state === "collected") return { attemptId: attempt.id, status: "collected" };
-    if (attempt.state === "open" && attempt.checkoutUrl) return { attemptId: attempt.id, status: "open", checkoutUrl: attempt.checkoutUrl };
+    if (attempt.state === "open" && attempt.checkoutUrl) return { attemptId: attempt.id, status: "open", checkoutUrl: attempt.checkoutUrl, returnUrl: returnUrl.data };
     if (!await this.journal.claim(attempt.id)) throw new ConflictException("This payment is being processed or requires reconciliation. Do not create another payment.");
     // Claim is committed BEFORE network I/O. On timeout/crash it stays submitting,
     // never automatically re-posted, even after the provider's 24h cache expires.
@@ -58,7 +58,7 @@ export class PaymentCheckoutService {
     const url = new URL(response.checkout_url);
     if (url.protocol !== "https:" || !["checkout.bachs.io", "sandbox-checkout.bachs.io"].includes(url.hostname) || url.username || url.password || url.port) throw new ServiceUnavailableException("Unexpected payment checkout URL. Reconciliation required.");
     await this.journal.opened(attempt.id, response.checkout_id, response.checkout_url);
-    return { attemptId: attempt.id, status: "open", checkoutUrl: response.checkout_url };
+    return { attemptId: attempt.id, status: "open", checkoutUrl: response.checkout_url, returnUrl: returnUrl.data };
   }
 
   async webhook(raw: Buffer, signature: string) {
