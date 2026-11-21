@@ -17,7 +17,7 @@ export default function BookingSpecializationPicker({ categories, disabled, onCo
     {!options.length ? <Text style={styles.hint}>This fashion house hasn't added its specializations yet. Talk to the admin for help.</Text> : null}
     <Pressable accessibilityRole="button" disabled={disabled || !selected || !options.includes(selected)}
       onPress={() => { if (selected && options.includes(selected)) onConfirm(selected); }} style={[styles.continue, (disabled || !selected) && { opacity: 0.4 }]}>
-      <Text style={styles.white}>Choose a date</Text>
+      <Text style={[styles.white, { color: "#FFFFFF" }]}>Choose a date</Text>
     </Pressable>
   </View>;
 }

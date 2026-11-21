@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React from "react";
 import { View, Pressable, StyleSheet } from "react-native";
@@ -9,11 +10,11 @@ import BackArrowIcon from "@/shared/components/BackArrowIcon";
 export default function AllReviewsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Pressable style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} onPress={() => router.back()} hitSlop={10}>
+      <View style={[styles.header, navigationHeaderLayout]}>
+        <Pressable style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]} onPress={() => router.back()} hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
-        <Text style={styles.headerTitle}>Customer Reviews</Text>
+        <Text style={[styles.headerTitle, navigationTitleLayout]}>Customer Reviews</Text>
       </View>
 
       <View style={styles.emptyState}>

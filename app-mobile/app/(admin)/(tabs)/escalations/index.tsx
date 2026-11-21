@@ -145,7 +145,7 @@ export default function BookingsScreen() {
       }
 
       if (escRes.status === "fulfilled" || ordersRes.status === "fulfilled") {
-        const data = adminOrderRequests(ordersRes.status === "fulfilled" ? ordersRes.value : [], escRes.status === "fulfilled" ? escRes.value : []);
+        const data = adminOrderRequests(ordersRes.status === "fulfilled" ? ordersRes.value : [], escRes.status === "fulfilled" ? escRes.value : [], true);
         if (Array.isArray(data)) {
           const seen = new Set<string>();
           const mapped: BookingItem[] = [];

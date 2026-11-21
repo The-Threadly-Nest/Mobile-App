@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { useState, useEffect } from "react";
 import { View, ScrollView, Pressable, Switch, BackHandler } from "react-native";
 import { Text } from "@/shared/components/Typography";
@@ -37,15 +38,15 @@ export default function BookingConfirmationScreen() {
   if (!hasSavedBooking) {
     return (
       <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
-        <View className="flex-row items-center px-6 py-3 bg-cream">
+        <View className="flex-row items-center px-6 py-3 bg-cream" style={navigationHeaderLayout}>
           <Pressable
             onPress={() => router.replace("/(customer)/(tabs)/browse" as any)}
             className="w-10 h-10 items-center justify-center mr-4"
-            style={state => [(({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+            style={({ pressed }) => [navigationBackLayout(24), { opacity: pressed ? 0.7 : 1 }]}
            hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
-          <Text className="font-display text-[20px] font-bold text-black">
+          <Text className="font-display text-[20px] font-bold text-black" style={navigationTitleLayout}>
             Booking Request
           </Text>
         </View>
@@ -72,15 +73,15 @@ export default function BookingConfirmationScreen() {
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
       {/* Top Header */}
-      <View className="flex-row items-center px-6 py-3 bg-cream">
+      <View className="flex-row items-center px-6 py-3 bg-cream" style={navigationHeaderLayout}>
         <Pressable
           onPress={() => router.replace("/(customer)/(tabs)/browse" as any)}
           className="w-10 h-10 items-center justify-center mr-4"
-          style={state => [(({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+          style={({ pressed }) => [navigationBackLayout(24), { opacity: pressed ? 0.7 : 1 }]}
          hitSlop={10}>
           <BackArrowIcon size={24} color="#2B2B2B" />
         </Pressable>
-        <Text className="font-display text-[20px] font-bold text-black">
+        <Text className="font-display text-[20px] font-bold text-black" style={navigationTitleLayout}>
           Confirmation
         </Text>
       </View>

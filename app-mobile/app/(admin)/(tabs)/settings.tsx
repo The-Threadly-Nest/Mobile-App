@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useCallback } from "react";
 import { View, Pressable, ScrollView, StyleSheet, ActivityIndicator } from "react-native";
@@ -91,16 +92,16 @@ export default function AdminSettingsScreen() {
       >
         {/* ─── Top Header Card (Figma Node 201:4329) ─── */}
         <View style={styles.headerCard}>
-          <View style={styles.topNavRow}>
+          <View style={[styles.topNavRow, navigationHeaderLayout]}>
             <Pressable
               onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel="Go back"
-              style={state => [(({ pressed }) => [styles.circularBackBtn, { opacity: pressed ? 0.75 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+              style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}
              hitSlop={10}>
               <BackArrowIcon color="#FFFDF9" />
             </Pressable>
-            <Text style={styles.headerTitle}>My Profile</Text>
+            <Text style={[styles.headerTitle, navigationTitleLayout]}>My Profile</Text>
           </View>
 
           <Text style={styles.balanceLabel}>Available Balance</Text>
@@ -312,16 +313,14 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "rgba(69, 51, 50, 0.22)",
+    borderRadius: 16,
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 14,
-    elevation: 1,
+    elevation: 0,
     shadowColor: "#404040",
-    shadowOpacity: 0.04,
+    shadowOpacity: 0,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
   },

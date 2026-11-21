@@ -1,0 +1,42 @@
+// Money calculations use integer hundredths internally. Bachs receives decimal
+// strings, never minor-unit integers. No live credentials or I/O in this module.
+export type PaymentCurrency = "NGN" | "USD";
+export const OWUJA_COMMISSION_BPS = 1000;
+export function balanceIsDue(status: string): boolean {
+  // Sourcing fabric is not the same as production having started.
+  return ["in_production", "quality_check", "ready", "ready_for_pickup", "completed", "delivered"].includes(status);
+}
+export function moneyUnits(value: string): bigint {
+  if (typeof value !== "string" || !/^\d{1,15}(?:\.\d{1,2})?$/.test(value)) throw new Error("Invalid payment amount.");
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
+}
+export function decimalMoney(units: bigint): string {
+  if (units < 0n) throw new Error("Payment amount cannot be negative.");
+  return `${units / 100n}.${String(units % 100n).padStart(2, "0")}`;
+}
+export function paymentSchedule(total: string, customFit: boolean) {
+  const full = moneyUnits(total);
+  if (full <= 0n) throw new Error("Agree a positive price before requesting payment.");
+  // An odd cent belongs to the deposit; the two instalments always total exactly.
+  const deposit = customFit ? (full + 1n) / 2n : full;
+  return { deposit: decimalMoney(deposit), balance: decimalMoney(full - deposit), balanceDueAt: customFit ? "in_production" : null };
+}
+export function releaseBreakdown(input: {
+  merchandiseSubtotal: string; actualProcessingFees: string;
+  customerConfirmed: boolean; fullyPaid: boolean; settled: boolean;
+  sellerVerified: boolean; disputed: boolean; refunded: boolean;
+  orderStatus: string;
+}) {
+  if (input.customerConfirmed !== true || input.fullyPaid !== true || input.settled !== true || input.sellerVerified !== true || input.disputed !== false || input.refunded !== false || !["completed", "delivered"].includes(input.orderStatus)) {
+    throw new Error("Payment cannot be released yet.");
+  }
+  const subtotal = moneyUnits(input.merchandiseSubtotal);
+  const fees = moneyUnits(input.actualProcessingFees);
+  if (subtotal <= 0n) throw new Error("A positive merchandise subtotal is required.");
+  // Commission is on merchandise, not VAT. Tax remains separately accounted for.
+  const commission = (subtotal * BigInt(OWUJA_COMMISSION_BPS) + 5000n) / 10000n;
+  const seller = subtotal - commission - fees;
+  if (seller <= 0n) throw new Error("Fees exceed the seller's payable earnings. Manual review required.");
+  return { commission: decimalMoney(commission), processingFees: decimalMoney(fees), sellerEarnings: decimalMoney(seller) };
+}

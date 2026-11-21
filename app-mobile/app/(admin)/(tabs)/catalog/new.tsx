@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useRef } from "react";
 import { View, Pressable, ScrollView, Image, ActivityIndicator, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
@@ -142,17 +143,17 @@ export default function AdminNewGarmentScreen() {
       >
         {/* Top Header matching Figma node 208:4499 */}
         <View style={styles.topHeader}>
-          <View style={styles.headerLeft}>
+          <View style={[styles.headerLeft, navigationHeaderLayout]}>
             <Pressable
               onPress={handleBack}
               accessibilityRole="button"
               accessibilityLabel="Go back"
-              style={state => [(({ pressed }) => [styles.circularBackBtn, { opacity: pressed ? 0.75 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+              style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}
              hitSlop={10}>
               <BackArrowIcon />
             </Pressable>
 
-            <Text style={styles.headerTitle}>Add New Items</Text>
+            <Text style={[styles.headerTitle, navigationTitleLayout]}>Add New Items</Text>
           </View>
 
           <Pressable

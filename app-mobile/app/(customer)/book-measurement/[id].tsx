@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useCallback, useRef, useState } from "react";
 import { View, Pressable, ActivityIndicator, StyleSheet } from "react-native";
@@ -56,7 +57,7 @@ export default function MeasurementBookingScreen() {
   }
   const dates = [...new Set(data?.slots.map(slot => slot.date) || [])];
   return <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
-    <View style={styles.header}><Pressable accessibilityLabel="Back" onPress={() => router.back()} style={[styles.back, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]} hitSlop={10}><BackArrowIcon color="#453332" /></Pressable><Text style={styles.title}>Book measurement</Text></View>
+    <View style={[styles.header, navigationHeaderLayout]}><Pressable accessibilityLabel="Back" onPress={() => router.back()} style={({ pressed }) => [navigationBackLayout(24), { opacity: pressed ? 0.7 : 1 }]} hitSlop={10}><BackArrowIcon color="#453332" /></Pressable><Text style={[styles.title, navigationTitleLayout]}>Book measurement</Text></View>
     <KeyboardAwareScrollView contentContainerStyle={styles.content}>
       {loading ? <ActivityIndicator color="#453332" /> : null}
       {data ? <><Text style={styles.item}>{data.item.name}</Text><Text style={styles.hint}>{data.item.fashionHouse.shopName} · {data.item.fashionHouse.timezone}</Text>

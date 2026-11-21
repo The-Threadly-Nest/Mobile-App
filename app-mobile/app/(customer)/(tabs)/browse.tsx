@@ -31,6 +31,7 @@ interface ProductCardItem {
   id: string;
   name: string;
   category: string;
+  fashionHouse?: { shopName: string };
   price: number | null;
   fulfillmentType?: string;
   createdAt?: string;
@@ -88,6 +89,11 @@ export default function BrowseScreen() {
   }, [loadUnread]));
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [catalogQuery, setCatalogQuery] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setCatalogQuery(searchQuery.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
   const [filtersVisible, setFiltersVisible] = useState(false);
   const [fulfillmentFilter, setFulfillmentFilter] = useState("");
   const [sort, setSort] = useState("newest");
@@ -140,29 +146,33 @@ export default function BrowseScreen() {
   }, []);
 
   const loadCatalog = useCallback(async (page = 1) => {
+    if (getConnectionStatus() === "offline") return;
     const revision = ++catalogRevision.current;
     setError("");
     setRefreshing(true);
     try {
-      const response = await apiFetchCollectionPage<{ id: string; name: string; category: string | null; priceFrom: number | null; imageUrl: string; fulfillmentType: string; createdAt: string }>(
-        `/api/catalog/marketplace?page=${page}&limit=50${fulfillmentFilter ? `&fulfillmentType=${fulfillmentFilter}` : ""}${sort !== "newest" ? `&sort=${sort}` : ""}`, { silent: true });
+      const response = await apiFetchCollectionPage<{ id: string; name: string; category: string | null; fashionHouse?: { shopName: string }; priceFrom: number | null; imageUrl: string; fulfillmentType: string; createdAt: string }>(
+        `/api/catalog/marketplace?page=${page}&limit=50${catalogQuery ? `&q=${encodeURIComponent(catalogQuery)}` : ""}${fulfillmentFilter ? `&fulfillmentType=${fulfillmentFilter}` : ""}${sort !== "newest" ? `&sort=${sort}` : ""}`, { silent: true });
       if (revision !== catalogRevision.current) return;
-      const items = response.items.map(item => ({ id: item.id, name: item.name, category: item.category || "", price: item.priceFrom, imageUrl: item.imageUrl, fulfillmentType: item.fulfillmentType, createdAt: item.createdAt }));
+      const items = response.items.map(item => ({ id: item.id, name: item.name, category: item.category || "", fashionHouse: item.fashionHouse, price: item.priceFrom, imageUrl: item.imageUrl, fulfillmentType: item.fulfillmentType, createdAt: item.createdAt }));
       setProducts(previous => page === 1 ? items : [...new Map([...previous, ...items].map(item => [item.id, item])).values()]);
       setNextPage(response.nextPage);
     } catch (err) {
       if (revision === catalogRevision.current && getConnectionStatus() !== "offline" && !(err instanceof ApiError && err.details.status === 0)) setError(err instanceof Error ? err.message : "We couldn't load the catalog. Please try again.");
     } finally { if (revision === catalogRevision.current) { setRefreshing(false); setLoading(false); } }
-  }, [fulfillmentFilter, sort]);
+  }, [fulfillmentFilter, sort, catalogQuery]);
   useFocusEffect(useCallback(() => {
     void loadCatalog();
+    return () => { catalogRevision.current++; };
+  }, [loadCatalog]));
+  useFocusEffect(useCallback(() => {
     void loadFashionHouses();
     let active = true;
     loadCatalogFavorites()
       .then(profile => { if (active) setFavorites(Object.fromEntries(profile.savedCatalogIds.map(id => [id, true]))); })
       .catch(err => { if (active && getConnectionStatus() !== "offline" && !(err instanceof ApiError && err.details.status === 0)) setError(err instanceof Error ? err.message : "We couldn't load your saved items."); });
     return () => { active = false; };
-  }, [loadCatalog, loadFashionHouses]));
+  }, [loadFashionHouses]));
   useEffect(() => {
     if (connection === "online") { void loadCatalog(); void loadFashionHouses(); void loadUnread(); }
   }, [connection, loadCatalog, loadFashionHouses, loadUnread]);
@@ -179,7 +189,7 @@ export default function BrowseScreen() {
     finally { favoriteLock.current = false; setSavingFavorite(false); }
   }
   const filteredRecommend = filterCatalogItems(products, fulfillmentFilter, sort).filter(item =>
-    (!searchQuery.trim() || item.name.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+    (!searchQuery.trim() || [item.name, item.category, item.fashionHouse?.shopName || ""].some(value => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
     && (!selectedCategory || normalizeCategory(item.category) === selectedCategory));
   const onRefresh = useCallback(async () => { if (getConnectionStatus() !== "offline") invalidateReadCache(); await Promise.all([loadCatalog(1), loadUnread(), loadFashionHouses()]); }, [loadCatalog, loadUnread, loadFashionHouses]);
 
@@ -227,7 +237,11 @@ export default function BrowseScreen() {
               placeholder="Search clothes... "
               placeholderTextColor="#4A403B"
               value={searchQuery}
-              onChangeText={setSearchQuery}
+              onChangeText={value => { setSearchQuery(value); setNextPage(null); }}
+              accessibilityLabel="Search clothes, categories or fashion houses"
+              returnKeyType="search"
+              maxLength={100}
+              onSubmitEditing={() => setCatalogQuery(searchQuery.trim())}
             />
           </View>
           <Pressable accessibilityLabel="Filter dashboard" onPress={() => setFiltersVisible(true)} style={styles.filterBtn}>
@@ -328,7 +342,7 @@ export default function BrowseScreen() {
         </View>
         {loading && <ActivityIndicator color="#453332" />}
         {!offline && error ? <Pressable onPress={() => void loadCatalog()}><Text style={{ color: "#F96951", paddingVertical: 12 }}>{error} Tap to retry.</Text></Pressable> : null}
-        {!offline && !loading && !error && filteredRecommend.length === 0 && <Text style={{ color: "#000000", paddingVertical: 20 }}>No catalog items match yet. Try another category or check back soon.</Text>}
+        {!offline && !loading && !error && filteredRecommend.length === 0 && <Text style={{ color: "#000000", paddingVertical: 20 }}>{refreshing || searchQuery.trim() !== catalogQuery ? "Searching…" : "No catalog items match. Try another search or clear your filters."}</Text>}
         <View style={styles.gridContainer}>
           {filteredRecommend.map((item) => (
             <Pressable
@@ -382,7 +396,7 @@ export default function BrowseScreen() {
           ))}
         </View>
 
-        {nextPage && <Pressable disabled={refreshing} onPress={() => void loadCatalog(nextPage)} style={{ padding: 16, alignItems: "center" }}><Text style={{ color: "#000000" }}>{refreshing ? "Loading..." : "Load more items"}</Text></Pressable>}
+        {nextPage && searchQuery.trim() === catalogQuery && <Pressable disabled={refreshing} onPress={() => void loadCatalog(nextPage)} style={{ padding: 16, alignItems: "center" }}><Text style={{ color: "#000000" }}>{refreshing ? "Loading..." : "Load more items"}</Text></Pressable>}
       </ScrollView>
 
       <CatalogFilters visible={filtersVisible} onClose={() => { setFiltersVisible(false); scrollRef.current?.scrollTo({ y: catalogOffset.current, animated: true }); }} type={fulfillmentFilter} onTypeChange={setFulfillmentFilter} sort={sort} onSortChange={setSort} />

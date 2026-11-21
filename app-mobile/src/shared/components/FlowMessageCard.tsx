@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   stepNumberText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 11,
-    color: "#000000",
+    color: "#FFFFFF",
   },
   stepItemText: {
     fontFamily: "InstrumentSans-Medium",

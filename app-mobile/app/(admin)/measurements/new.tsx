@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useEffect } from "react";
 import { View, Pressable, ScrollView, StyleSheet, useWindowDimensions, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
@@ -103,6 +104,7 @@ export default function NewMeasurementScreen() {
   const [measurementLoadError, setMeasurementLoadError] = useState("");
   const [resolvedCustomerId, setResolvedCustomerId] = useState(params.customerId);
   const [history, setHistory] = useState<Array<{ id: string; field: string; value: number; unit: string; recordedAt: string }>>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const { showAlert } = useAppAlert();
 
   useEffect(() => {
@@ -317,15 +319,15 @@ export default function NewMeasurementScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* Top Header */}
-          <View style={[styles.header, isLandscape && { marginBottom: 16 }]}>
+          <View style={[[styles.header, isLandscape && { marginBottom: 16 }], navigationHeaderLayout]}>
             <Pressable
                 onPress={() => router.canGoBack() ? router.back() : router.replace("/(admin)/dashboard")}
-              style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+              style={({ pressed }) => [navigationBackLayout(24), { opacity: pressed ? 0.7 : 1 }]}
              hitSlop={10}>
               <BackArrowIcon size={24} color="#453332" />
             </Pressable>
 
-            <Text style={[styles.headerTitle, isLandscape && { fontSize: 22 }]}>
+            <Text style={[[styles.headerTitle, isLandscape && { fontSize: 22 }], navigationTitleLayout]}>
               {history.length ? "Edit Measurements" : "New Measurement"}
             </Text>
           </View>
@@ -349,11 +351,19 @@ export default function NewMeasurementScreen() {
           {loadingMeasurements ? <ActivityIndicator color="#453332" /> : null}
           {measurementLoadError ? <Text accessibilityRole="alert">{measurementLoadError} Please go back and reopen this customer before saving.</Text> : null}
           {history.length ? <View style={styles.sectionGroup}>
-            <Text style={styles.sectionLabel}>Previous measurements</Text>
-            <Text>Latest values are filled below in inches. Saving keeps the previous records.</Text>
-            <ScrollView style={{ maxHeight: 180 }} nestedScrollEnabled>
-              {history.map(row => <Text key={row.id}>{row.field}: {row.value} {row.unit} · {new Date(row.recordedAt).toLocaleDateString()}</Text>)}
-            </ScrollView>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: showHistory }} onPress={() => setShowHistory(value => !value)} style={{ padding: 16, borderRadius: 16, backgroundColor: "#DFDFDF", gap: 4 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}><Text style={typeScale.label}>Measurement history</Text><Text>{showHistory ? "Hide −" : "View +"}</Text></View>
+              <Text style={typeScale.caption}>Updated {new Date(history[0].recordedAt).toLocaleDateString()} · Latest values filled below</Text>
+            </Pressable>
+            {showHistory ? <ScrollView style={{ maxHeight: 240, marginTop: 10 }} nestedScrollEnabled>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+                {history.map(row => <View key={row.id} style={{ width: "47%", padding: 10, borderRadius: 12, backgroundColor: "#FFFFFF", gap: 3 }}>
+                  <Text style={typeScale.caption}>{DEFAULT_MEASUREMENTS.find(item => item.key === row.field)?.label || row.field.replace(/([a-z])([A-Z])/g, "$1 $2")}</Text>
+                  <Text style={typeScale.button}>{row.value} {row.unit}</Text>
+                  <Text style={typeScale.caption}>{new Date(row.recordedAt).toLocaleDateString()}</Text>
+                </View>)}
+              </View>
+            </ScrollView> : null}
           </View> : null}
           <View style={styles.sectionGroup}>
             <Text style={styles.sectionLabel}>Entry Method</Text>
@@ -429,7 +439,7 @@ export default function NewMeasurementScreen() {
               ) : null}
 
               {/* WHAT HAPPENS NEXT Badge */}
-              <Text style={styles.badgeText}>WHAT HAPPENS NEXT</Text>
+              <Text style={styles.badgeText}>MEASUREMENTS · INCHES</Text>
 
               {/* 2-Column Measurement Grid */}
               <View style={styles.gridContainer}>

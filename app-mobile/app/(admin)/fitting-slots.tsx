@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useCallback, useMemo } from "react";
 import { View, Pressable, ScrollView, ActivityIndicator, StyleSheet, useWindowDimensions } from "react-native";
@@ -176,14 +177,14 @@ export default function AdminFittingSlotsScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={[styles.container, isLandscape && styles.containerLandscape]}>
         {/* Top Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, navigationHeaderLayout]}>
           <Pressable
             onPress={() => router.push("/(admin)/settings" as any)}
-            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+            style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}
            hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
-          <Text style={styles.headerTitle}>Fitting Slots</Text>
+          <Text style={[styles.headerTitle, navigationTitleLayout]}>Fitting Slots</Text>
         </View>
 
         <KeyboardAwareScrollView

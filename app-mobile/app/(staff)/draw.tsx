@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useRef, useMemo } from "react";
 import { View, Pressable, PanResponder, ScrollView, Modal, StyleSheet, useWindowDimensions } from "react-native";
@@ -558,14 +559,14 @@ export default function StaffDrawScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={styles.headerBar}>
-        <View style={styles.headerLeft}>
+        <View style={[styles.headerLeft, navigationHeaderLayout]}>
           <Pressable
             onPress={() => router.back()}
-            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+            style={({ pressed }) => [navigationBackLayout(16), { opacity: pressed ? 0.7 : 1 }]}
            hitSlop={10}>
             <BackArrowIcon size={24} color="#2B2B2B" />
           </Pressable>
-          <Text style={styles.headerTitle}>Sketchpad</Text>
+          <Text style={[styles.headerTitle, navigationTitleLayout]}>Sketchpad</Text>
         </View>
 
         <View style={styles.guideToggleRow}>

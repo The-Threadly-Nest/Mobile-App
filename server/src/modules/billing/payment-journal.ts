@@ -1,0 +1,75 @@
+import { ConflictException, Inject, Injectable } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { DatabaseService } from "../../core/database/database.service";
+
+export interface PaymentAttempt {
+  id: string; orderId: string; customerId: string; phase: string; fingerprint: string;
+  amount: string; currency: "NGN" | "USD"; providerKey: string; requestBody: Record<string, unknown>;
+  state: string; checkoutId: string | null; checkoutUrl: string | null; paymentId: string | null;
+}
+
+@Injectable()
+export class PaymentJournal {
+  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+
+  // Internal journal only: caller must first verify order ownership using the
+  // RLS-scoped client. Never expose arbitrary journal lookup/update endpoints.
+  async reserve(input: { orderId: string; customerId: string; phase: string; fingerprint: string; key: string; amount: string; currency: string; body: (id: string) => Record<string, unknown> }) {
+    return this.database.identityClient.$transaction(async tx => {
+      // Lock the customer to serialize key reuse AND all order/phase attempts.
+      // Locks are transaction-local and work across replicas and restarts.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.customerId}, 0))`;
+      const keys = await tx.$queryRaw<Array<{ fingerprint: string }>>`SELECT fingerprint FROM payment_request_keys WHERE "customerId"=${input.customerId} AND key=${input.key}`;
+      if (keys[0] && keys[0].fingerprint !== input.fingerprint) throw new ConflictException("This payment key was already used for a different request.");
+      const id = randomUUID();
+      const body = JSON.stringify(input.body(id));
+      await tx.$executeRaw`INSERT INTO payment_attempts (id,"orderId","customerId",phase,fingerprint,amount,currency,"providerKey","requestBody") VALUES (${id},${input.orderId},${input.customerId},${input.phase},${input.fingerprint},${input.amount}::numeric,${input.currency},${`owuja_${id}`},${body}::jsonb) ON CONFLICT ("orderId",phase) DO NOTHING`;
+      const rows = await tx.$queryRaw<PaymentAttempt[]>`SELECT *, amount::text AS amount FROM payment_attempts WHERE "orderId"=${input.orderId} AND phase=${input.phase} FOR UPDATE`;
+      const attempt = rows[0];
+      if (!attempt || attempt.customerId !== input.customerId || attempt.fingerprint !== input.fingerprint) throw new ConflictException("This order's payment has changed. Reconciliation is required before another checkout.");
+      await tx.$executeRaw`INSERT INTO payment_request_keys ("customerId",key,fingerprint,"attemptId") VALUES (${input.customerId},${input.key},${input.fingerprint},${attempt.id}) ON CONFLICT DO NOTHING`;
+      return attempt;
+    });
+  }
+
+  async claim(id: string): Promise<boolean> {
+    const changed = await this.database.identityClient.$executeRaw`UPDATE payment_attempts SET state='submitting',"updatedAt"=now() WHERE id=${id} AND state='prepared'`;
+    return changed === 1;
+  }
+
+  async opened(id: string, checkoutId: string, checkoutUrl: string) {
+    // A fast webhook can have already collected the attempt: never downgrade it.
+    await this.database.identityClient.$executeRaw`UPDATE payment_attempts SET "checkoutId"=${checkoutId},"checkoutUrl"=${checkoutUrl},state=CASE WHEN state='collected' THEN state ELSE 'open' END,"updatedAt"=now() WHERE id=${id} AND ("checkoutId" IS NULL OR "checkoutId"=${checkoutId}) AND state IN ('submitting','collected')`;
+  }
+
+  async findReference(id: string) {
+    const rows = await this.database.identityClient.$queryRaw<PaymentAttempt[]>`SELECT *,amount::text AS amount FROM payment_attempts WHERE id=${id}`;
+    return rows[0];
+  }
+
+  async collect(event: { id: string; hash: string; type: string }, attempt: PaymentAttempt, payment: { checkoutId: string; paymentId: string }) {
+    return this.database.identityClient.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM payment_attempts WHERE id=${attempt.id} FOR UPDATE`;
+      const recorded = await tx.$executeRaw`INSERT INTO payment_webhook_events (id,"payloadHash",type,"attemptId") VALUES (${event.id},${event.hash},${event.type},${attempt.id}) ON CONFLICT DO NOTHING`;
+      if (!recorded) {
+        const events = await tx.$queryRaw<Array<{ payloadHash: string }>>`SELECT "payloadHash" FROM payment_webhook_events WHERE id=${event.id}`;
+        if (events[0]?.payloadHash !== event.hash) throw new ConflictException("Payment event ID conflict.");
+        return { received: true, duplicate: true };
+      }
+      // Unique paymentId also prevents the same charge crediting two attempts,
+      // even if Bachs sends different event IDs for it. Roll back on conflict.
+      const changed = await tx.$executeRaw`UPDATE payment_attempts SET state='collected',"checkoutId"=${payment.checkoutId},"paymentId"=${payment.paymentId},"updatedAt"=now() WHERE id=${attempt.id} AND ("checkoutId" IS NULL OR "checkoutId"=${payment.checkoutId}) AND ("paymentId" IS NULL OR "paymentId"=${payment.paymentId}) AND state IN ('submitting','open','collected')`;
+      if (!changed) throw new ConflictException("Payment requires reconciliation.");
+      return { received: true, duplicate: false };
+    });
+  }
+
+  async depositCollected(orderId: string): Promise<boolean> {
+    const rows = await this.database.identityClient.$queryRaw<Array<{ id: string }>>`SELECT id FROM payment_attempts WHERE "orderId"=${orderId} AND phase='deposit' AND state='collected'`;
+    return rows.length === 1;
+  }
+
+  async customerAttempts(orderId: string, customerId: string) {
+    return this.database.identityClient.$queryRaw<PaymentAttempt[]>`SELECT *,amount::text AS amount FROM payment_attempts WHERE "orderId"=${orderId} AND "customerId"=${customerId}`;
+  }
+}

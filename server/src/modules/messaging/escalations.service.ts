@@ -4,6 +4,7 @@ import type { EscalationsInput } from "./escalations.dto";
 import { rejectRequest } from "../../core/http/endpoint-result";
 import { DatabaseService } from "../../core/database/database.service";
 import { saveDecline } from "../../lib/decline-record";
+import { sendNotificationToUser } from "../../lib/notifications";
 
 // PATCH /api/escalations/:escalationId/decline
 // Works for both Booking records (sets status="declined") and ChatEscalation records (sets resolved=true as a fallback).
@@ -185,7 +186,7 @@ export class EscalationsService {
     // 1. Try to decline a Booking and release its tenant-owned fitting slot.
     const booking = await this.database.client.booking.findFirst({
       where: { id: escalationId, fashionHouseId: fh.id },
-      select: { id: true, availableSlotId: true, status: true, order: { select: { id: true } } },
+      select: { id: true, customerId: true, availableSlotId: true, status: true, order: { select: { id: true } } },
     });
 
     if (booking) {
@@ -209,6 +210,7 @@ export class EscalationsService {
           });
         }
       });
+      void sendNotificationToUser(booking.customerId, "Request declined", `${fh.shopName} declined your request. ${input.body.comment}`, { screen: "order-details", orderId: booking.id, status: "declined" });
       return { success: true, type: "booking" };
     }
 

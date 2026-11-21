@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import React, { useState, useCallback, useRef } from "react";
 import { View, FlatList, Pressable, ActivityIndicator, RefreshControl, Image, StyleSheet, AppState } from "react-native";
 import { Text } from "@/shared/components/Typography";
@@ -101,12 +102,12 @@ export default function CustomerMessagesScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={4} style={[styles.back, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 0.5, marginRight: 0, padding: 0 }]}
+      <View style={[styles.header, navigationHeaderLayout]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} style={({ pressed }) => [navigationBackLayout(22), { opacity: pressed ? 0.7 : 1 }]}
           onPress={() => router.canGoBack() ? router.back() : router.replace("/(customer)/(tabs)/browse")}>
           <BackArrowIcon />
         </Pressable>
-        <Text style={styles.title}>My Messages</Text>
+        <Text style={[styles.title, navigationTitleLayout]}>My Messages</Text>
       </View>
       {error ? <View style={styles.error} accessibilityLiveRegion="polite">
         <Text style={styles.errorText}>{error}</Text>

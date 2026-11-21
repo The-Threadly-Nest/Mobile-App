@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, ScrollView, Pressable, Image, Linking, ActivityIndicator, StyleSheet, RefreshControl, useWindowDimensions } from "react-native";
@@ -17,6 +18,7 @@ import {
   Package,
 } from "lucide-react-native";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
+import OrderPaymentPanel from "@/shared/components/OrderPaymentPanel";
 import CachedImage from "@/shared/components/CachedImage";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { apiFetch } from "@/shared/utils/apiClient";
@@ -163,14 +165,14 @@ export default function CustomerOrderDetailScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Top Navigation */}
-      <View style={styles.headerBar}>
+      <View style={[styles.headerBar, navigationHeaderLayout]}>
         <Pressable
           onPress={handleBack}
-          style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+          style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}
          hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
-        <Text style={styles.headerTitle}>Order Tracking</Text>
+        <Text style={[styles.headerTitle, navigationTitleLayout]}>Order Tracking</Text>
       </View>
 
       <ScrollView
@@ -310,6 +312,8 @@ export default function CustomerOrderDetailScreen() {
           </View>
         ) : null}
 
+        {!isEnded && orderData?.orderId ? <OrderPaymentPanel key={orderData.orderId} orderId={orderData.orderId} /> : null}
+
         {/* Action Pill Buttons */}
         <View style={styles.actionButtonRow}>
           <Pressable
@@ -335,7 +339,7 @@ export default function CustomerOrderDetailScreen() {
             ]}
           >
             <MessageCircle size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-            <Text style={[styles.pillBtnText, { color: "#000000" }]}>Message</Text>
+            <Text style={[[styles.pillBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Message</Text>
           </Pressable>
 
           {!isEnded && !completed && (readyToWear ? activeStageIdx === 0 : activeStageIdx < 3) && (

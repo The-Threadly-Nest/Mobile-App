@@ -142,8 +142,7 @@ export default function OrderDetailScreen() {
   const customerEmail = order?.customer?.email || order?.customer?.user?.email;
   const itemName = order?.itemName || initialGarment || "Bespoke Garment";
   const orderNum =
-    initialOrderNumber ||
-    generateOrderNumber(order?.bookingId || order?.id || orderId || "2000");
+    generateOrderNumber(order?.bookingId || order?.id || initialOrderNumber || orderId || "2000");
   const currentStatus = normalizeStatus(order?.status || initialStatus || "pending_admin_review");
   const readyToWear = isReadyToWear(order);
   const stages = readyToWear ? READY_STAGES : STAGES;
@@ -175,8 +174,9 @@ export default function OrderDetailScreen() {
       ? order.customer.measurements[0]
       : null;
 
+  const invoiceInactive = !order || loading || order.isBooking || price === null || ["declined", "cancelled"].includes(currentStatus);
   const handleOpenInvoice = () => {
-    if (!order || order.isBooking || price === null || ["declined", "cancelled"].includes(currentStatus)) return;
+    if (invoiceInactive || !order || price === null) return;
     router.push({
       pathname: "/(admin)/invoices/[orderId]",
       params: {
@@ -207,7 +207,7 @@ export default function OrderDetailScreen() {
   };
 
   if (!order) return <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-    <View style={[styles.header, { paddingTop: SCREEN_TOP_SPACING }]}><Pressable accessibilityLabel="Back to orders" onPress={handleBack} style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} hitSlop={10}><BackArrowIcon color="#453332" /></Pressable><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.headerTitle}>Order Details</Text><Text style={{ color: "#000000", fontSize: 13, marginTop: 4 }}>{orderNum}</Text></View></View>
+    <View style={[styles.header, { paddingTop: SCREEN_TOP_SPACING }]}><Pressable accessibilityLabel="Back to orders" onPress={handleBack} style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} hitSlop={10}><BackArrowIcon color="#453332" /></Pressable><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.headerTitle}>Order Details</Text></View></View>
     {loading ? <ActivityIndicator color="#453332" /> : <View style={{ padding: 24, gap: 16 }}><Text accessibilityRole="alert">{loadError}</Text><Pressable onPress={() => { setLoading(true); void fetchOrderDetail(); }}><Text>Try again</Text></Pressable></View>}
   </SafeAreaView>;
 
@@ -218,12 +218,14 @@ export default function OrderDetailScreen() {
           <Pressable accessibilityLabel="Back to orders" onPress={handleBack} style={[styles.backBtn, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} hitSlop={10}><BackArrowIcon color="#453332" /></Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.headerTitle}>Order Details</Text>
-            <Text style={{ color: "#000000", fontSize: 13, marginTop: 4 }}>{orderNum}</Text>
           </View>
         </View>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { width: "100%", maxWidth: 720, alignSelf: "center", paddingBottom: 40 }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#453332" />}>
           <View style={styles.card}>
-            <Text style={styles.sectionTitle}>{readyToWear ? "Order tracking" : "Production progress"}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+              <Text style={[styles.sectionTitle, { marginBottom: 0, flexShrink: 1 }]}>{readyToWear ? "Order tracking" : "Production progress"}</Text>
+              <View style={{ marginLeft: "auto", paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#DFDFDF", borderRadius: 36 }}><Text selectable style={{ fontFamily: "InstrumentSans-Medium", fontSize: 12, color: "#453332" }}>Order {orderNum}</Text></View>
+            </View>
             {stages.map((stage, index) => {
               const reached = progressStep >= stage.step;
               return <View key={stage.step} style={{ flexDirection: "row", minHeight: 68 }}>
@@ -245,11 +247,11 @@ export default function OrderDetailScreen() {
           {!readyToWear ? <Text style={{ color: "#000000", fontSize: 13, lineHeight: 20, marginBottom: 14 }}>The assigned staff member updates custom-fit progress.</Text> : null}
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Pressable accessibilityRole="button" onPress={advanceReadyOrder} disabled={!readyToWear || !nextReadyStatus || updatingStatus} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#453332", alignItems: "center", justifyContent: "center", opacity: !readyToWear || !nextReadyStatus || updatingStatus ? 0.5 : 1 }}>
-              <Text style={{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14 }}>{updatingStatus ? "Updating..." : "Update"}</Text>
+              <Text style={[{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14 }, { color: "#FFFFFF" }]}>{updatingStatus ? "Updating..." : "Update"}</Text>
             </Pressable>
-            {!["declined", "cancelled"].includes(currentStatus) && <Pressable accessibilityRole="button" onPress={handleOpenInvoice} disabled={order.isBooking || price === null} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center", opacity: order.isBooking || price === null ? 0.5 : 1 }}>
-              <Text style={{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14, textAlign: "center" }}>Generate invoice</Text>
-            </Pressable>}
+            <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(invoiceInactive) }} onPress={handleOpenInvoice} disabled={Boolean(invoiceInactive)} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: invoiceInactive ? "#DFDFDF" : "#F96951", alignItems: "center", justifyContent: "center" }}>
+              <Text style={{ color: invoiceInactive ? "#404040" : "#000000", fontFamily: "InstrumentSans-SemiBold", fontSize: 14, textAlign: "center" }}>Generate invoice</Text>
+            </Pressable>
           </View>
         </ScrollView>
       </View>

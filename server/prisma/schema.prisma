@@ -11,6 +11,50 @@ datasource db {
   provider = "postgresql"
 }
 
+// Private financial journal. Access only through the guarded billing services;
+// financial audit history deliberately does not cascade with account deletion.
+model PaymentAttempt {
+  id String @id
+  orderId String
+  customerId String
+  phase String
+  fingerprint String
+  amount Decimal @db.Decimal(17, 2)
+  currency String
+  providerKey String @unique
+  requestBody Json
+  state String @default("prepared")
+  checkoutId String? @unique
+  checkoutUrl String?
+  paymentId String? @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @db.Timestamptz(6)
+  requestKeys PaymentRequestKey[]
+  webhookEvents PaymentWebhookEvent[]
+  @@unique([orderId, phase])
+  @@map("payment_attempts")
+}
+
+model PaymentRequestKey {
+  customerId String
+  key String
+  fingerprint String
+  attemptId String
+  attempt PaymentAttempt @relation(fields: [attemptId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@id([customerId, key])
+  @@map("payment_request_keys")
+}
+
+model PaymentWebhookEvent {
+  id String @id
+  payloadHash String
+  type String
+  attemptId String?
+  attempt PaymentAttempt? @relation(fields: [attemptId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  @@map("payment_webhook_events")
+}
+
 model User {
   id                  String    @id @default(uuid())
   email               String    @unique

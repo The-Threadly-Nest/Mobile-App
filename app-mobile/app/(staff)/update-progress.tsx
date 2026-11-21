@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import React, { useState } from "react";
 import { View, ScrollView, Pressable, ActivityIndicator, useWindowDimensions, StyleSheet } from "react-native";
 import { Text, TextInput } from "@/shared/components/Typography";
@@ -93,18 +94,18 @@ export default function UpdateProgressScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header Bar */}
-      <View style={styles.headerBar}>
+      <View style={[styles.headerBar, navigationHeaderLayout]}>
         <Pressable
           onPress={() => {
             if (router.canGoBack()) router.back();
             else router.replace("/(staff)/dashboard");
           }}
-          style={state => [(({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+          style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}
          hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
 
-        <Text style={styles.headerTitleText}>Update Progress</Text>
+        <Text style={[styles.headerTitleText, navigationTitleLayout]}>Update Progress</Text>
 
         <Pressable style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}>
           <Info size={18} color="#453332" />

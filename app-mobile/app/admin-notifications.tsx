@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,17 +43,17 @@ export default function AdminNotificationsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
-      <View style={styles.header}>
+      <View style={[styles.header, navigationHeaderLayout]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back"
-          hitSlop={4}
-          style={[styles.back, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 0.5, marginRight: 0, padding: 0 }]}
+          hitSlop={10}
+          style={({ pressed }) => [navigationBackLayout(22), { opacity: pressed ? 0.7 : 1 }]}
           onPress={() => router.canGoBack() ? router.back() : router.replace("/(admin)/dashboard")}
         >
           <BackArrowIcon />
         </Pressable>
-        <Text style={styles.title}>Notifications</Text>
+        <Text style={[styles.title, navigationTitleLayout]}>Notifications</Text>
       </View>
 
       <View style={styles.tabs} accessibilityRole="tablist">

@@ -720,7 +720,7 @@ export default function AdminDashboard() {
                   opacity: pressed ? 0.9 : 1,
                 })}
               >
-                <View style={{ width: "100%", height: 245, backgroundColor: "#FFFFFF" }}>
+                <View style={{ width: "100%", height: 150, backgroundColor: "#FFFFFF" }}>
                   <CachedImage
                     source={{ uri: prod.imageUrl }}
                     style={{ width: "100%", height: "100%" }}

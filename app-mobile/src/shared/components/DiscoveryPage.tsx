@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { View, FlatList, Pressable, ActivityIndicator, StyleSheet } from "react-native";
@@ -52,7 +53,7 @@ export default function DiscoveryPage({ kind }: { kind: "marketplace" | "houses"
     return () => { revision.current++; };
   }, [query, type, sort, kind]);
   return <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
-    <View style={styles.header}><Pressable accessibilityLabel="Back" accessibilityRole="button" hitSlop={4} onPress={() => router.back()} style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 }]}><BackArrowIcon size={24} color="#453332" /></Pressable><Text style={styles.title}>{houses ? "Fashion houses" : "Marketplace"}</Text></View>
+    <View style={[styles.header, navigationHeaderLayout]}><Pressable accessibilityLabel="Back" accessibilityRole="button" hitSlop={10} onPress={() => router.back()} style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}><BackArrowIcon size={24} color="#453332" /></Pressable><Text style={[styles.title, navigationTitleLayout]}>{houses ? "Fashion houses" : "Marketplace"}</Text></View>
     <View style={styles.searchRow}>
       <TextInput accessibilityLabel={houses ? "Search fashion houses or cities" : "Search clothes or designers"} placeholder={houses ? "Name or city" : "Clothes, style or designer"} value={input} onChangeText={setInput} returnKeyType="search" onSubmitEditing={() => setQuery(input.trim())} style={styles.searchInput} />
       <Pressable accessibilityLabel="Search" onPress={() => setQuery(input.trim())} style={styles.primaryIcon}><Search size={20} color="#FFFDF9" /></Pressable>

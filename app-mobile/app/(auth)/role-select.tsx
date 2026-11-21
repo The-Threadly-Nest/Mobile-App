@@ -173,7 +173,7 @@ export default function RoleSelectScreen() {
               { opacity: pressed ? 0.88 : 1 },
             ]}
           >
-            <Text style={styles.continueBtnText}>
+            <Text style={[styles.continueBtnText, { color: "#FFFFFF" }]}>
               Continue as {selectedRole === "customer" ? "Shopper" : "Fashion House"}
             </Text>
           </Pressable>

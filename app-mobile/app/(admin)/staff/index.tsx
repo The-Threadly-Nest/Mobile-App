@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, Pressable, FlatList, ActivityIndicator, StyleSheet, useWindowDimensions } from "react-native";
@@ -131,15 +132,15 @@ export default function StaffScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={[styles.container, isLandscape && styles.containerLandscape]}>
         {/* Header Row */}
-        <View style={styles.header}>
+        <View style={[styles.header, navigationHeaderLayout]}>
           <Pressable
             onPress={() => router.push("/(admin)/settings" as any)}
-            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+            style={({ pressed }) => [navigationBackLayout(24), { opacity: pressed ? 0.7 : 1 }]}
            hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
 
-          <Text style={styles.headerTitle}>Staff</Text>
+          <Text style={[styles.headerTitle, navigationTitleLayout]}>Staff</Text>
         </View>
 
         {/* Search Bar */}
@@ -219,7 +220,7 @@ export default function StaffScreen() {
                         {item.active ? "Active" : "Pending"}
                       </Text>
                     </View>
-                    {!item.active && <Pressable accessibilityRole="button" accessibilityLabel={`Resend invitation to ${item.name}`} disabled={resending !== null} onPress={event => { event.stopPropagation(); void resendInvitation(item); }} style={{ borderRadius: 999, backgroundColor: "#453332", paddingHorizontal: 12, paddingVertical: 9 }}><Text style={{ color: "#FFFFFF", fontSize: 12 }}>{resending === item.id ? "Sending…" : "Resend"}</Text></Pressable>}
+                    {!item.active && <Pressable accessibilityRole="button" accessibilityLabel={`Resend invitation to ${item.name}`} disabled={resending !== null} onPress={event => { event.stopPropagation(); void resendInvitation(item); }} style={{ borderRadius: 999, backgroundColor: "#453332", paddingHorizontal: 12, paddingVertical: 9 }}><Text style={[{ color: "#FFFFFF", fontSize: 12 }, { color: "#FFFFFF" }]}>{resending === item.id ? "Sending…" : "Resend"}</Text></Pressable>}
                     <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} disabled={removing !== null} hitSlop={8} onPress={event => {
                       event.stopPropagation();
                       showConfirm("Remove staff member?", `${item.name} will lose access to your fashion house. Completed order history stays saved. Reassign unfinished orders first.`, {

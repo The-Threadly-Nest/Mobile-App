@@ -18,6 +18,7 @@ import { type CollectionPagination } from "../../schemas/pagination.schema";
 import { collectionWindow, collectionPage } from "../../lib/pagination";
 
 const STATUS_LABELS: Record<string, { title: string; body: string }> = {
+  declined: { title: "Order declined", body: "Your order request was declined." },
   pending_admin_review: { title: "Order Received ✅", body: "Your order is under review by the fashion house." },
   measurements_confirmed: { title: "Measurements Confirmed 📏", body: "Your measurements have been confirmed. Production begins soon!" },
   fabric_sourced: { title: "Fabric Sourced 🧵", body: "The perfect fabric for your garment has been sourced." },
@@ -55,8 +56,8 @@ function getProgressPercent(status: string): number {
 }
 
 function generateOrderNumberServer(idOrBookingId?: string): string {
-  if (!idOrBookingId) return "#TFH-2000";
-  if (idOrBookingId.startsWith("#TFH-")) return idOrBookingId;
+  if (!idOrBookingId) return "#OWU-2000";
+  if (/^#(?:TFH|OWU)-/.test(idOrBookingId)) return idOrBookingId.replace(/^#TFH-/, "#OWU-");
   const cleanId = idOrBookingId.replace(/^esc-/, "");
   let hash = 0;
   for (let i = 0;i < cleanId.length;i++) {
@@ -64,7 +65,7 @@ function generateOrderNumberServer(idOrBookingId?: string): string {
     hash |= 0;
   }
   const num = 2000 + (Math.abs(hash) % 900);
-  return `#TFH-${num}`;
+  return `#OWU-${num}`;
 }
 
 function resolveGarmentImageUrl(garmentTitle?: string, fashionHouse?: any): string {
@@ -650,7 +651,8 @@ export class OrdersService {
       },
     });
 
-    return collectionPage(orders, page, limit);
+    const declineRecords = orders.length ? await this.database.client.$queryRaw<Array<{ targetId: string; comment: string }>>`SELECT DISTINCT ON ("targetId") "targetId", comment FROM decline_records WHERE "fashionHouseId" = ${fhId} AND "targetId" = ANY(${orders.map(order => order.id)}::text[]) ORDER BY "targetId", "createdAt" DESC` : [];
+    return collectionPage(orders.map(order => ({ ...order, declineComment: declineRecords.find(record => record.targetId === order.id)?.comment || null })), page, limit);
 
   }
 
@@ -797,7 +799,7 @@ export class OrdersService {
       sendNotificationToUser(
         customerUserId,
         notif.title,
-        completing ? `Your order from ${shopName} is complete. Thank you for choosing Owuja!` : `${shopName}: ${notif.body}`,
+        status === "declined" ? `${shopName} declined your order. ${input.body.comment || "Open the order to see the details."}` : completing ? `Your order from ${shopName} is complete. Thank you for choosing Owuja!` : `${shopName}: ${notif.body}`,
         { screen: "order-details", orderId: order.id, status }
       );
     }

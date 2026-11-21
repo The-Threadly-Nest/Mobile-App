@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { typeScale } from "@/shared/utils/typeScale";
 import React, { useState, useRef, useCallback } from "react";
 import { View, ScrollView, Pressable, Modal, StyleSheet, useWindowDimensions, ActivityIndicator, Image } from "react-native";
@@ -16,6 +17,7 @@ import { useAppDataStore } from "@/stores/useAppDataStore";
 import { invoicesApi } from "@/shared/utils/apiClient";
 import { isPaymentPaid } from "@/shared/domain/statuses";
 import { formatCurrency, formatShortDate } from "@/shared/utils/formatters";
+import { generateOrderNumber } from "@/shared/utils/orderUtils";
 
 interface InvoiceDetail {
   id: string;
@@ -86,8 +88,8 @@ export default function InvoiceDetailScreen() {
   const [profileShopLogo, setProfileShopLogo] = useState<string | null>(null);
   const shopLogo = profileShopLogo || authShopLogo || orderShopLogo;
   const customerName = paramCustomerName || matchedOrder?.customer || "Customer";
-  const orderNumber = paramOrderNumber || matchedOrder?.orderNumber || (orderId ? `#TFH-${orderId.slice(0, 8).toUpperCase()}` : "Order");
-  const invoiceNumber = orderNumber.replace("#TFH-", "INV-").replace("#", "INV-");
+  const orderNumber = generateOrderNumber(paramOrderNumber || matchedOrder?.orderNumber || matchedOrder?.bookingId || orderId);
+  const invoiceNumber = orderId ? `INV-${orderId.slice(0, 8).toUpperCase()}` : "Invoice";
   const numericPrice = paramPrice ? parseFloat(paramPrice) : (matchedOrder?.price || 0);
   const garmentName = paramGarment || matchedOrder?.item || "Bespoke Fitting & Tailoring";
 
@@ -143,7 +145,7 @@ export default function InvoiceDetailScreen() {
           atelierName: house.shopName,
           date: formatShortDate(savedInvoice.createdAt),
           customerName: order.customer.name,
-          orderNumber: `#TFH-${order.id.slice(0, 8).toUpperCase()}`,
+          orderNumber: generateOrderNumber(order.bookingId || order.id),
           status: isPaymentPaid(savedInvoice.paymentStatus) ? "Paid" : "Pending",
           items: [{ name: order.itemName, amount: savedInvoice.subtotal }],
           subtotal: savedInvoice.subtotal,
@@ -444,7 +446,7 @@ export default function InvoiceDetailScreen() {
 
             <div>
               <div class="payment-card">
-                <div class="payment-title">PAYMENT INFORMATION</div>
+                <div class="payment-title">BANK DETAILS</div>
                 <div class="payment-grid">
                   <div>
                     <div class="payment-col-label">BANK</div>
@@ -590,7 +592,7 @@ export default function InvoiceDetailScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={[styles.container, isLandscape && styles.containerLandscape]}>
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, navigationHeaderLayout]}>
           <Pressable
             onPress={() => {
               if (router.canGoBack()) {
@@ -599,12 +601,12 @@ export default function InvoiceDetailScreen() {
                 router.push("/(admin)/orders" as any);
               }
             }}
-            style={state => [(({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.7 : 1 , width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 0, }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]}
+            style={({ pressed }) => [navigationBackLayout(24), { opacity: pressed ? 0.7 : 1 }]}
            hitSlop={10}>
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
 
-          <Text style={styles.headerTitle}>Invoice</Text>
+          <Text style={[styles.headerTitle, navigationTitleLayout]}>Invoice</Text>
         </View>
 
         <ScrollView
@@ -624,30 +626,7 @@ export default function InvoiceDetailScreen() {
           {/* Capturable White Card Container */}
           <ViewShot ref={viewShotRef} options={{ format: "png", quality: 1.0 }}>
             <View style={styles.card}>
-              {/* Background Watermark */}
-              <View
-                pointerEvents="none"
-                style={{
-                  position: "absolute",
-                  top: 0, left: 0, right: 0, bottom: 0,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  zIndex: 0,
-                  opacity: 0.04,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: "InstrumentSans-Regular",
-                    fontSize: 26,
-                    color: "#000000",
-                    transform: [{ rotate: "-20deg" }],
-                    textAlign: "center",
-                  }}
-                >
-                  OWUJA{"\n"}OFFICIAL INVOICE
-                </Text>
-              </View>
+
 
               {/* Atelier Logo & Status Header */}
               <View style={[styles.atelierRow, { zIndex: 1 }]}>
@@ -745,7 +724,7 @@ export default function InvoiceDetailScreen() {
               </View>
 
               {/* Tax & Breakdown Calculation Row */}
-              <View style={{ marginTop: 14, marginBottom: 12, zIndex: 1 }}>
+              <View style={{ marginTop: 8, marginBottom: 8, zIndex: 1 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 6 }}>
                   <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#000000" }}>Subtotal</Text>
                   <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 14, color: "#000000" }}>{formatMoney(invoice.subtotal, invoice.currency)}</Text>
@@ -765,8 +744,8 @@ export default function InvoiceDetailScreen() {
               {/* Payment Information Card Box */}
               <View
                 style={{
-                  marginTop: 18,
-                  padding: 14,
+                  marginTop: 14,
+                  padding: 12,
                   backgroundColor: "#FFFFFF",
                   borderRadius: 14,
                   borderWidth: 1,
@@ -786,24 +765,21 @@ export default function InvoiceDetailScreen() {
                 >
                   PAYMENT INFORMATION
                 </Text>
-                <View style={{ gap: 14, width: "100%" }}>
-                  <View>
-                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>BANK</Text>
+                <View style={{ gap: 10, width: "100%", flexDirection: "row", flexWrap: "wrap" }}>
+                  <View style={{ width: "47%" }}><Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>BANK</Text>
                     <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>{invoice.bankName || "Not configured"}</Text>
                   </View>
-                  <View>
-                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>ACCOUNT NO.</Text>
+                  <View style={{ width: "47%" }}><Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>ACCOUNT NO.</Text>
                     <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>{invoice.accountNumber || "—"}</Text>
                   </View>
-                  <View>
-                    <Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>BENEFICIARY</Text>
+                  <View style={{ width: "100%" }}><Text style={{ fontFamily: "InstrumentSans-Medium", fontSize: 10, color: "#000000", marginBottom: 2 }}>BENEFICIARY</Text>
                     <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#000000" }}>{invoice.accountName || "—"}</Text>
                   </View>
                 </View>
               </View>
 
               {/* Footer Tag */}
-              <View style={{ marginTop: 16, alignItems: "center", zIndex: 1 }}>
+              <View style={{ marginTop: 10, alignItems: "center", zIndex: 1 }}>
                 <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 11, color: "#000000", textAlign: "center" }}>
                   Owuja
                 </Text>
@@ -943,8 +919,8 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 28,
-    padding: 24,
+    borderRadius: 20,
+    padding: 18,
     shadowColor: "#404040",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
@@ -971,8 +947,8 @@ const styles = StyleSheet.create({
   dashedLine: {
     borderStyle: "dashed",
     borderWidth: 0.8,
-    borderColor: "#453332",
-    marginVertical: 18,
+    borderColor: "#DFDFDF",
+    marginVertical: 12,
   },
   infoRow: {
     flexDirection: "row",
@@ -982,15 +958,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fieldLabel: {
-    ...typeScale.label,
-    color: "#000000",
+    ...typeScale.caption,
+    color: "#404040",
     letterSpacing: 0.5,
-    marginBottom: 6,
+    marginBottom: 4,
   },
   fieldValue: {
     flexShrink: 1,
     fontFamily: "InstrumentSans-SemiBold",
-    fontSize: 16,
+    fontSize: 14,
     color: "#000000",
   },
   itemsTable: {
@@ -1029,16 +1005,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    padding: 12,
+    backgroundColor: "#453332",
+    borderRadius: 12,
+    gap: 8,
   },
   totalLabel: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#000000",
+    color: "#FFFFFF",
   },
   totalAmount: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 18,
-    color: "#000000",
+    color: "#FFFFFF",
   },
   statusPill: {
     paddingHorizontal: 12,
@@ -1064,7 +1044,7 @@ const styles = StyleSheet.create({
     color: "#000000",
   },
   actionButtonsContainer: {
-    marginTop: 28,
+    marginTop: 16,
     gap: 12,
   },
   actionButtonsRow: {

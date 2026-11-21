@@ -1,3 +1,4 @@
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, ScrollView, Pressable, ActivityIndicator, Linking, StyleSheet, useWindowDimensions } from "react-native";
 import { Text } from "@/shared/components/Typography";
@@ -82,14 +83,14 @@ export default function StaffOrderDetailScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Top Header */}
-      <View style={styles.headerBar}>
+      <View style={[styles.headerBar, navigationHeaderLayout]}>
         <Pressable
           onPress={() => router.back()}
-          style={state => [(({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }])(state), { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]}
+          style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}
          hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </Pressable>
-        <Text style={styles.headerTitleText}>Order Details</Text>
+        <Text style={[styles.headerTitleText, navigationTitleLayout]}>Order Details</Text>
         <View style={{ width: 36 }} />
       </View>
 

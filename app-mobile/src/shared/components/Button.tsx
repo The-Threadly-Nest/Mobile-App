@@ -30,7 +30,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={variant === "secondary" ? "#FFFFFF" : "#000000"} />
       ) : (
-        <Text className={`${disabled ? "text-charcoal" : s.text} font-body-semibold text-base`}>{label}</Text>
+        <Text className={`${disabled ? "text-charcoal" : s.text} font-body-semibold text-base`} style={{ color: disabled ? "#404040" : variant === "secondary" ? "#FFFFFF" : variant === "primary" ? "#000000" : "#453332" }}>{label}</Text>
       )}
     </Pressable>
   );
