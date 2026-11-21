@@ -13,7 +13,7 @@ import {
 } from "lucide-react-native";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import CachedImage from "@/shared/components/CachedImage";
-import { apiFetch } from "@/shared/utils/apiClient";
+import { apiFetch, getCachedResponse } from "@/shared/utils/apiClient";
 import { formatCurrency } from "@/shared/utils/formatters";
 import { loadCatalogFavorites, saveCatalogFavorite } from "@/shared/utils/catalogFavorites";
 import { useCartStore } from "@/stores/useCartStore";
@@ -27,6 +27,7 @@ export default function CatalogItemDetailScreen() {
   const { showAlert, showConfirm } = useAppAlert();
   const [hasSavedMeasurements, setHasSavedMeasurements] = useState(false);
   const [placingSavedOrder, setPlacingSavedOrder] = useState(false);
+  const [purchaseRowWidth, setPurchaseRowWidth] = useState(0);
   const savedOrderKey = React.useRef("");
   const addItemToCart = useCartStore((s) => s.addItem);
 
@@ -51,8 +52,8 @@ export default function CatalogItemDetailScreen() {
     categoryTag?: string;
   }>();
 
-  const [garmentData, setGarmentData] = useState<CatalogProduct | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [garmentData, setGarmentData] = useState<CatalogProduct | null>(() => id ? getCachedResponse<CatalogProduct>("/api/catalog/item/" + encodeURIComponent(id)) || null : null);
+  const [loading, setLoading] = useState(() => !id || !getCachedResponse("/api/catalog/item/" + encodeURIComponent(id)));
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -63,7 +64,10 @@ export default function CatalogItemDetailScreen() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true); setError(""); setGarmentData(null);
+    const cached = id ? getCachedResponse<CatalogProduct>("/api/catalog/item/" + encodeURIComponent(id)) : undefined;
+    setLoading(!cached); setError(""); setGarmentData(cached || null);
+    setSelectedVariant(cached?.sizes[0] || "");
+    setSelectedColor(cached?.colors[0] || "");
     if (!id) { setError("This item couldn't be opened."); setLoading(false); return; }
     apiFetch<CatalogProduct>("/api/catalog/item/" + encodeURIComponent(id), { silent: true })
       .then(data => { if (active) { setGarmentData(data); setSelectedVariant(data.sizes[0] || ""); setSelectedColor(data.colors[0] || ""); } })
@@ -150,6 +154,20 @@ export default function CatalogItemDetailScreen() {
     if (buyNow) router.push("/(customer)/cart");
     else showAlert("Added to cart", garmentData.name + " has been added to your cart.");
   };
+
+  // Never render a fabricated product page (price-on-request/custom-fit) while
+  // fetching the real item, or briefly show the previous item after an ID change.
+  if (!garmentData || garmentData.id !== id) {
+    return <View style={[styles.container, { paddingTop: insets.top }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} onPress={() => router.back()} style={{ width: 44, height: 44, marginLeft: 16, alignItems: "center", justifyContent: "center" }}><BackArrowIcon size={24} color="#453332" /></Pressable>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 }}>
+        {error ? <>
+          <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 16, color: "#404040", textAlign: "center" }}>{error}</Text>
+          <Pressable accessibilityRole="button" onPress={() => setReload(value => value + 1)} style={{ paddingHorizontal: 24, paddingVertical: 14, borderRadius: 36, backgroundColor: "#F96951" }}><Text style={{ fontFamily: "InstrumentSans-SemiBold", color: "#000000" }}>Try again</Text></Pressable>
+        </> : <ActivityIndicator accessibilityLabel="Loading dress details" color="#453332" />}
+      </View>
+    </View>;
+  }
 
   const heroHeight = Math.min(Math.max(height * 0.48, 380), 460);
 
@@ -325,9 +343,9 @@ export default function CatalogItemDetailScreen() {
               {hasSavedMeasurements ? <Pressable disabled={placingSavedOrder} style={styles.addToCartBtn} onPress={handleUseSavedMeasurements}><Text style={[styles.addToCartText, { color: "#000000" }]}>{placingSavedOrder ? "Placing order…" : "Order with saved measurements"}</Text></Pressable> : null}
               <Pressable disabled={!garmentData || loading || Boolean(error) || placingSavedOrder} style={styles.addToCartBtn} onPress={handleBookMeasurement}><Text style={[styles.addToCartText, { color: "#000000" }]}>{hasSavedMeasurements ? "Book new measurement" : "Book measurement"}</Text></Pressable>
             </View>
-              : <View style={{ flexDirection: "row", gap: 10, width: "100%" }}>
-                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error)} style={({ pressed }) => [styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: "#F96951", elevation: 0, shadowOpacity: 0, opacity: pressed ? 0.7 : 1 }]} onPress={() => handleAddToCart()}><Text style={[styles.addToCartText, { color: "#000000", fontFamily: "InstrumentSans-SemiBold" }]}>Add to cart</Text></Pressable>
-                <Pressable disabled={!garmentData || loading || Boolean(error)} style={[styles.addToCartBtn, { flex: 1, width: undefined, backgroundColor: "#F96951" }]} onPress={() => handleAddToCart(true)}><Text style={[styles.addToCartText, { color: "#000000" }]}>Buy now</Text></Pressable>
+              : <View onLayout={event => setPurchaseRowWidth(event.nativeEvent.layout.width)} style={{ flexDirection: "row", gap: 10, width: "100%" }}>
+                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error)} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#FFFFFF", opacity: pressed ? 0.7 : 1 }]} onPress={() => handleAddToCart()}><Text style={styles.purchaseButtonText}>Add to cart</Text></Pressable>
+                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error)} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#F96951", opacity: pressed ? 0.7 : 1 }]} onPress={() => handleAddToCart(true)}><Text style={styles.purchaseButtonText}>Buy now</Text></Pressable>
               </View>}
           </View>
         </View>
@@ -636,6 +654,25 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 5,
     elevation: 3,
+  },
+  purchaseButton: {
+    flexGrow: 0,
+    flexShrink: 0,
+    height: 54,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    borderWidth: 1.5,
+    borderColor: "#F96951",
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  purchaseButtonText: {
+    fontFamily: "InstrumentSans-SemiBold",
+    fontSize: 16,
+    color: "#000000",
+    textAlign: "center",
   },
   addToCartText: {
     fontFamily: "InstrumentSans-Bold",

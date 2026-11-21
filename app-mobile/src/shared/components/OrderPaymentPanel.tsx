@@ -32,7 +32,11 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false }: 
     controller.current = request;
     try {
       const next = await apiFetch<PaymentStatus>(`/api/payments/orders/${encodeURIComponent(orderId)}/status`, { silent: true, cache: "no-store", signal: request.signal });
-      if (!request.signal.aborted && sameSession()) { setStatus(next); setError(""); }
+      if (!request.signal.aborted && sameSession()) {
+        setStatus(next);
+        // Polling must not erase the checkout error before it can be read.
+        if (next.paid) setError("");
+      }
     } catch {
       // Never infer success or make a cached payment actionable when offline.
       if (!request.signal.aborted && sameSession()) {

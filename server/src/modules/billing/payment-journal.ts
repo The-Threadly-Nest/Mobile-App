@@ -18,7 +18,9 @@ export class PaymentJournal {
     return this.database.identityClient.$transaction(async tx => {
       // Lock the customer to serialize key reuse AND all order/phase attempts.
       // Locks are transaction-local and work across replicas and restarts.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.customerId}, 0))`;
+      // The lock function returns PostgreSQL void, unsupported by Prisma's pg
+      // adapter. Cast only the result; preserve the transaction-scoped lock.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.customerId}, 0))::text AS locked`;
       const keys = await tx.$queryRaw<Array<{ fingerprint: string }>>`SELECT fingerprint FROM payment_request_keys WHERE "customerId"=${input.customerId} AND key=${input.key}`;
       if (keys[0] && keys[0].fingerprint !== input.fingerprint) throw new ConflictException("This payment key was already used for a different request.");
       const id = randomUUID();

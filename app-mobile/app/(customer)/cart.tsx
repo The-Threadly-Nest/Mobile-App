@@ -13,6 +13,7 @@ import { apiFetch } from "@/shared/utils/apiClient";
 import { createIdempotencyKey } from "@/shared/utils/idempotency";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 
 interface CartGroup {
   fashionHouseId: string;
@@ -51,7 +52,6 @@ export default function CartScreen() {
     return Array.from(grouped.values());
   }, [items]);
 
-  const totalItems = items.reduce((total, item) => total + item.quantity, 0);
   const totalPrice = items.reduce((total, item) => total + item.price * item.quantity, 0);
 
   const placeOrder = async (group: CartGroup) => {
@@ -104,13 +104,12 @@ export default function CartScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      <View style={styles.header}>
-        <TouchableOpacity style={[styles.headerButton, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: 2.5, marginRight: 0, padding: 0 }]} onPress={() => router.back()} activeOpacity={0.75} hitSlop={10}>
+      <View style={[styles.header, navigationHeaderLayout]}>
+        <TouchableOpacity style={navigationBackLayout(20)} onPress={() => router.back()} activeOpacity={0.75} hitSlop={10}>
           <BackArrowIcon size={24} color="#453332" />
         </TouchableOpacity>
         <View style={styles.headerTitleGroup}>
-          <Text style={styles.headerTitle}>My Cart</Text>
-          <Text style={styles.headerSubtitle}>{totalItems} item{totalItems === 1 ? "" : "s"}</Text>
+          <Text style={[styles.headerTitle, navigationTitleLayout]}>My Cart</Text>
         </View>
         {items.length > 0 ? (
           <TouchableOpacity disabled={placingOrderFor !== null} onPress={confirmClear} style={styles.clearButton} activeOpacity={0.7}>
@@ -245,9 +244,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   gap: 8, },
   headerButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" , marginRight: 0, },
-  headerTitleGroup: { flex: 1, alignItems: "center" },
+  headerTitleGroup: { flex: 1, alignItems: "flex-start" },
   headerTitle: { ...typeScale.pageTitle, color: "#453332" },
-  headerSubtitle: { ...typeScale.caption, color: "#404040", marginTop: 2 },
   clearButton: { width: 44, height: 44, alignItems: "flex-end", justifyContent: "center" },
   clearText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#F96951" },
   content: { paddingHorizontal: 20, paddingBottom: 40 },
