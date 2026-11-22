@@ -10,6 +10,7 @@ export const createOrderSchema = z.object({
 
 export const catalogCheckoutSchema = z.object({
   fashionHouseId: z.string().uuid(),
+  repeatOfOrderId: z.string().uuid().optional(),
   items: z.array(z.object({
     catalogItemId: z.string().uuid(),
     quantity: z.number().int().min(1).max(20),

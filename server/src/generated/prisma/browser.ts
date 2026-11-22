@@ -18,15 +18,45 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
+ * Model PaymentAttempt
+ * 
+ */
+export type PaymentAttempt = Prisma.PaymentAttemptModel
+/**
+ * Model PaymentRequestKey
+ * 
+ */
+export type PaymentRequestKey = Prisma.PaymentRequestKeyModel
+/**
+ * Model PaymentWebhookEvent
+ * 
+ */
+export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
+/**
  * Model User
  * 
  */
 export type User = Prisma.UserModel
 /**
+ * Model MediaCleanupJob
+ * 
+ */
+export type MediaCleanupJob = Prisma.MediaCleanupJobModel
+/**
+ * Model UploadedMedia
+ * 
+ */
+export type UploadedMedia = Prisma.UploadedMediaModel
+/**
  * Model WaitlistEntry
  * 
  */
 export type WaitlistEntry = Prisma.WaitlistEntryModel
+/**
+ * Model DeclineRecord
+ * 
+ */
+export type DeclineRecord = Prisma.DeclineRecordModel
 /**
  * Model RateLimitBucket
  * 

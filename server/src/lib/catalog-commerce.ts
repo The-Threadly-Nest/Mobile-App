@@ -2,6 +2,20 @@ import { BadRequestError } from "../utils/errors";
 type Catalog = { id: string; name: string; imageUrl: string; priceFrom: number | null; sizes: string[]; colors: string[]; fulfillmentType: string };
 type Requested = { catalogItemId: string; quantity: number; selectedSize: string; selectedColor: string };
 
+/** Compare selections independent of line ordering/splitting, not mutable prices. */
+export function catalogOrderSignature(value: unknown): string | null {
+  if (!Array.isArray(value) || !value.length || value.length > 50) return null;
+  const grouped = new Map<string, number>();
+  for (const item of value) {
+    if (!item || typeof item !== "object" || typeof item.catalogItemId !== "string" || !Number.isInteger(item.quantity) || item.quantity < 1) return null;
+    const key = JSON.stringify([item.catalogItemId, item.selectedSize || "", item.selectedColor || ""]);
+    const quantity = (grouped.get(key) || 0) + item.quantity;
+    if (quantity > 20) return null;
+    grouped.set(key, quantity);
+  }
+  return JSON.stringify([...grouped].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+}
+
 export function validateCatalogOffering(item: { fulfillmentType: string; priceFrom: number | null; sizes: string[] }) {
   if (item.fulfillmentType === "ready_to_wear" && (!item.priceFrom || item.priceFrom <= 0 || !item.sizes.length)) throw new BadRequestError("Ready-for-pickup clothes need a price and at least one available size.");
 }

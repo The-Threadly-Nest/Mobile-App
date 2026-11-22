@@ -34,7 +34,7 @@ export class OrdersController {
   @Post("catalog-checkout")
   @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
   @AllowedRoles("customer")
-  @RateLimit("catalog-checkout", 30, 3600000, true)
+  @RateLimit("catalog-checkout", 30, 3600000, true, { max: 5, windowMs: 60000 })
   @HttpCode(200)
   postCatalogCheckout(@RequestInput(ordersInputs.postCatalogCheckout) input: OrdersInput<"postCatalogCheckout">) {
     return this.service.postCatalogCheckout(input);
@@ -60,6 +60,18 @@ export class OrdersController {
   postTrackByIdCancel(@RequestInput(ordersInputs.postTrackByIdCancel) input: OrdersInput<"postTrackByIdCancel">) {
     return this.service.postTrackByIdCancel(input);
   }
+
+  @Post("track/:id/request-cancellation")
+  @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
+  @AllowedRoles("customer")
+  @RateLimit("order-cancellation-request", 5, 60000, true)
+  postRequestCancellation(@RequestInput(ordersInputs.postRequestCancellation) input: OrdersInput<"postRequestCancellation">) { return this.service.postRequestCancellation(input); }
+
+  @Post("track/:id/confirm-collection")
+  @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
+  @AllowedRoles("customer")
+  @RateLimit("order-collection-confirmation", 5, 60000, true)
+  postConfirmCollection(@RequestInput(ordersInputs.postConfirmCollection) input: OrdersInput<"postConfirmCollection">) { return this.service.postConfirmCollection(input); }
 
   @Post("")
   @UseGuards(SessionGuard, RolesGuard)

@@ -313,6 +313,7 @@ export type FashionHouseWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"FashionHouse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FashionHouse"> | Date | string
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  declineRecords?: Prisma.DeclineRecordListRelationFilter
   staff?: Prisma.UserListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
   catalogItems?: Prisma.CatalogItemListRelationFilter
@@ -345,6 +346,7 @@ export type FashionHouseOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   admin?: Prisma.UserOrderByWithRelationInput
+  declineRecords?: Prisma.DeclineRecordOrderByRelationAggregateInput
   staff?: Prisma.UserOrderByRelationAggregateInput
   customers?: Prisma.CustomerOrderByRelationAggregateInput
   catalogItems?: Prisma.CatalogItemOrderByRelationAggregateInput
@@ -380,6 +382,7 @@ export type FashionHouseWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"FashionHouse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FashionHouse"> | Date | string
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  declineRecords?: Prisma.DeclineRecordListRelationFilter
   staff?: Prisma.UserListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
   catalogItems?: Prisma.CatalogItemListRelationFilter
@@ -461,6 +464,7 @@ export type FashionHouseCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -492,6 +496,7 @@ export type FashionHouseUncheckedCreateInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -523,6 +528,7 @@ export type FashionHouseUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -554,6 +560,7 @@ export type FashionHouseUncheckedUpdateInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -633,6 +640,11 @@ export type FashionHouseNullableScalarRelationFilter = {
   isNot?: Prisma.FashionHouseWhereInput | null
 }
 
+export type FashionHouseScalarRelationFilter = {
+  is?: Prisma.FashionHouseWhereInput
+  isNot?: Prisma.FashionHouseWhereInput
+}
+
 export type StringNullableListFilter<$PrismaModel = never> = {
   equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
   has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
@@ -708,11 +720,6 @@ export type FashionHouseSumOrderByAggregateInput = {
   slotDurationMinutes?: Prisma.SortOrder
 }
 
-export type FashionHouseScalarRelationFilter = {
-  is?: Prisma.FashionHouseWhereInput
-  isNot?: Prisma.FashionHouseWhereInput
-}
-
 export type FashionHouseCreateNestedOneWithoutAdminInput = {
   create?: Prisma.XOR<Prisma.FashionHouseCreateWithoutAdminInput, Prisma.FashionHouseUncheckedCreateWithoutAdminInput>
   connectOrCreate?: Prisma.FashionHouseCreateOrConnectWithoutAdminInput
@@ -759,6 +766,20 @@ export type FashionHouseUncheckedUpdateOneWithoutAdminNestedInput = {
   delete?: Prisma.FashionHouseWhereInput | boolean
   connect?: Prisma.FashionHouseWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.FashionHouseUpdateToOneWithWhereWithoutAdminInput, Prisma.FashionHouseUpdateWithoutAdminInput>, Prisma.FashionHouseUncheckedUpdateWithoutAdminInput>
+}
+
+export type FashionHouseCreateNestedOneWithoutDeclineRecordsInput = {
+  create?: Prisma.XOR<Prisma.FashionHouseCreateWithoutDeclineRecordsInput, Prisma.FashionHouseUncheckedCreateWithoutDeclineRecordsInput>
+  connectOrCreate?: Prisma.FashionHouseCreateOrConnectWithoutDeclineRecordsInput
+  connect?: Prisma.FashionHouseWhereUniqueInput
+}
+
+export type FashionHouseUpdateOneRequiredWithoutDeclineRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.FashionHouseCreateWithoutDeclineRecordsInput, Prisma.FashionHouseUncheckedCreateWithoutDeclineRecordsInput>
+  connectOrCreate?: Prisma.FashionHouseCreateOrConnectWithoutDeclineRecordsInput
+  upsert?: Prisma.FashionHouseUpsertWithoutDeclineRecordsInput
+  connect?: Prisma.FashionHouseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FashionHouseUpdateToOneWithWhereWithoutDeclineRecordsInput, Prisma.FashionHouseUpdateWithoutDeclineRecordsInput>, Prisma.FashionHouseUncheckedUpdateWithoutDeclineRecordsInput>
 }
 
 export type FashionHouseCreatecategoriesInput = {
@@ -914,6 +935,7 @@ export type FashionHouseCreateWithoutAdminInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -944,6 +966,7 @@ export type FashionHouseUncheckedCreateWithoutAdminInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -980,6 +1003,7 @@ export type FashionHouseCreateWithoutStaffInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
   orders?: Prisma.OrderCreateNestedManyWithoutFashionHouseInput
@@ -1010,6 +1034,7 @@ export type FashionHouseUncheckedCreateWithoutStaffInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -1055,6 +1080,7 @@ export type FashionHouseUpdateWithoutAdminInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -1085,6 +1111,7 @@ export type FashionHouseUncheckedUpdateWithoutAdminInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -1127,6 +1154,7 @@ export type FashionHouseUpdateWithoutStaffInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
   orders?: Prisma.OrderUpdateManyWithoutFashionHouseNestedInput
@@ -1157,6 +1185,147 @@ export type FashionHouseUncheckedUpdateWithoutStaffInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutFashionHouseNestedInput
+  availableSlots?: Prisma.AvailableSlotUncheckedUpdateManyWithoutFashionHouseNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutFashionHouseNestedInput
+  chatEscalations?: Prisma.ChatEscalationUncheckedUpdateManyWithoutFashionHouseNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutFashionHouseNestedInput
+  sketches?: Prisma.SketchUncheckedUpdateManyWithoutFashionHouseNestedInput
+  directMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutFashionHouseNestedInput
+}
+
+export type FashionHouseCreateWithoutDeclineRecordsInput = {
+  id?: string
+  shopName: string
+  location?: string | null
+  phone?: string | null
+  bio?: string | null
+  brandLogoUrl?: string | null
+  bankName?: string | null
+  accountNumber?: string | null
+  accountName?: string | null
+  categories?: Prisma.FashionHouseCreatecategoriesInput | string[]
+  currency?: string
+  timezone?: string
+  slotDurationMinutes?: number
+  bookingSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardingCompleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
+  orders?: Prisma.OrderCreateNestedManyWithoutFashionHouseInput
+  availableSlots?: Prisma.AvailableSlotCreateNestedManyWithoutFashionHouseInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutFashionHouseInput
+  chatEscalations?: Prisma.ChatEscalationCreateNestedManyWithoutFashionHouseInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutFashionHouseInput
+  sketches?: Prisma.SketchCreateNestedManyWithoutFashionHouseInput
+  directMessages?: Prisma.DirectMessageCreateNestedManyWithoutFashionHouseInput
+}
+
+export type FashionHouseUncheckedCreateWithoutDeclineRecordsInput = {
+  id?: string
+  adminId: string
+  shopName: string
+  location?: string | null
+  phone?: string | null
+  bio?: string | null
+  brandLogoUrl?: string | null
+  bankName?: string | null
+  accountNumber?: string | null
+  accountName?: string | null
+  categories?: Prisma.FashionHouseCreatecategoriesInput | string[]
+  currency?: string
+  timezone?: string
+  slotDurationMinutes?: number
+  bookingSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardingCompleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutFashionHouseInput
+  availableSlots?: Prisma.AvailableSlotUncheckedCreateNestedManyWithoutFashionHouseInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutFashionHouseInput
+  chatEscalations?: Prisma.ChatEscalationUncheckedCreateNestedManyWithoutFashionHouseInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutFashionHouseInput
+  sketches?: Prisma.SketchUncheckedCreateNestedManyWithoutFashionHouseInput
+  directMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutFashionHouseInput
+}
+
+export type FashionHouseCreateOrConnectWithoutDeclineRecordsInput = {
+  where: Prisma.FashionHouseWhereUniqueInput
+  create: Prisma.XOR<Prisma.FashionHouseCreateWithoutDeclineRecordsInput, Prisma.FashionHouseUncheckedCreateWithoutDeclineRecordsInput>
+}
+
+export type FashionHouseUpsertWithoutDeclineRecordsInput = {
+  update: Prisma.XOR<Prisma.FashionHouseUpdateWithoutDeclineRecordsInput, Prisma.FashionHouseUncheckedUpdateWithoutDeclineRecordsInput>
+  create: Prisma.XOR<Prisma.FashionHouseCreateWithoutDeclineRecordsInput, Prisma.FashionHouseUncheckedCreateWithoutDeclineRecordsInput>
+  where?: Prisma.FashionHouseWhereInput
+}
+
+export type FashionHouseUpdateToOneWithWhereWithoutDeclineRecordsInput = {
+  where?: Prisma.FashionHouseWhereInput
+  data: Prisma.XOR<Prisma.FashionHouseUpdateWithoutDeclineRecordsInput, Prisma.FashionHouseUncheckedUpdateWithoutDeclineRecordsInput>
+}
+
+export type FashionHouseUpdateWithoutDeclineRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categories?: Prisma.FashionHouseUpdatecategoriesInput | string[]
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  slotDurationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  bookingSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutFashionHouseNestedInput
+  availableSlots?: Prisma.AvailableSlotUpdateManyWithoutFashionHouseNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutFashionHouseNestedInput
+  chatEscalations?: Prisma.ChatEscalationUpdateManyWithoutFashionHouseNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutFashionHouseNestedInput
+  sketches?: Prisma.SketchUpdateManyWithoutFashionHouseNestedInput
+  directMessages?: Prisma.DirectMessageUpdateManyWithoutFashionHouseNestedInput
+}
+
+export type FashionHouseUncheckedUpdateWithoutDeclineRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adminId?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categories?: Prisma.FashionHouseUpdatecategoriesInput | string[]
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  slotDurationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  bookingSchedule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -1187,6 +1356,7 @@ export type FashionHouseCreateWithoutCustomersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
   orders?: Prisma.OrderCreateNestedManyWithoutFashionHouseInput
@@ -1217,6 +1387,7 @@ export type FashionHouseUncheckedCreateWithoutCustomersInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -1263,6 +1434,7 @@ export type FashionHouseUpdateWithoutCustomersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
   orders?: Prisma.OrderUpdateManyWithoutFashionHouseNestedInput
@@ -1293,6 +1465,7 @@ export type FashionHouseUncheckedUpdateWithoutCustomersInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -1323,6 +1496,7 @@ export type FashionHouseCreateWithoutOrdersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -1353,6 +1527,7 @@ export type FashionHouseUncheckedCreateWithoutOrdersInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -1399,6 +1574,7 @@ export type FashionHouseUpdateWithoutOrdersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -1429,6 +1605,7 @@ export type FashionHouseUncheckedUpdateWithoutOrdersInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -1459,6 +1636,7 @@ export type FashionHouseCreateWithoutCatalogItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   orders?: Prisma.OrderCreateNestedManyWithoutFashionHouseInput
@@ -1489,6 +1667,7 @@ export type FashionHouseUncheckedCreateWithoutCatalogItemsInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -1535,6 +1714,7 @@ export type FashionHouseUpdateWithoutCatalogItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   orders?: Prisma.OrderUpdateManyWithoutFashionHouseNestedInput
@@ -1565,6 +1745,7 @@ export type FashionHouseUncheckedUpdateWithoutCatalogItemsInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -1595,6 +1776,7 @@ export type FashionHouseCreateWithoutAvailableSlotsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -1625,6 +1807,7 @@ export type FashionHouseUncheckedCreateWithoutAvailableSlotsInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -1671,6 +1854,7 @@ export type FashionHouseUpdateWithoutAvailableSlotsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -1701,6 +1885,7 @@ export type FashionHouseUncheckedUpdateWithoutAvailableSlotsInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -1731,6 +1916,7 @@ export type FashionHouseCreateWithoutBookingsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -1761,6 +1947,7 @@ export type FashionHouseUncheckedCreateWithoutBookingsInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -1807,6 +1994,7 @@ export type FashionHouseUpdateWithoutBookingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -1837,6 +2025,7 @@ export type FashionHouseUncheckedUpdateWithoutBookingsInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -1867,6 +2056,7 @@ export type FashionHouseCreateWithoutChatEscalationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -1897,6 +2087,7 @@ export type FashionHouseUncheckedCreateWithoutChatEscalationsInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -1943,6 +2134,7 @@ export type FashionHouseUpdateWithoutChatEscalationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -1973,6 +2165,7 @@ export type FashionHouseUncheckedUpdateWithoutChatEscalationsInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -2003,6 +2196,7 @@ export type FashionHouseCreateWithoutSketchesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -2033,6 +2227,7 @@ export type FashionHouseUncheckedCreateWithoutSketchesInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -2079,6 +2274,7 @@ export type FashionHouseUpdateWithoutSketchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -2109,6 +2305,7 @@ export type FashionHouseUncheckedUpdateWithoutSketchesInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -2139,6 +2336,7 @@ export type FashionHouseCreateWithoutChatSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -2169,6 +2367,7 @@ export type FashionHouseUncheckedCreateWithoutChatSessionsInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -2215,6 +2414,7 @@ export type FashionHouseUpdateWithoutChatSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -2245,6 +2445,7 @@ export type FashionHouseUncheckedUpdateWithoutChatSessionsInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -2275,6 +2476,7 @@ export type FashionHouseCreateWithoutDirectMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutFashionHouseOwnedInput
+  declineRecords?: Prisma.DeclineRecordCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutFashionHouseInput
@@ -2305,6 +2507,7 @@ export type FashionHouseUncheckedCreateWithoutDirectMessagesInput = {
   onboardingCompleted?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedCreateNestedManyWithoutFashionHouseInput
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutFashionHouseInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutFashionHouseInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutFashionHouseInput
@@ -2351,6 +2554,7 @@ export type FashionHouseUpdateWithoutDirectMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutFashionHouseOwnedNestedInput
+  declineRecords?: Prisma.DeclineRecordUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutFashionHouseNestedInput
@@ -2381,6 +2585,7 @@ export type FashionHouseUncheckedUpdateWithoutDirectMessagesInput = {
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  declineRecords?: Prisma.DeclineRecordUncheckedUpdateManyWithoutFashionHouseNestedInput
   staff?: Prisma.UserUncheckedUpdateManyWithoutFashionHouseNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutFashionHouseNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutFashionHouseNestedInput
@@ -2398,6 +2603,7 @@ export type FashionHouseUncheckedUpdateWithoutDirectMessagesInput = {
  */
 
 export type FashionHouseCountOutputType = {
+  declineRecords: number
   staff: number
   customers: number
   catalogItems: number
@@ -2411,6 +2617,7 @@ export type FashionHouseCountOutputType = {
 }
 
 export type FashionHouseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  declineRecords?: boolean | FashionHouseCountOutputTypeCountDeclineRecordsArgs
   staff?: boolean | FashionHouseCountOutputTypeCountStaffArgs
   customers?: boolean | FashionHouseCountOutputTypeCountCustomersArgs
   catalogItems?: boolean | FashionHouseCountOutputTypeCountCatalogItemsArgs
@@ -2431,6 +2638,13 @@ export type FashionHouseCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
    * Select specific fields to fetch from the FashionHouseCountOutputType
    */
   select?: Prisma.FashionHouseCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * FashionHouseCountOutputType without action
+ */
+export type FashionHouseCountOutputTypeCountDeclineRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeclineRecordWhereInput
 }
 
 /**
@@ -2524,6 +2738,7 @@ export type FashionHouseSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  declineRecords?: boolean | Prisma.FashionHouse$declineRecordsArgs<ExtArgs>
   staff?: boolean | Prisma.FashionHouse$staffArgs<ExtArgs>
   customers?: boolean | Prisma.FashionHouse$customersArgs<ExtArgs>
   catalogItems?: boolean | Prisma.FashionHouse$catalogItemsArgs<ExtArgs>
@@ -2605,6 +2820,7 @@ export type FashionHouseSelectScalar = {
 export type FashionHouseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adminId" | "shopName" | "location" | "phone" | "bio" | "brandLogoUrl" | "bankName" | "accountNumber" | "accountName" | "categories" | "currency" | "timezone" | "slotDurationMinutes" | "bookingSchedule" | "onboardingCompleted" | "createdAt" | "updatedAt", ExtArgs["result"]["fashionHouse"]>
 export type FashionHouseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  declineRecords?: boolean | Prisma.FashionHouse$declineRecordsArgs<ExtArgs>
   staff?: boolean | Prisma.FashionHouse$staffArgs<ExtArgs>
   customers?: boolean | Prisma.FashionHouse$customersArgs<ExtArgs>
   catalogItems?: boolean | Prisma.FashionHouse$catalogItemsArgs<ExtArgs>
@@ -2628,6 +2844,7 @@ export type $FashionHousePayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "FashionHouse"
   objects: {
     admin: Prisma.$UserPayload<ExtArgs>
+    declineRecords: Prisma.$DeclineRecordPayload<ExtArgs>[]
     staff: Prisma.$UserPayload<ExtArgs>[]
     customers: Prisma.$CustomerPayload<ExtArgs>[]
     catalogItems: Prisma.$CatalogItemPayload<ExtArgs>[]
@@ -3053,6 +3270,7 @@ readonly fields: FashionHouseFieldRefs;
 export interface Prisma__FashionHouseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   admin<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  declineRecords<T extends Prisma.FashionHouse$declineRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FashionHouse$declineRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeclineRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   staff<T extends Prisma.FashionHouse$staffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FashionHouse$staffArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customers<T extends Prisma.FashionHouse$customersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FashionHouse$customersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   catalogItems<T extends Prisma.FashionHouse$catalogItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FashionHouse$catalogItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CatalogItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3508,6 +3726,30 @@ export type FashionHouseDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many FashionHouses to delete.
    */
   limit?: number
+}
+
+/**
+ * FashionHouse.declineRecords
+ */
+export type FashionHouse$declineRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeclineRecord
+   */
+  select?: Prisma.DeclineRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeclineRecord
+   */
+  omit?: Prisma.DeclineRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeclineRecordInclude<ExtArgs> | null
+  where?: Prisma.DeclineRecordWhereInput
+  orderBy?: Prisma.DeclineRecordOrderByWithRelationInput | Prisma.DeclineRecordOrderByWithRelationInput[]
+  cursor?: Prisma.DeclineRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeclineRecordScalarFieldEnum | Prisma.DeclineRecordScalarFieldEnum[]
 }
 
 /**

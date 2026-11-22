@@ -5,9 +5,10 @@ import type { OrdersInput } from "./orders.dto";
 import { result, rejectRequest } from "../../core/http/endpoint-result";
 import { DatabaseService } from "../../core/database/database.service";
 import { orderAccessWhere, bookingAccessWhere, availableSlotClaimWhere } from "../../lib/authorization";
-import { prepareCatalogOrder } from "../../lib/catalog-commerce";
+import { catalogOrderSignature, prepareCatalogOrder } from "../../lib/catalog-commerce";
 import { isReadyOrder, readyOrderProgress, readyOrderLabel } from "../../lib/order-fulfillment";
-import { ConflictError, NotFoundError, BadRequestError } from "../../utils/errors";
+import { AppError, ConflictError, NotFoundError, BadRequestError } from "../../utils/errors";
+import { moneyUnits } from "../billing/payment-policy";
 
 import { getOwnFashionHouseId } from "../../core/auth/account-identity";
 
@@ -319,15 +320,27 @@ export class OrdersService {
     const idempotencyKey = readIdempotencyKey(input.headers);
     if (!idempotencyKey) throw new BadRequestError("We couldn't confirm this order request. Please refresh your cart and try again.");
     const { fashionHouseId, items } = input.body;
+    const selection = catalogOrderSignature(items);
+    if (!selection) throw new BadRequestError("Choose valid item quantities (up to 20 of each size and colour).");
+    const validateReplay = <T extends { items: unknown }>(order: T): T => {
+      if (catalogOrderSignature(order.items) !== selection) throw new AppError(409, "IDEMPOTENCY_CONFLICT", "This checkout reference belongs to a different selection. Please reopen your cart.");
+      return order;
+    };
     const findPrior = () => this.database.client.order.findFirst({
       where: { fashionHouseId, idempotencyKey, customer: { userId } },
       include: { fashionHouse: { select: { shopName: true } } },
     });
     const priorOrder = await findPrior();
-    if (priorOrder) return result(priorOrder, 200);
+    if (priorOrder) return result(validateReplay(priorOrder), 200);
     let order;
+    let created = false;
     try {
       order = await this.database.client.$transaction(async tx => {
+        // Serialize all purchase decisions for this customer across replicas.
+        // Cast void to text so Prisma can read the advisory-lock result.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`catalog:${userId}`}, 0))::text AS locked`;
+        const replay = await tx.order.findFirst({ where: { fashionHouseId, idempotencyKey, customer: { userId } }, include: { fashionHouse: { select: { shopName: true } } } });
+        if (replay) return validateReplay(replay);
         const [catalogItems, user, house] = await Promise.all([
           tx.catalogItem.findMany({ where: { id: { in: [...new Set(items.map(item => item.catalogItemId))] }, fashionHouseId } }),
           tx.user.findUnique({ where: { id: userId }, select: { name: true, email: true } }),
@@ -335,24 +348,47 @@ export class OrdersService {
         ]);
         if (!house) throw new NotFoundError("Fashion house not found.");
         const prepared = prepareCatalogOrder(catalogItems, items);
+        const recent = await tx.order.findMany({
+          where: { fashionHouseId, customer: { userId }, createdAt: { gte: new Date(Date.now() - 10 * 60000) }, status: { notIn: ["cancelled", "declined"] } },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 100,
+          include: { invoice: true, fashionHouse: { select: { currency: true } } },
+        });
+        const duplicate = recent.find(candidate => catalogOrderSignature(candidate.items) === selection);
+        if (duplicate) {
+          let paid = duplicate.invoice?.paymentStatus === "paid";
+          if (!paid && process.env.BACHS_PAYMENTS_MODE === "sandbox") {
+            // Internal financial check, bound to BOTH the scoped order and its
+            // verified customer. Never trust a client-side paid flag.
+            const payments = await this.database.identityClient.$queryRaw<Array<{ amount: string; currency: string; state: string }>>`SELECT p.amount::text AS amount,p.currency,p.state FROM payment_attempts p JOIN orders o ON o.id=p."orderId" JOIN customers c ON c.id=o."customerId" WHERE o.id=${duplicate.id} AND c."userId"=${userId}`;
+            const currency = duplicate.invoice?.currency || duplicate.fashionHouse.currency;
+            const total = duplicate.invoice?.total ?? duplicate.price + Math.round(duplicate.price * 0.075);
+            paid = payments.length > 0 && payments.every(p => p.currency === currency && p.state === "collected") && payments.reduce((sum, p) => sum + moneyUnits(p.amount), 0n) === moneyUnits(`${total}.00`);
+          }
+          if (!paid || input.body.repeatOfOrderId !== duplicate.id) throw new AppError(409, "RECENT_ORDER", "You just ordered this item. Open your existing order before placing another.", { orderId: duplicate.id, canRepeat: paid });
+          // The confirmation is bound to the latest matching PAID order. A
+          // second concurrent confirmation sees the newly created unpaid order
+          // and cannot create a third one using the same confirmation.
+        }
         let customer = await tx.customer.findFirst({ where: { fashionHouseId, userId } });
         if (!customer) customer = await tx.customer.create({ data: { fashionHouseId, userId, name: user?.name || user?.email || "Customer", status: "active" } });
-        return tx.order.create({
+        const newOrder = await tx.order.create({
           data: { fashionHouseId, customerId: customer.id, itemName: prepared.itemName, items: prepared.items, price: prepared.total, status: "order_placed", idempotencyKey },
           include: { fashionHouse: { select: { shopName: true } } },
         });
+        created = true;
+        return newOrder;
       });
     } catch (error) {
       // PostgreSQL aborts a failed transaction: query idempotent retries outside it.
       if (isUniqueConstraintError(error)) {
         const existing = await findPrior();
-        if (existing) return result(existing, 200);
+        if (existing) return result(validateReplay(existing), 200);
       }
       throw error;
     }
     const orderCustomer = await this.database.client.user.findUnique({ where: { id: userId }, select: { name: true } }).catch(() => null);
-    void sendNotificationToAdmin(fashionHouseId, "New order", `You have an order from ${orderCustomer?.name || "a customer"}.`, { screen: "orders", orderId: order.id, senderId: userId });
-    return result(order, 201);
+    if (created) void sendNotificationToAdmin(fashionHouseId, "New order", `You have an order from ${orderCustomer?.name || "a customer"}.`, { screen: "orders", orderId: order.id, senderId: userId });
+    return result(order, created ? 201 : 200);
   }
 
   async postMyOrders(input: OrdersInput<"postMyOrders">) {
@@ -460,6 +496,8 @@ export class OrdersService {
         declineReason: order.status === "declined" ? await this.customerDeclineReason(order.fashionHouseId, [order.id, order.bookingId].filter((id): id is string => Boolean(id))) : null,
         orderId: order.id,
         fulfillmentType: readyToWear ? "ready_to_wear" : "custom_fit",
+        cancellationRequestedAt: order.cancellationRequestedAt,
+        customerCollectedAt: order.customerCollectedAt,
         items: order.items,
         updatedAt: order.updatedAt,
         atelierName: order.fashionHouse?.shopName || "Luxury Fashion House",
@@ -520,6 +558,9 @@ export class OrdersService {
       return rejectRequest({ error: "You don't have permission to view this." }, 403);
     }
 
+    // Older app builds must not instantly cancel a paid ready-to-wear order.
+    if (!isStaffOrAdmin && order && isReadyOrder(order.items)) return this.postRequestCancellation(input);
+
     const currentStatus = order?.status || booking?.status || "booked";
     const nonCancellable = ["fabric_sourced", "in_production", "quality_check", "ready_for_pickup", "ready", "completed", "delivered"];
     if (nonCancellable.includes(currentStatus)) {
@@ -561,6 +602,51 @@ export class OrdersService {
 
     return { success: true, message: "Order cancelled successfully.", status: "cancelled" };
 
+  }
+
+  async postRequestCancellation(input: OrdersInput<"postRequestCancellation">) {
+    const order = await this.database.client.order.findFirst({ where: { id: routeParam(input, "id"), customer: { userId: input.authUserId }, }, include: { customer: { select: { name: true } } } });
+    if (!input.authUserId || input.authRole !== "customer" || !order) throw new NotFoundError("Order not found.");
+    if (!isReadyOrder(order.items)) throw new BadRequestError("This request is for ready-to-wear orders only.");
+    if (order.cancellationRequestedAt) return { requested: true, cancellationRequestedAt: order.cancellationRequestedAt };
+    if (["cancelled", "declined", "completed", "delivered"].includes(order.status) || order.customerCollectedAt) throw new ConflictError("This order cannot be requested for cancellation.");
+    const requestedAt = new Date();
+    const changed = await this.database.client.order.updateMany({ where: { id: order.id, customer: { userId: input.authUserId }, status: order.status, cancellationRequestedAt: null, customerCollectedAt: null }, data: { cancellationRequestedAt: requestedAt } });
+    if (changed.count) void sendNotificationToAdmin(order.fashionHouseId, "Cancellation requested", `${order.customer.name || "A customer"} requested cancellation. Review the order and any payment before cancelling or refunding.`, { screen: "orders", orderId: order.id, senderId: input.authUserId });
+    if (!changed.count) {
+      const latest = await this.database.client.order.findFirst({ where: { id: order.id, customer: { userId: input.authUserId } } });
+      if (!latest?.cancellationRequestedAt) throw new ConflictError("The order changed. Refresh before trying again.");
+      return { requested: true, cancellationRequestedAt: latest.cancellationRequestedAt };
+    }
+    // No order-status transition, refund, or transfer is performed here.
+    return { requested: true, cancellationRequestedAt: requestedAt };
+  }
+
+  async postConfirmCollection(input: OrdersInput<"postConfirmCollection">) {
+    if (!input.authUserId || input.authRole !== "customer") throw new NotFoundError("Order not found.");
+    const order = await this.database.client.order.findFirst({ where: { id: routeParam(input, "id"), customer: { userId: input.authUserId } }, include: { invoice: true, fashionHouse: { select: { currency: true } }, customer: { select: { name: true } } } });
+    if (!order) throw new NotFoundError("Order not found.");
+    if (!isReadyOrder(order.items)) throw new BadRequestError("Collection confirmation is available for ready-to-wear orders only.");
+    if (order.customerCollectedAt) return { status: "completed", customerCollectedAt: order.customerCollectedAt };
+    if (!["ready", "ready_for_pickup", "completed", "delivered"].includes(order.status) || order.cancellationRequestedAt) throw new ConflictError("This order isn't available for collection confirmation. Contact the fashion house if a cancellation is pending.");
+    let paid = order.invoice?.paymentStatus === "paid";
+    if (!paid && process.env.BACHS_PAYMENTS_MODE === "sandbox") {
+      const payments = await this.database.identityClient.$queryRaw<Array<{ amount: string; currency: string; state: string }>>`SELECT p.amount::text AS amount,p.currency,p.state FROM payment_attempts p JOIN orders o ON o.id=p."orderId" JOIN customers c ON c.id=o."customerId" WHERE o.id=${order.id} AND c."userId"=${input.authUserId}`;
+      const currency = order.invoice?.currency || order.fashionHouse.currency;
+      const total = order.invoice?.total ?? order.price + Math.round(order.price * 0.075);
+      paid = payments.length > 0 && payments.every(p => p.currency === currency && p.state === "collected") && payments.reduce((sum, p) => sum + moneyUnits(p.amount), 0n) === moneyUnits(`${total}.00`);
+    }
+    if (!paid) throw new ConflictError("Full payment must be verified before confirming collection.");
+    const collectedAt = new Date();
+    const changed = await this.database.client.order.updateMany({ where: { id: order.id, customer: { userId: input.authUserId }, status: order.status, customerCollectedAt: null, cancellationRequestedAt: null }, data: { status: "completed", customerCollectedAt: collectedAt } });
+    if (!changed.count) {
+      const latest = await this.database.client.order.findFirst({ where: { id: order.id, customer: { userId: input.authUserId } } });
+      if (!latest?.customerCollectedAt) throw new ConflictError("The order changed. Refresh before trying again.");
+      return { status: "completed", customerCollectedAt: latest.customerCollectedAt };
+    }
+    void sendNotificationToAdmin(order.fashionHouseId, "Collection confirmed", `${order.customer.name || "The customer"} confirmed collection.`, { screen: "orders", orderId: order.id, senderId: input.authUserId });
+    // Customer confirmation is recorded, but seller transfers remain disabled.
+    return { status: "completed", customerCollectedAt: collectedAt };
   }
 
   async post(input: OrdersInput<"post">) {

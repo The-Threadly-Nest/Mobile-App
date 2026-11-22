@@ -14,6 +14,7 @@ import { createIdempotencyKey } from "@/shared/utils/idempotency";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
+import { showRecentOrderWarning } from "@/shared/utils/recentOrderWarning";
 
 interface CartGroup {
   fashionHouseId: string;
@@ -54,7 +55,7 @@ export default function CartScreen() {
 
   const totalPrice = items.reduce((total, item) => total + item.price * item.quantity, 0);
 
-  const placeOrder = async (group: CartGroup) => {
+  const placeOrder = async (group: CartGroup, repeatOfOrderId?: string) => {
     if (!group.fashionHouseId) {
       showAlert("Fashion House unavailable", "Remove this item and add it again from the marketplace.");
       return;
@@ -73,6 +74,7 @@ export default function CartScreen() {
         headers: { "Idempotency-Key": checkoutKey },
         body: JSON.stringify({
           fashionHouseId: group.fashionHouseId,
+          repeatOfOrderId,
           items: group.items.map((item) => ({
             catalogItemId: item.id,
             quantity: item.quantity,
@@ -85,6 +87,7 @@ export default function CartScreen() {
       clearFashionHouse(group.fashionHouseId);
       router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId: order.id } });
     } catch (error) {
+      if (showRecentOrderWarning(error, priorOrderId => { void placeOrder(group, priorOrderId); })) return;
       // Keep the original order key when checkout preparation fails.
       setCheckoutError(error instanceof Error ? error.message : "We couldn't prepare checkout. Please check your orders before trying again.");
     } finally {

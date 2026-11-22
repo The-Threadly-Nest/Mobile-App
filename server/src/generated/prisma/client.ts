@@ -29,8 +29,8 @@ export * from "./enums"
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more Users
- * const users = await prisma.user.findMany()
+ * // Fetch zero or more PaymentAttempts
+ * const paymentAttempts = await prisma.paymentAttempt.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -40,15 +40,45 @@ export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts exten
 export { Prisma }
 
 /**
+ * Model PaymentAttempt
+ * 
+ */
+export type PaymentAttempt = Prisma.PaymentAttemptModel
+/**
+ * Model PaymentRequestKey
+ * 
+ */
+export type PaymentRequestKey = Prisma.PaymentRequestKeyModel
+/**
+ * Model PaymentWebhookEvent
+ * 
+ */
+export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
+/**
  * Model User
  * 
  */
 export type User = Prisma.UserModel
 /**
+ * Model MediaCleanupJob
+ * 
+ */
+export type MediaCleanupJob = Prisma.MediaCleanupJobModel
+/**
+ * Model UploadedMedia
+ * 
+ */
+export type UploadedMedia = Prisma.UploadedMediaModel
+/**
  * Model WaitlistEntry
  * 
  */
 export type WaitlistEntry = Prisma.WaitlistEntryModel
+/**
+ * Model DeclineRecord
+ * 
+ */
+export type DeclineRecord = Prisma.DeclineRecordModel
 /**
  * Model RateLimitBucket
  * 

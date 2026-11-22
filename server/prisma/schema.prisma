@@ -252,6 +252,8 @@ model Order {
   items          Json?
   price          Int
   status         String   @default("order_placed") // order_placed | in_production | ready | delivered
+  cancellationRequestedAt DateTime?
+  customerCollectedAt DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

@@ -14,16 +14,16 @@ export default function OrderPaymentScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const validId = typeof orderId === "string" && /^[0-9a-f-]{36}$/i.test(orderId);
   const [windowOpen, setWindowOpen] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   return <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
     {!windowOpen && <View style={[styles.header, navigationHeaderLayout]}>
       <Pressable accessibilityLabel="Back" accessibilityRole="button" hitSlop={10} style={navigationBackLayout(20)} onPress={() => router.canGoBack() ? router.back() : router.replace("/(customer)/(tabs)/orders")}><BackArrowIcon size={24} color={colors.secondary} /></Pressable>
-      <Text style={styles.title}>Complete payment</Text>
+      {!confirmed && <Text style={styles.title}>Checkout</Text>}
     </View>}
-    <ScrollView key="payment-content" style={{ flex: 1 }} scrollEnabled={!windowOpen} keyboardShouldPersistTaps="handled" contentContainerStyle={windowOpen ? { flexGrow: 1, paddingHorizontal: 8, paddingVertical: 4 } : styles.content}>
-      {!windowOpen && <Text style={styles.body}>Your order is saved. Payment is confirmed only after Owuja verifies it securely.</Text>}
-      {validId ? <OrderPaymentPanel key={orderId} orderId={orderId} showUnavailable embedded autoStart fillSpace={windowOpen} onWindowChange={setWindowOpen} /> : <Text style={styles.body}>Please reopen this order from My Orders.</Text>}
-      {!windowOpen && <Button variant="secondary" label="View order" onPress={() => validId ? router.replace({ pathname: "/(customer)/orders/[orderId]", params: { orderId } }) : router.replace("/(customer)/(tabs)/orders")} />}
+    <ScrollView key="payment-content" style={{ flex: 1 }} scrollEnabled={!windowOpen} keyboardShouldPersistTaps="handled" contentContainerStyle={windowOpen ? { flexGrow: 1, paddingHorizontal: 8, paddingVertical: 4 } : [styles.content, confirmed && { flexGrow: 1, justifyContent: "center" }]}>
+      {validId ? <OrderPaymentPanel key={orderId} orderId={orderId} showUnavailable embedded autoStart fillSpace={windowOpen} onWindowChange={setWindowOpen} onConfirmedChange={setConfirmed} /> : <Text style={styles.body}>Please reopen this order from My Orders.</Text>}
+      {!windowOpen && confirmed && <View style={{ width: "100%", maxWidth: 320, alignSelf: "center" }}><Button variant="primary" label="View order" onPress={() => validId ? router.replace({ pathname: "/(customer)/orders/[orderId]", params: { orderId } }) : router.replace("/(customer)/(tabs)/orders")} /></View>}
     </ScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>;

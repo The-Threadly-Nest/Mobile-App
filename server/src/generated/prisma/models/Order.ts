@@ -44,6 +44,8 @@ export type OrderMinAggregateOutputType = {
   itemName: string | null
   price: number | null
   status: string | null
+  cancellationRequestedAt: Date | null
+  customerCollectedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +60,8 @@ export type OrderMaxAggregateOutputType = {
   itemName: string | null
   price: number | null
   status: string | null
+  cancellationRequestedAt: Date | null
+  customerCollectedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -73,6 +77,8 @@ export type OrderCountAggregateOutputType = {
   items: number
   price: number
   status: number
+  cancellationRequestedAt: number
+  customerCollectedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -97,6 +103,8 @@ export type OrderMinAggregateInputType = {
   itemName?: true
   price?: true
   status?: true
+  cancellationRequestedAt?: true
+  customerCollectedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -111,6 +119,8 @@ export type OrderMaxAggregateInputType = {
   itemName?: true
   price?: true
   status?: true
+  cancellationRequestedAt?: true
+  customerCollectedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,6 +136,8 @@ export type OrderCountAggregateInputType = {
   items?: true
   price?: true
   status?: true
+  cancellationRequestedAt?: true
+  customerCollectedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -228,6 +240,8 @@ export type OrderGroupByOutputType = {
   items: runtime.JsonValue | null
   price: number
   status: string
+  cancellationRequestedAt: Date | null
+  customerCollectedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: OrderCountAggregateOutputType | null
@@ -266,6 +280,8 @@ export type OrderWhereInput = {
   items?: Prisma.JsonNullableFilter<"Order">
   price?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
+  cancellationRequestedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  customerCollectedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   fashionHouse?: Prisma.XOR<Prisma.FashionHouseScalarRelationFilter, Prisma.FashionHouseWhereInput>
@@ -286,6 +302,8 @@ export type OrderOrderByWithRelationInput = {
   items?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancellationRequestedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerCollectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   fashionHouse?: Prisma.FashionHouseOrderByWithRelationInput
@@ -310,6 +328,8 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   items?: Prisma.JsonNullableFilter<"Order">
   price?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
+  cancellationRequestedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  customerCollectedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   fashionHouse?: Prisma.XOR<Prisma.FashionHouseScalarRelationFilter, Prisma.FashionHouseWhereInput>
@@ -330,6 +350,8 @@ export type OrderOrderByWithAggregationInput = {
   items?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancellationRequestedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerCollectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
@@ -353,6 +375,8 @@ export type OrderScalarWhereWithAggregatesInput = {
   items?: Prisma.JsonNullableWithAggregatesFilter<"Order">
   price?: Prisma.IntWithAggregatesFilter<"Order"> | number
   status?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  cancellationRequestedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  customerCollectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
@@ -364,6 +388,8 @@ export type OrderCreateInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fashionHouse: Prisma.FashionHouseCreateNestedOneWithoutOrdersInput
@@ -384,6 +410,8 @@ export type OrderUncheckedCreateInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutOrderInput
@@ -396,6 +424,8 @@ export type OrderUpdateInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fashionHouse?: Prisma.FashionHouseUpdateOneRequiredWithoutOrdersNestedInput
@@ -416,6 +446,8 @@ export type OrderUncheckedUpdateInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutOrderNestedInput
@@ -432,6 +464,8 @@ export type OrderCreateManyInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -443,6 +477,8 @@ export type OrderUpdateManyMutationInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -458,6 +494,8 @@ export type OrderUncheckedUpdateManyInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -488,6 +526,8 @@ export type OrderCountOrderByAggregateInput = {
   items?: Prisma.SortOrder
   price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancellationRequestedAt?: Prisma.SortOrder
+  customerCollectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -506,6 +546,8 @@ export type OrderMaxOrderByAggregateInput = {
   itemName?: Prisma.SortOrder
   price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancellationRequestedAt?: Prisma.SortOrder
+  customerCollectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -520,6 +562,8 @@ export type OrderMinOrderByAggregateInput = {
   itemName?: Prisma.SortOrder
   price?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancellationRequestedAt?: Prisma.SortOrder
+  customerCollectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -717,6 +761,8 @@ export type OrderCreateWithoutStaffInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fashionHouse: Prisma.FashionHouseCreateNestedOneWithoutOrdersInput
@@ -735,6 +781,8 @@ export type OrderUncheckedCreateWithoutStaffInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutOrderInput
@@ -780,6 +828,8 @@ export type OrderScalarWhereInput = {
   items?: Prisma.JsonNullableFilter<"Order">
   price?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
+  cancellationRequestedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  customerCollectedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
 }
@@ -791,6 +841,8 @@ export type OrderCreateWithoutFashionHouseInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
@@ -809,6 +861,8 @@ export type OrderUncheckedCreateWithoutFashionHouseInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutOrderInput
@@ -847,6 +901,8 @@ export type OrderCreateWithoutCustomerInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fashionHouse: Prisma.FashionHouseCreateNestedOneWithoutOrdersInput
@@ -865,6 +921,8 @@ export type OrderUncheckedCreateWithoutCustomerInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutOrderInput
@@ -903,6 +961,8 @@ export type OrderCreateWithoutInvoiceInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fashionHouse: Prisma.FashionHouseCreateNestedOneWithoutOrdersInput
@@ -922,6 +982,8 @@ export type OrderUncheckedCreateWithoutInvoiceInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -949,6 +1011,8 @@ export type OrderUpdateWithoutInvoiceInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fashionHouse?: Prisma.FashionHouseUpdateOneRequiredWithoutOrdersNestedInput
@@ -968,6 +1032,8 @@ export type OrderUncheckedUpdateWithoutInvoiceInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -979,6 +1045,8 @@ export type OrderCreateWithoutBookingInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   fashionHouse: Prisma.FashionHouseCreateNestedOneWithoutOrdersInput
@@ -997,6 +1065,8 @@ export type OrderUncheckedCreateWithoutBookingInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutOrderInput
@@ -1025,6 +1095,8 @@ export type OrderUpdateWithoutBookingInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fashionHouse?: Prisma.FashionHouseUpdateOneRequiredWithoutOrdersNestedInput
@@ -1043,6 +1115,8 @@ export type OrderUncheckedUpdateWithoutBookingInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutOrderNestedInput
@@ -1058,6 +1132,8 @@ export type OrderCreateManyStaffInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1069,6 +1145,8 @@ export type OrderUpdateWithoutStaffInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fashionHouse?: Prisma.FashionHouseUpdateOneRequiredWithoutOrdersNestedInput
@@ -1087,6 +1165,8 @@ export type OrderUncheckedUpdateWithoutStaffInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutOrderNestedInput
@@ -1102,6 +1182,8 @@ export type OrderUncheckedUpdateManyWithoutStaffInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1116,6 +1198,8 @@ export type OrderCreateManyFashionHouseInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1127,6 +1211,8 @@ export type OrderUpdateWithoutFashionHouseInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
@@ -1145,6 +1231,8 @@ export type OrderUncheckedUpdateWithoutFashionHouseInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutOrderNestedInput
@@ -1160,6 +1248,8 @@ export type OrderUncheckedUpdateManyWithoutFashionHouseInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1174,6 +1264,8 @@ export type OrderCreateManyCustomerInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price: number
   status?: string
+  cancellationRequestedAt?: Date | string | null
+  customerCollectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1185,6 +1277,8 @@ export type OrderUpdateWithoutCustomerInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fashionHouse?: Prisma.FashionHouseUpdateOneRequiredWithoutOrdersNestedInput
@@ -1203,6 +1297,8 @@ export type OrderUncheckedUpdateWithoutCustomerInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutOrderNestedInput
@@ -1218,6 +1314,8 @@ export type OrderUncheckedUpdateManyWithoutCustomerInput = {
   items?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   price?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1235,6 +1333,8 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   items?: boolean
   price?: boolean
   status?: boolean
+  cancellationRequestedAt?: boolean
+  customerCollectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   fashionHouse?: boolean | Prisma.FashionHouseDefaultArgs<ExtArgs>
@@ -1255,6 +1355,8 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   items?: boolean
   price?: boolean
   status?: boolean
+  cancellationRequestedAt?: boolean
+  customerCollectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   fashionHouse?: boolean | Prisma.FashionHouseDefaultArgs<ExtArgs>
@@ -1274,6 +1376,8 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   items?: boolean
   price?: boolean
   status?: boolean
+  cancellationRequestedAt?: boolean
+  customerCollectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   fashionHouse?: boolean | Prisma.FashionHouseDefaultArgs<ExtArgs>
@@ -1293,11 +1397,13 @@ export type OrderSelectScalar = {
   items?: boolean
   price?: boolean
   status?: boolean
+  cancellationRequestedAt?: boolean
+  customerCollectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fashionHouseId" | "customerId" | "staffId" | "bookingId" | "idempotencyKey" | "itemName" | "items" | "price" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fashionHouseId" | "customerId" | "staffId" | "bookingId" | "idempotencyKey" | "itemName" | "items" | "price" | "status" | "cancellationRequestedAt" | "customerCollectedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fashionHouse?: boolean | Prisma.FashionHouseDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -1338,6 +1444,8 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     items: runtime.JsonValue | null
     price: number
     status: string
+    cancellationRequestedAt: Date | null
+    customerCollectedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["order"]>
@@ -1778,6 +1886,8 @@ export interface OrderFieldRefs {
   readonly items: Prisma.FieldRef<"Order", 'Json'>
   readonly price: Prisma.FieldRef<"Order", 'Int'>
   readonly status: Prisma.FieldRef<"Order", 'String'>
+  readonly cancellationRequestedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly customerCollectedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
 }

@@ -4,10 +4,10 @@ import type { Request, Response } from "express";
 import { createHash } from "node:crypto";
 import { DatabaseService } from "../database/database.service";
 
-interface RatePolicy { name: string; max: number; windowMs: number; byUser: boolean }
+interface RatePolicy { name: string; max: number; windowMs: number; byUser: boolean; burst?: { max: number; windowMs: number } }
 const RATE_KEY = "owuja.ratePolicy";
-export const RateLimit = (name: string, max: number, windowMs: number, byUser = false) =>
-  SetMetadata(RATE_KEY, { name, max, windowMs, byUser } satisfies RatePolicy);
+export const RateLimit = (name: string, max: number, windowMs: number, byUser = false, burst?: RatePolicy["burst"]) =>
+  SetMetadata(RATE_KEY, { name, max, windowMs, byUser, burst } satisfies RatePolicy);
 
 /** Development can use memory; production defaults to atomic shared DB counters. */
 @Injectable()
@@ -27,6 +27,12 @@ export class EndpointRateGuard implements CanActivate {
     }
     const request = context.switchToHttp().getRequest<Request>();
     const response = context.switchToHttp().getResponse<Response>();
+    if (policy.burst) await this.consume({ ...policy, name: `${policy.name}-burst`, ...policy.burst }, request, response, now);
+    await this.consume(policy, request, response, now);
+    return true;
+  }
+
+  private async consume(policy: RatePolicy, request: Request, response: Response, now: number): Promise<void> {
     const identity = policy.byUser && request.authUserId ? request.authUserId : request.ip ?? "unknown";
     const key = createHash("sha256").update(`${policy.name}:${identity}`).digest("hex");
     const shared = (process.env.RATE_LIMIT_STORE ?? (process.env.NODE_ENV === "production" ? "database" : "memory")) === "database";
@@ -57,6 +63,6 @@ export class EndpointRateGuard implements CanActivate {
       response.setHeader("Retry-After", resetSeconds);
       throw new HttpException({ error: policy.name === "chat" ? "Too many messages. Please wait a moment before continuing." : "Too many requests. Please try again later." }, 429);
     }
-    return true;
+    return;
   }
 }

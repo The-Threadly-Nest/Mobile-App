@@ -8,8 +8,14 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/PaymentAttempt'
+export type * from './models/PaymentRequestKey'
+export type * from './models/PaymentWebhookEvent'
 export type * from './models/User'
+export type * from './models/MediaCleanupJob'
+export type * from './models/UploadedMedia'
 export type * from './models/WaitlistEntry'
+export type * from './models/DeclineRecord'
 export type * from './models/RateLimitBucket'
 export type * from './models/FashionHouse'
 export type * from './models/Customer'

@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "Owuja",
-    "slug": "the-threadly-nest",
-    "scheme": "threadlynest",
+    "slug": "heyowuja",
+    "scheme": "owuja",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -17,16 +17,22 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.thethreadlynest.app",
+      "bundleIdentifier": "com.owuja.app",
       "icon": "./assets/icon.png"
     },
     "android": {
-      "package": "com.thethreadlynest.app",
+      "package": "com.owuja.app",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F96951"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -72,12 +78,15 @@
     ],
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
       },
       "eas": {
-        "projectId": "2252ee06-e6c4-4df6-a8d8-880893822e3f"
+        "projectId": "9258e08f-36a5-4825-ac35-82f0ffed5722"
       }
     },
-    "owner": "nouth"
+    "owner": "heyowuja"
   }
 }

@@ -150,7 +150,6 @@ export default function CustomerOrderDetailScreen() {
   const isCancelled = currentStatus === "cancelled" || params.rawStatus === "cancelled";
   const isEnded = isDeclined || isCancelled;
   const coverImage = orderData?.imageUrl || params.imageUrl || "";
-  const lastUpdated = orderData?.updatedAt ? new Date(orderData.updatedAt) : null;
 
   const fashionHouseId = orderData?.fashionHouseId || params.fashionHouseId;
 
@@ -240,7 +239,6 @@ export default function CustomerOrderDetailScreen() {
               <Text style={styles.cardHeadline}>{readyToWear ? "Order progress" : "Production progress"}</Text>
               {loading && <ActivityIndicator size="small" color="#453332" />}
             </View>
-            {readyToWear && lastUpdated && !Number.isNaN(lastUpdated.getTime()) ? <Text style={styles.stepDesc}>Updated {lastUpdated.toLocaleString()}</Text> : null}
             <View style={styles.timelineContainer}>
               {stages.map((stg, idx) => {
                 const isDone = idx <= activeStageIdx;

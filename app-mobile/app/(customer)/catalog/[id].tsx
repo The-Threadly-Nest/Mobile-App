@@ -20,6 +20,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { type CatalogProduct, readyItemError } from "@/shared/utils/catalogCommerce";
 import { createIdempotencyKey } from "@/shared/utils/idempotency";
+import { showRecentOrderWarning } from "@/shared/utils/recentOrderWarning";
 
 export default function CatalogItemDetailScreen() {
   const insets = useSafeAreaInsets();
@@ -32,7 +33,7 @@ export default function CatalogItemDetailScreen() {
   const [buyNowPreparing, setBuyNowPreparing] = useState(false);
   const [buyNowError, setBuyNowError] = useState("");
   const buyNowLock = React.useRef(false);
-  const buyNowRequest = React.useRef<{ signature: string; key: string; orderId?: string } | null>(null);
+  const buyNowRequest = React.useRef<{ signature: string; key: string } | null>(null);
   const buyNowMounted = React.useRef(true);
   useEffect(() => { buyNowMounted.current = true; return () => { buyNowMounted.current = false; }; }, []);
   const savedOrderKey = React.useRef("");
@@ -161,24 +162,24 @@ export default function CatalogItemDetailScreen() {
     showAlert("Added to cart", garmentData.name + " has been added to your cart.");
   };
 
-  const handleBuyNow = async () => {
-    if (!garmentData || buyNowLock.current) return;
+  const handleBuyNow = async (repeatOfOrderId?: string) => {
+    if (!buyNowMounted.current || !garmentData || buyNowLock.current) return;
     const problem = readyItemError(garmentData, selectedVariant, selectedColor);
     if (problem) { showAlert("Check your selection", problem); return; }
-    const body = { fashionHouseId, items: [{ catalogItemId: garmentData.id, quantity: 1, selectedSize: selectedVariant, selectedColor }] };
+    const body = { fashionHouseId, repeatOfOrderId, items: [{ catalogItemId: garmentData.id, quantity: 1, selectedSize: selectedVariant, selectedColor }] };
     const signature = JSON.stringify(body);
     if (buyNowRequest.current?.signature !== signature) buyNowRequest.current = { signature, key: createIdempotencyKey("buy-now") };
     const request = buyNowRequest.current;
     setBuyNowError("");
-    if (request.orderId) { router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId: request.orderId } }); return; }
     buyNowLock.current = true; setBuyNowPreparing(true);
     try {
       const order = await apiFetch<{ id: string }>("/api/orders/catalog-checkout", { method: "POST", headers: { "Idempotency-Key": request.key }, body: signature, silent: true });
-      request.orderId = order.id;
+      if (buyNowRequest.current === request) buyNowRequest.current = null;
       if (buyNowMounted.current) router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId: order.id } });
       // Buy now purchases this selection only; do not add, clear or checkout
       // anything already in the customer's cart.
     } catch (error) {
+      if (buyNowMounted.current && showRecentOrderWarning(error, priorOrderId => { void handleBuyNow(priorOrderId); })) return;
       if (buyNowMounted.current) setBuyNowError(error instanceof Error ? error.message : "Couldn't prepare checkout. Check your orders before trying again.");
       // Retain the same order key for retries after an uncertain response.
     } finally {
@@ -371,7 +372,7 @@ export default function CatalogItemDetailScreen() {
 
           {/* Purchase actions follow size and colour choices. */}
           <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
-            {isCustomFit ? <View style={{ flex: 1, gap: 10 }}>
+            {isCustomFit ? <View style={styles.customFitActions}>
               {hasSavedMeasurements ? <Pressable disabled={placingSavedOrder} style={styles.addToCartBtn} onPress={handleUseSavedMeasurements}><Text style={[styles.addToCartText, { color: "#000000" }]}>{placingSavedOrder ? "Placing order…" : "Order with saved measurements"}</Text></Pressable> : null}
               <Pressable disabled={!garmentData || loading || Boolean(error) || placingSavedOrder} style={styles.addToCartBtn} onPress={handleBookMeasurement}><Text style={[styles.addToCartText, { color: "#000000" }]}>{hasSavedMeasurements ? "Book new measurement" : "Book measurement"}</Text></Pressable>
             </View>
@@ -672,13 +673,21 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     marginTop: 12,
     paddingTop: 0,
-    alignItems: "center",
+    alignItems: "stretch",
+  },
+  customFitActions: {
+    width: "100%",
+    alignSelf: "stretch",
+    gap: 10,
   },
   addToCartBtn: {
     backgroundColor: "#F96951",
-    height: 54,
+    minHeight: 54,
     borderRadius: 36,
     width: "100%",
+    alignSelf: "stretch",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
@@ -708,8 +717,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   addToCartText: {
-    fontFamily: "InstrumentSans-Bold",
+    fontFamily: "InstrumentSans-SemiBold",
     fontSize: 16,
-    color: "#FFFFFF",
+    lineHeight: 22,
+    color: "#000000",
+    textAlign: "center",
+    flexShrink: 1,
   },
 });

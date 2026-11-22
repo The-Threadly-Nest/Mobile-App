@@ -95,7 +95,7 @@ export class PaymentsController {
   @Post("orders/:orderId/checkout")
   @HttpCode(200)
   @Header("Cache-Control", "no-store")
-  @RateLimit("payment-checkout", 10, 60000, true)
+  @RateLimit("payment-checkout", 10, 60000, true, { max: 3, windowMs: 10000 })
   async checkout(@RequestInput({ body: z.object({ phase: z.enum(["deposit", "balance", "full"]) }).strict() }) input: EndpointContext<{ phase: "deposit" | "balance" | "full" }>) {
     const key = z.string().uuid().safeParse(input.headers["idempotency-key"]);
     if (!key.success) throw new BadRequestException("Supply one UUID Idempotency-Key and reuse it when retrying this payment.");

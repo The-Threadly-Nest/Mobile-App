@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { ActivityIndicator, AppState, Pressable, StyleSheet, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -10,17 +10,20 @@ import { colors, textStyles } from "@/shared/utils/designTokens";
 import InAppPaymentWindow from "./InAppPaymentWindow";
 import { isBachsCheckoutUrl } from "@/shared/utils/paymentNavigation";
 import { API_BASE_URL } from "@/api/config";
+import { Check } from "lucide-react-native";
 
 interface PaymentStatus {
   enabled: boolean; sandbox?: boolean; currency?: string; amountDue?: string;
   phase?: "deposit" | "balance" | "full"; requestKey?: string;
-  paid?: boolean; canCheckout?: boolean; needsReview?: boolean; message?: string;
+  paid?: boolean; awaitingProduction?: boolean; canCheckout?: boolean; needsReview?: boolean; message?: string;
 }
 
-export default function OrderPaymentPanel({ orderId, showUnavailable = false, embedded = false, fillSpace = false, autoStart = false, openInPaymentPage = false, onBusyChange, onWindowChange }: { orderId: string; showUnavailable?: boolean; embedded?: boolean; fillSpace?: boolean; autoStart?: boolean; openInPaymentPage?: boolean; onBusyChange?: (busy: boolean) => void; onWindowChange?: (open: boolean) => void }) {
+export default function OrderPaymentPanel({ orderId, showUnavailable = false, embedded = false, fillSpace = false, autoStart = false, openInPaymentPage = false, onBusyChange, onWindowChange, onConfirmedChange }: { orderId: string; showUnavailable?: boolean; embedded?: boolean; fillSpace?: boolean; autoStart?: boolean; openInPaymentPage?: boolean; onBusyChange?: (busy: boolean) => void; onWindowChange?: (open: boolean) => void; onConfirmedChange?: (confirmed: boolean) => void }) {
   const userId = useAuthStore(s => s.userId);
   const token = useAuthStore(s => s.token);
   const [status, setStatus] = useState<PaymentStatus | null>(null);
+  const confirmed = Boolean(status?.enabled && !status.needsReview && (status.paid || status.awaitingProduction));
+  useEffect(() => { onConfirmedChange?.(confirmed); }, [confirmed, onConfirmedChange]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [paymentWindow, setPaymentWindow] = useState<{ checkoutUrl: string; returnUrl: string; phase: string } | null>(null);
@@ -111,25 +114,51 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
   }, [autoStart, status, pay]);
 
   const cardStyle = [styles.card, embedded && { padding: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 }];
+  if (openInPaymentPage) {
+    const label = error ? "Check payment" : !status ? "Checking…" : !status.enabled ? "Unavailable" : status.needsReview ? "Verifying payment" : status.paid ? "Paid" : status.awaitingProduction ? "Deposit paid" : "Payment pending";
+    return <Pressable accessibilityRole="button" accessibilityLabel={`Payment: ${label}. Open payment details`} onPress={() => router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId } })} style={styles.trackingRow}>
+      <Text style={styles.trackingLabel}>Payment</Text>
+      <View style={[styles.trackingBadge, status?.paid && { backgroundColor: colors.secondary }]}><Text style={[styles.trackingBadgeText, status?.paid && { color: colors.background }]}>{label}</Text></View>
+    </Pressable>;
+  }
   if (paymentWindow) return <View style={[cardStyle, fillSpace && { flex: 1, minHeight: 0 }]}><InAppPaymentWindow {...paymentWindow} fillSpace={fillSpace} onClose={() => { setPaymentWindow(null); void refresh(); }} /></View>;
   if (!userId) return showUnavailable ? <View style={cardStyle}><Text style={styles.title}>Refresh your session</Text><Text style={styles.body}>Please sign out and sign in again before paying. Your order is saved.</Text></View> : null;
+  if ((!status && !error) || busy || (autoStart && status?.canCheckout && !autoStarted.current)) return <View style={[cardStyle, styles.preparing]} accessibilityLiveRegion="polite">
+    <ActivityIndicator color={colors.secondary} />
+    <Text style={styles.body}>Opening secure checkout…</Text>
+  </View>;
   if (!status?.enabled) return showUnavailable ? <View style={cardStyle}>
-    <Text style={styles.title}>{status ? "Payment unavailable" : "Checking checkout"}</Text>
-    <Text style={styles.body}>{error || (status ? "Online payment is not available yet. Your order is saved but unpaid. Please try again later or contact the fashion house." : "Please wait while we check your order's payment details.")}</Text>
+    <Text style={styles.title}>Payment unavailable</Text>
+    <Text style={styles.body}>{error || "Your order is saved but unpaid. Please try again later."}</Text>
     <Button label="Check again" variant="secondary" onPress={() => void refresh()} />
   </View> : null;
+  if (confirmed) return <View style={[cardStyle, styles.confirmation]} accessibilityLiveRegion="polite">
+    <View style={styles.confirmationIcon}><Check size={44} color={colors.background} strokeWidth={2.5} /></View>
+    <Text accessibilityRole="header" style={styles.confirmationTitle}>{status.paid ? "Payment received" : "Deposit received"}</Text>
+    {status.awaitingProduction && !status.paid ? <Text style={[styles.body, { textAlign: "center" }]}>Balance due when production starts.</Text> : null}
+  </View>;
   const amount = `${status.currency} ${Number(status.amountDue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return <View style={cardStyle}>
-    <Text style={styles.title}>{status.paid ? "Payment received" : busy ? "Preparing payment…" : status.needsReview ? "Verifying payment" : "Payment"}</Text>
-    <Text style={styles.body}>{status.message}</Text>
+    {status.needsReview && <Text style={styles.title}>Verifying payment</Text>}
+    {status.needsReview && !error && <Text style={styles.body}>Please wait. Do not pay again.</Text>}
     {!status.paid && <Text style={styles.amount}>{amount}</Text>}
     {error ? <Text accessibilityLiveRegion="polite" style={styles.body}>{error}</Text> : null}
-    {status.canCheckout && <Button label={`${status.phase === "deposit" ? "Pay 50% deposit" : status.phase === "balance" ? "Pay balance" : "Pay in full"} (test)`} loading={busy} onPress={() => void pay()} />}
-    <Button label="Check payment status" variant="secondary" disabled={busy} onPress={() => void refresh()} />
+    {status.canCheckout
+      ? <Button label={autoStart ? "Continue payment" : status.phase === "deposit" ? "Pay 50% deposit" : status.phase === "balance" ? "Pay balance" : "Pay in full"} onPress={() => void pay()} />
+      : <Button label="Check payment status" variant="secondary" onPress={() => void refresh()} />}
+    {status.sandbox && <Text style={[styles.body, { fontSize: 12 }]}>Test payment</Text>}
   </View>;
 }
 
 const styles = StyleSheet.create({
+  trackingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 56, marginBottom: 18 },
+  trackingLabel: { ...textStyles.bodyLSemibold, color: colors.secondary },
+  trackingBadge: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 36, backgroundColor: colors.grey, flexShrink: 1 },
+  trackingBadgeText: { ...textStyles.captionMedium, color: colors.secondary, textAlign: "right" },
+  preparing: { alignItems: "center", justifyContent: "center", paddingVertical: 40, gap: 16 },
+  confirmation: { alignItems: "center", justifyContent: "center", paddingVertical: 24, gap: 22 },
+  confirmationIcon: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.secondary, alignItems: "center", justifyContent: "center" },
+  confirmationTitle: { ...textStyles.titleSemibold, color: colors.secondary, textAlign: "center" },
   card: { backgroundColor: colors.background, padding: 18, borderRadius: 8, gap: 12, marginBottom: 20, elevation: 2, shadowColor: colors.secondary, shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   title: { ...textStyles.titleSemibold, color: colors.secondary },
   body: { ...textStyles.bodyM, color: colors.additionalText },

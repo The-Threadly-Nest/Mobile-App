@@ -360,6 +360,7 @@ export type UserWhereInput = {
   receivedDirectMessages?: Prisma.DirectMessageListRelationFilter
   directMessageThreadStates?: Prisma.DirectMessageThreadStateListRelationFilter
   directMessageDeletions?: Prisma.DirectMessageUserDeletionListRelationFilter
+  uploadedMedia?: Prisma.UploadedMediaListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -396,6 +397,7 @@ export type UserOrderByWithRelationInput = {
   receivedDirectMessages?: Prisma.DirectMessageOrderByRelationAggregateInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateOrderByRelationAggregateInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionOrderByRelationAggregateInput
+  uploadedMedia?: Prisma.UploadedMediaOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -435,6 +437,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   receivedDirectMessages?: Prisma.DirectMessageListRelationFilter
   directMessageThreadStates?: Prisma.DirectMessageThreadStateListRelationFilter
   directMessageDeletions?: Prisma.DirectMessageUserDeletionListRelationFilter
+  uploadedMedia?: Prisma.UploadedMediaListRelationFilter
 }, "id" | "email" | "googleId">
 
 export type UserOrderByWithAggregationInput = {
@@ -526,6 +529,7 @@ export type UserCreateInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -561,6 +565,7 @@ export type UserUncheckedCreateInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUpdateInput = {
@@ -596,6 +601,7 @@ export type UserUpdateInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -631,6 +637,7 @@ export type UserUncheckedUpdateInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -806,14 +813,6 @@ export type UserNullableScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput | null
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
@@ -830,8 +829,18 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
+export type UserCreateNestedOneWithoutUploadedMediaInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedMediaInput, Prisma.UserUncheckedCreateWithoutUploadedMediaInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedMediaInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutUploadedMediaNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedMediaInput, Prisma.UserUncheckedCreateWithoutUploadedMediaInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedMediaInput
+  upsert?: Prisma.UserUpsertWithoutUploadedMediaInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUploadedMediaInput, Prisma.UserUpdateWithoutUploadedMediaInput>, Prisma.UserUncheckedUpdateWithoutUploadedMediaInput>
 }
 
 export type UserCreateNestedOneWithoutFashionHouseOwnedInput = {
@@ -1032,6 +1041,162 @@ export type UserUpdateOneRequiredWithoutDirectMessageDeletionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDirectMessageDeletionsInput, Prisma.UserUpdateWithoutDirectMessageDeletionsInput>, Prisma.UserUncheckedUpdateWithoutDirectMessageDeletionsInput>
 }
 
+export type UserCreateWithoutUploadedMediaInput = {
+  id?: string
+  email: string
+  googleId?: string | null
+  passwordHash?: string | null
+  name?: string | null
+  role: string
+  active?: boolean
+  pushToken?: string | null
+  resetTokenHash?: string | null
+  resetTokenExpiresAt?: Date | string | null
+  resetTokenPurpose?: string | null
+  resetTokenAttempts?: number
+  resetTokenSentAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  emailVerificationHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationAttempts?: number
+  emailVerificationSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  fashionHouseOwned?: Prisma.FashionHouseCreateNestedOneWithoutAdminInput
+  fashionHouse?: Prisma.FashionHouseCreateNestedOneWithoutStaffInput
+  delegatedOrders?: Prisma.OrderCreateNestedManyWithoutStaffInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  chatEscalations?: Prisma.ChatEscalationCreateNestedManyWithoutCustomerInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutCustomerInput
+  preference?: Prisma.CustomerPreferenceCreateNestedOneWithoutUserInput
+  moodBoardSketches?: Prisma.MoodBoardSketchCreateNestedManyWithoutStaffInput
+  sentDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
+  directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
+  directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutUploadedMediaInput = {
+  id?: string
+  email: string
+  googleId?: string | null
+  passwordHash?: string | null
+  name?: string | null
+  role: string
+  fashionHouseId?: string | null
+  active?: boolean
+  pushToken?: string | null
+  resetTokenHash?: string | null
+  resetTokenExpiresAt?: Date | string | null
+  resetTokenPurpose?: string | null
+  resetTokenAttempts?: number
+  resetTokenSentAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  emailVerificationHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationAttempts?: number
+  emailVerificationSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  fashionHouseOwned?: Prisma.FashionHouseUncheckedCreateNestedOneWithoutAdminInput
+  delegatedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutStaffInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  chatEscalations?: Prisma.ChatEscalationUncheckedCreateNestedManyWithoutCustomerInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutCustomerInput
+  preference?: Prisma.CustomerPreferenceUncheckedCreateNestedOneWithoutUserInput
+  moodBoardSketches?: Prisma.MoodBoardSketchUncheckedCreateNestedManyWithoutStaffInput
+  sentDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
+  directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
+  directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutUploadedMediaInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedMediaInput, Prisma.UserUncheckedCreateWithoutUploadedMediaInput>
+}
+
+export type UserUpsertWithoutUploadedMediaInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutUploadedMediaInput, Prisma.UserUncheckedUpdateWithoutUploadedMediaInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedMediaInput, Prisma.UserUncheckedCreateWithoutUploadedMediaInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutUploadedMediaInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutUploadedMediaInput, Prisma.UserUncheckedUpdateWithoutUploadedMediaInput>
+}
+
+export type UserUpdateWithoutUploadedMediaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetTokenPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  resetTokenSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fashionHouseOwned?: Prisma.FashionHouseUpdateOneWithoutAdminNestedInput
+  fashionHouse?: Prisma.FashionHouseUpdateOneWithoutStaffNestedInput
+  delegatedOrders?: Prisma.OrderUpdateManyWithoutStaffNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  chatEscalations?: Prisma.ChatEscalationUpdateManyWithoutCustomerNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutCustomerNestedInput
+  preference?: Prisma.CustomerPreferenceUpdateOneWithoutUserNestedInput
+  moodBoardSketches?: Prisma.MoodBoardSketchUpdateManyWithoutStaffNestedInput
+  sentDirectMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
+  directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
+  directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutUploadedMediaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  fashionHouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetTokenPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  resetTokenSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fashionHouseOwned?: Prisma.FashionHouseUncheckedUpdateOneWithoutAdminNestedInput
+  delegatedOrders?: Prisma.OrderUncheckedUpdateManyWithoutStaffNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  chatEscalations?: Prisma.ChatEscalationUncheckedUpdateManyWithoutCustomerNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutCustomerNestedInput
+  preference?: Prisma.CustomerPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  moodBoardSketches?: Prisma.MoodBoardSketchUncheckedUpdateManyWithoutStaffNestedInput
+  sentDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
+  directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
+  directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutFashionHouseOwnedInput = {
   id?: string
   email: string
@@ -1064,6 +1229,7 @@ export type UserCreateWithoutFashionHouseOwnedInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutFashionHouseOwnedInput = {
@@ -1098,6 +1264,7 @@ export type UserUncheckedCreateWithoutFashionHouseOwnedInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutFashionHouseOwnedInput = {
@@ -1137,6 +1304,7 @@ export type UserCreateWithoutFashionHouseInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutFashionHouseInput = {
@@ -1171,6 +1339,7 @@ export type UserUncheckedCreateWithoutFashionHouseInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutFashionHouseInput = {
@@ -1226,6 +1395,7 @@ export type UserUpdateWithoutFashionHouseOwnedInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFashionHouseOwnedInput = {
@@ -1260,6 +1430,7 @@ export type UserUncheckedUpdateWithoutFashionHouseOwnedInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutFashionHouseInput = {
@@ -1337,6 +1508,7 @@ export type UserCreateWithoutDelegatedOrdersInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDelegatedOrdersInput = {
@@ -1371,6 +1543,7 @@ export type UserUncheckedCreateWithoutDelegatedOrdersInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDelegatedOrdersInput = {
@@ -1421,6 +1594,7 @@ export type UserUpdateWithoutDelegatedOrdersInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDelegatedOrdersInput = {
@@ -1455,6 +1629,7 @@ export type UserUncheckedUpdateWithoutDelegatedOrdersInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -1489,6 +1664,7 @@ export type UserCreateWithoutBookingsInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -1523,6 +1699,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -1573,6 +1750,7 @@ export type UserUpdateWithoutBookingsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -1607,6 +1785,7 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutChatEscalationsInput = {
@@ -1641,6 +1820,7 @@ export type UserCreateWithoutChatEscalationsInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutChatEscalationsInput = {
@@ -1675,6 +1855,7 @@ export type UserUncheckedCreateWithoutChatEscalationsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutChatEscalationsInput = {
@@ -1725,6 +1906,7 @@ export type UserUpdateWithoutChatEscalationsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatEscalationsInput = {
@@ -1759,6 +1941,7 @@ export type UserUncheckedUpdateWithoutChatEscalationsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPreferenceInput = {
@@ -1793,6 +1976,7 @@ export type UserCreateWithoutPreferenceInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPreferenceInput = {
@@ -1827,6 +2011,7 @@ export type UserUncheckedCreateWithoutPreferenceInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPreferenceInput = {
@@ -1877,6 +2062,7 @@ export type UserUpdateWithoutPreferenceInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreferenceInput = {
@@ -1911,6 +2097,7 @@ export type UserUncheckedUpdateWithoutPreferenceInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutMoodBoardSketchesInput = {
@@ -1945,6 +2132,7 @@ export type UserCreateWithoutMoodBoardSketchesInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutMoodBoardSketchesInput = {
@@ -1979,6 +2167,7 @@ export type UserUncheckedCreateWithoutMoodBoardSketchesInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutMoodBoardSketchesInput = {
@@ -2029,6 +2218,7 @@ export type UserUpdateWithoutMoodBoardSketchesInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMoodBoardSketchesInput = {
@@ -2063,6 +2253,7 @@ export type UserUncheckedUpdateWithoutMoodBoardSketchesInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutChatSessionsInput = {
@@ -2097,6 +2288,7 @@ export type UserCreateWithoutChatSessionsInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutChatSessionsInput = {
@@ -2131,6 +2323,7 @@ export type UserUncheckedCreateWithoutChatSessionsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutChatSessionsInput = {
@@ -2181,6 +2374,7 @@ export type UserUpdateWithoutChatSessionsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatSessionsInput = {
@@ -2215,6 +2409,7 @@ export type UserUncheckedUpdateWithoutChatSessionsInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSentDirectMessagesInput = {
@@ -2249,6 +2444,7 @@ export type UserCreateWithoutSentDirectMessagesInput = {
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSentDirectMessagesInput = {
@@ -2283,6 +2479,7 @@ export type UserUncheckedCreateWithoutSentDirectMessagesInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSentDirectMessagesInput = {
@@ -2322,6 +2519,7 @@ export type UserCreateWithoutReceivedDirectMessagesInput = {
   sentDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutReceivedDirectMessagesInput = {
@@ -2356,6 +2554,7 @@ export type UserUncheckedCreateWithoutReceivedDirectMessagesInput = {
   sentDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutReceivedDirectMessagesInput = {
@@ -2406,6 +2605,7 @@ export type UserUpdateWithoutSentDirectMessagesInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentDirectMessagesInput = {
@@ -2440,6 +2640,7 @@ export type UserUncheckedUpdateWithoutSentDirectMessagesInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithoutReceivedDirectMessagesInput = {
@@ -2485,6 +2686,7 @@ export type UserUpdateWithoutReceivedDirectMessagesInput = {
   sentDirectMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedDirectMessagesInput = {
@@ -2519,6 +2721,7 @@ export type UserUncheckedUpdateWithoutReceivedDirectMessagesInput = {
   sentDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDirectMessageThreadStatesInput = {
@@ -2553,6 +2756,7 @@ export type UserCreateWithoutDirectMessageThreadStatesInput = {
   sentDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDirectMessageThreadStatesInput = {
@@ -2587,6 +2791,7 @@ export type UserUncheckedCreateWithoutDirectMessageThreadStatesInput = {
   sentDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDirectMessageThreadStatesInput = {
@@ -2637,6 +2842,7 @@ export type UserUpdateWithoutDirectMessageThreadStatesInput = {
   sentDirectMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDirectMessageThreadStatesInput = {
@@ -2671,6 +2877,7 @@ export type UserUncheckedUpdateWithoutDirectMessageThreadStatesInput = {
   sentDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDirectMessageDeletionsInput = {
@@ -2705,6 +2912,7 @@ export type UserCreateWithoutDirectMessageDeletionsInput = {
   sentDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   receivedDirectMessages?: Prisma.DirectMessageCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDirectMessageDeletionsInput = {
@@ -2739,6 +2947,7 @@ export type UserUncheckedCreateWithoutDirectMessageDeletionsInput = {
   sentDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   receivedDirectMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutCustomerInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedCreateNestedManyWithoutUserInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDirectMessageDeletionsInput = {
@@ -2789,6 +2998,7 @@ export type UserUpdateWithoutDirectMessageDeletionsInput = {
   sentDirectMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDirectMessageDeletionsInput = {
@@ -2823,6 +3033,7 @@ export type UserUncheckedUpdateWithoutDirectMessageDeletionsInput = {
   sentDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateManyFashionHouseInput = {
@@ -2880,6 +3091,7 @@ export type UserUpdateWithoutFashionHouseInput = {
   receivedDirectMessages?: Prisma.DirectMessageUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFashionHouseInput = {
@@ -2914,6 +3126,7 @@ export type UserUncheckedUpdateWithoutFashionHouseInput = {
   receivedDirectMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutCustomerNestedInput
   directMessageThreadStates?: Prisma.DirectMessageThreadStateUncheckedUpdateManyWithoutUserNestedInput
   directMessageDeletions?: Prisma.DirectMessageUserDeletionUncheckedUpdateManyWithoutUserNestedInput
+  uploadedMedia?: Prisma.UploadedMediaUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutFashionHouseInput = {
@@ -2954,6 +3167,7 @@ export type UserCountOutputType = {
   receivedDirectMessages: number
   directMessageThreadStates: number
   directMessageDeletions: number
+  uploadedMedia: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2966,6 +3180,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   receivedDirectMessages?: boolean | UserCountOutputTypeCountReceivedDirectMessagesArgs
   directMessageThreadStates?: boolean | UserCountOutputTypeCountDirectMessageThreadStatesArgs
   directMessageDeletions?: boolean | UserCountOutputTypeCountDirectMessageDeletionsArgs
+  uploadedMedia?: boolean | UserCountOutputTypeCountUploadedMediaArgs
 }
 
 /**
@@ -3041,6 +3256,13 @@ export type UserCountOutputTypeCountDirectMessageDeletionsArgs<ExtArgs extends r
   where?: Prisma.DirectMessageUserDeletionWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountUploadedMediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UploadedMediaWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3076,6 +3298,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   receivedDirectMessages?: boolean | Prisma.User$receivedDirectMessagesArgs<ExtArgs>
   directMessageThreadStates?: boolean | Prisma.User$directMessageThreadStatesArgs<ExtArgs>
   directMessageDeletions?: boolean | Prisma.User$directMessageDeletionsArgs<ExtArgs>
+  uploadedMedia?: boolean | Prisma.User$uploadedMediaArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3167,6 +3390,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   receivedDirectMessages?: boolean | Prisma.User$receivedDirectMessagesArgs<ExtArgs>
   directMessageThreadStates?: boolean | Prisma.User$directMessageThreadStatesArgs<ExtArgs>
   directMessageDeletions?: boolean | Prisma.User$directMessageDeletionsArgs<ExtArgs>
+  uploadedMedia?: boolean | Prisma.User$uploadedMediaArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3191,6 +3415,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     receivedDirectMessages: Prisma.$DirectMessagePayload<ExtArgs>[]
     directMessageThreadStates: Prisma.$DirectMessageThreadStatePayload<ExtArgs>[]
     directMessageDeletions: Prisma.$DirectMessageUserDeletionPayload<ExtArgs>[]
+    uploadedMedia: Prisma.$UploadedMediaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3620,6 +3845,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   receivedDirectMessages<T extends Prisma.User$receivedDirectMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedDirectMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DirectMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   directMessageThreadStates<T extends Prisma.User$directMessageThreadStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$directMessageThreadStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DirectMessageThreadStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   directMessageDeletions<T extends Prisma.User$directMessageDeletionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$directMessageDeletionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DirectMessageUserDeletionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  uploadedMedia<T extends Prisma.User$uploadedMediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedMediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UploadedMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4341,6 +4567,30 @@ export type User$directMessageDeletionsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.DirectMessageUserDeletionScalarFieldEnum | Prisma.DirectMessageUserDeletionScalarFieldEnum[]
+}
+
+/**
+ * User.uploadedMedia
+ */
+export type User$uploadedMediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UploadedMedia
+   */
+  select?: Prisma.UploadedMediaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UploadedMedia
+   */
+  omit?: Prisma.UploadedMediaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UploadedMediaInclude<ExtArgs> | null
+  where?: Prisma.UploadedMediaWhereInput
+  orderBy?: Prisma.UploadedMediaOrderByWithRelationInput | Prisma.UploadedMediaOrderByWithRelationInput[]
+  cursor?: Prisma.UploadedMediaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UploadedMediaScalarFieldEnum | Prisma.UploadedMediaScalarFieldEnum[]
 }
 
 /**

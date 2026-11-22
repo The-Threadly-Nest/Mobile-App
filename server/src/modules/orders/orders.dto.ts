@@ -11,6 +11,8 @@ export const ordersInputs = {
   postMyOrders: {},
   getTrackById: {},
   postTrackByIdCancel: {},
+  postRequestCancellation: {},
+  postConfirmCollection: {},
   post: { body: manualOrderSchema },
   get: { query: collectionPaginationSchema },
   getById: {},

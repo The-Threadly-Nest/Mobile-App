@@ -51,8 +51,14 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  PaymentAttempt: 'PaymentAttempt',
+  PaymentRequestKey: 'PaymentRequestKey',
+  PaymentWebhookEvent: 'PaymentWebhookEvent',
   User: 'User',
+  MediaCleanupJob: 'MediaCleanupJob',
+  UploadedMedia: 'UploadedMedia',
   WaitlistEntry: 'WaitlistEntry',
+  DeclineRecord: 'DeclineRecord',
   RateLimitBucket: 'RateLimitBucket',
   FashionHouse: 'FashionHouse',
   Customer: 'Customer',
@@ -88,6 +94,48 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const PaymentAttemptScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  customerId: 'customerId',
+  phase: 'phase',
+  fingerprint: 'fingerprint',
+  amount: 'amount',
+  currency: 'currency',
+  providerKey: 'providerKey',
+  requestBody: 'requestBody',
+  state: 'state',
+  checkoutId: 'checkoutId',
+  checkoutUrl: 'checkoutUrl',
+  paymentId: 'paymentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentAttemptScalarFieldEnum = (typeof PaymentAttemptScalarFieldEnum)[keyof typeof PaymentAttemptScalarFieldEnum]
+
+
+export const PaymentRequestKeyScalarFieldEnum = {
+  customerId: 'customerId',
+  key: 'key',
+  fingerprint: 'fingerprint',
+  attemptId: 'attemptId'
+} as const
+
+export type PaymentRequestKeyScalarFieldEnum = (typeof PaymentRequestKeyScalarFieldEnum)[keyof typeof PaymentRequestKeyScalarFieldEnum]
+
+
+export const PaymentWebhookEventScalarFieldEnum = {
+  id: 'id',
+  payloadHash: 'payloadHash',
+  type: 'type',
+  attemptId: 'attemptId',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentWebhookEventScalarFieldEnum = (typeof PaymentWebhookEventScalarFieldEnum)[keyof typeof PaymentWebhookEventScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
@@ -113,6 +161,26 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const MediaCleanupJobScalarFieldEnum = {
+  id: 'id',
+  prefix: 'prefix',
+  createdAt: 'createdAt',
+  nextAttemptAt: 'nextAttemptAt',
+  attempts: 'attempts'
+} as const
+
+export type MediaCleanupJobScalarFieldEnum = (typeof MediaCleanupJobScalarFieldEnum)[keyof typeof MediaCleanupJobScalarFieldEnum]
+
+
+export const UploadedMediaScalarFieldEnum = {
+  key: 'key',
+  ownerId: 'ownerId',
+  createdAt: 'createdAt'
+} as const
+
+export type UploadedMediaScalarFieldEnum = (typeof UploadedMediaScalarFieldEnum)[keyof typeof UploadedMediaScalarFieldEnum]
 
 
 export const WaitlistEntryScalarFieldEnum = {
@@ -144,6 +212,18 @@ export const WaitlistEntryScalarFieldEnum = {
 } as const
 
 export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
+
+
+export const DeclineRecordScalarFieldEnum = {
+  id: 'id',
+  fashionHouseId: 'fashionHouseId',
+  targetId: 'targetId',
+  actorId: 'actorId',
+  comment: 'comment',
+  createdAt: 'createdAt'
+} as const
+
+export type DeclineRecordScalarFieldEnum = (typeof DeclineRecordScalarFieldEnum)[keyof typeof DeclineRecordScalarFieldEnum]
 
 
 export const RateLimitBucketScalarFieldEnum = {
@@ -217,6 +297,8 @@ export const OrderScalarFieldEnum = {
   items: 'items',
   price: 'price',
   status: 'status',
+  cancellationRequestedAt: 'cancellationRequestedAt',
+  customerCollectedAt: 'customerCollectedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -414,19 +496,19 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
-
-
-export const JsonNullValueInput = {
-  JsonNull: JsonNull
-} as const
-
-export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -437,14 +519,6 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -452,4 +526,12 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
