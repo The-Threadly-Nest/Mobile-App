@@ -3,7 +3,7 @@ import { isReadyToWear } from "./orderFulfillment";
 
 export function isUnassignedOrder(order: any): boolean {
   if (!order || typeof order !== "object") return false;
-  if (isReadyToWear(order)) return ["order_placed", "booked", "pending", "pending_admin_review"].includes(String(order.status || "order_placed").toLowerCase());
+  if (isReadyToWear(order)) return false;
   return !order.staffId && !order.staff?.id && !isOrderCancelled(order.status) && !isOrderDelivered(order.status);
 }
 
@@ -20,7 +20,7 @@ export function isAcceptedOrder(order: any): boolean {
 /** Use record IDs, not customer names: one customer can place several orders. */
 export function adminOrderRequests(orders: any[], bookings: any[], includeDeclined = false) {
   const coveredBookings = new Set(orders.map(order => order.bookingId).filter(Boolean));
-  const requests = orders.filter(order => isUnassignedOrder(order) || (includeDeclined && normalizeStatus(order.status) === "declined")).map(order => ({
+  const requests = orders.filter(order => !isReadyToWear(order) && (isUnassignedOrder(order) || (includeDeclined && normalizeStatus(order.status) === "declined"))).map(order => ({
     ...order, orderId: order.id, customerName: order.customer?.name || "Customer",
     reason: order.itemName || "Order request", resolved: normalizeStatus(order.status) === "declined", bookingStatus: normalizeStatus(order.status) === "declined" ? "declined" : "pending",
   }));

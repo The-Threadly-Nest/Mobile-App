@@ -1,6 +1,5 @@
 import { useActivityBadges, ActivityBadge } from "@/shared/components/ActivityBadges";
 import { useDashboardBack } from "@/shared/hooks/useDashboardBack";
-import SellerPaymentCard from "@/shared/components/SellerPaymentCard";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, ScrollView, Pressable, Modal, ActivityIndicator, RefreshControl, Image, useWindowDimensions } from "react-native";
 import { Text } from "@/shared/components/Typography";
@@ -468,7 +467,7 @@ export default function AdminDashboard() {
           {/* Revenue Header */}
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
             <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#000000" }}>
-              Total Revenue
+              Gross payments
             </Text>
 
             {/* Daily Filter Pill */}
@@ -506,7 +505,7 @@ export default function AdminDashboard() {
 
           {revenueError ? <Pressable onPress={() => setRevenueRevision(value => value + 1)}><Text style={{ color: "#000000", fontSize: 12 }}>Couldn't refresh revenue. Tap to retry.</Text></Pressable> : null}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 }}>
-            <Text style={{ flex: 1, fontFamily: "InstrumentSans-Regular", color: "#000000", fontSize: 12 }}>Paid invoices · {periodLabels[revenuePeriod].toLowerCase()}</Text>
+            <Text style={{ flex: 1, fontFamily: "InstrumentSans-Regular", color: "#000000", fontSize: 12 }}>Payments received · {periodLabels[revenuePeriod].toLowerCase()}</Text>
             <Pressable onPress={() => router.push("/(admin)/invoices")} style={{ minHeight: 44, justifyContent: "center" }}><Text style={{ color: "#F96951", fontSize: 12, textDecorationLine: "underline" }}>See Details</Text></Pressable>
           </View>
           <Modal visible={periodPickerOpen} transparent animationType="fade" onRequestClose={() => setPeriodPickerOpen(false)}>
@@ -659,7 +658,6 @@ export default function AdminDashboard() {
           </View>
         )}
 
-        <SellerPaymentCard />
 
         {/* ─── 6. My Listed Items / Admin Products (Figma Spec) ─── */}
         <View style={{ marginBottom: 20 }}>

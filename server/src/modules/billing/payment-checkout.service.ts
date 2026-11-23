@@ -7,6 +7,7 @@ import { verifyCollectedSession } from "./payment-verification";
 import { PaymentJournal } from "./payment-journal";
 import { balanceIsDue, moneyUnits, type PaymentCurrency } from "./payment-policy";
 import { appLogger } from "../../core/logging";
+import { sendNotificationToAdmin } from "../../lib/notifications";
 
 const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const checkoutResponse = z.object({ checkout_id: z.string().regex(/^[A-Za-z0-9_-]{1,150}$/), checkout_url: z.string().url() });
@@ -75,6 +76,15 @@ export class PaymentCheckoutService {
     // from Bachs rather than trusting the event's amount/status or a redirect.
     const fresh = await this.provider.request<unknown>(`/v1/checkout-sessions/${event.data.checkout_id}`);
     const verified = verifyCollectedSession(fresh, { checkoutId: event.data.checkout_id, orderId: attempt.orderId, reference: attempt.id, amount: attempt.amount, currency: attempt.currency });
-    return this.journal.collect({ id: event.id, hash: hash(raw), type: event.type }, attempt, verified);
+    const result = await this.journal.collect({ id: event.id, hash: hash(raw), type: event.type }, attempt, verified);
+    // Only the first committed collection transition may send a push. Different
+    // webhook IDs for the same charge cannot trigger a second notification.
+    if ("notifyHouseId" in result && result.notifyHouseId) {
+      const label = attempt.phase === "deposit" ? "Deposit received" : attempt.phase === "balance" ? "Balance payment received" : "Payment received";
+      await sendNotificationToAdmin(result.notifyHouseId, label,
+        `${attempt.currency} ${Number(attempt.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} received for your order.`,
+        { screen: "seller-payment", orderId: attempt.orderId });
+    }
+    return { received: result.received, duplicate: result.duplicate };
   }
 }

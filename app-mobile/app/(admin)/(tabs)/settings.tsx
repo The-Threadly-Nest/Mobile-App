@@ -18,7 +18,7 @@ import {
   WalletCards,
 } from "lucide-react-native";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { adminApi } from "@/shared/utils/apiClient";
+import { adminApi, apiFetch } from "@/shared/utils/apiClient";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { ProfileDesignIcon, ProfileMenuGroups } from "@/shared/components/ProfileDesign";
 import { formatCurrency } from "@/shared/utils/formatters";
@@ -39,7 +39,7 @@ export default function AdminSettingsScreen() {
   const token = useAuthStore((s) => s.token);
 
   const [businessName, setBusinessName] = useState(storedShopName || name || "");
-  const availableBalance = "Coming Soon";
+  const [received, setReceived] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -47,9 +47,13 @@ export default function AdminSettingsScreen() {
       async function loadData() {
         if (!token) return;
         try {
-          const [profileRes] = await Promise.allSettled([
+          const [profileRes, paymentsRes] = await Promise.allSettled([
             adminApi.getProfile(),
+            apiFetch<{ enabled: boolean; currencies?: Array<{ currency: string; collected: string }> }>("/api/payments/seller/summary", { silent: true, cache: "no-store" }),
           ]);
+          if (active && paymentsRes.status === "fulfilled" && paymentsRes.value.enabled) {
+            setReceived(paymentsRes.value.currencies?.map(item => `${item.currency} ${Number(item.collected).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join("\n") || "0.00");
+          }
 
           if (active && profileRes.status === "fulfilled" && profileRes.value?.fashionHouse) {
             const house = profileRes.value.fashionHouse;
@@ -88,7 +92,7 @@ export default function AdminSettingsScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <ScrollView
         style={{ flex: 1, backgroundColor: "#FFFFFF" }}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 32, 60) }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 110, 130) }]}
         showsVerticalScrollIndicator={false}
       >
         {/* ─── Top Header Card (Figma Node 201:4329) ─── */}
@@ -105,8 +109,8 @@ export default function AdminSettingsScreen() {
             <Text style={[styles.headerTitle, navigationTitleLayout]}>My Profile</Text>
           </View>
 
-          <Text style={styles.balanceLabel}>Available Balance</Text>
-          <Text style={styles.balanceValue}>{availableBalance}</Text>
+          <Text style={styles.balanceLabel}>Gross payments received</Text>
+          <Text style={styles.balanceValue}>{received ?? "Unavailable"}</Text>
 
           <Pressable
             disabled={true}

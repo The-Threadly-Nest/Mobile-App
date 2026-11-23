@@ -28,7 +28,6 @@ import { formatCurrency, formatShortDate } from "@/shared/utils/formatters";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import { isReadyToWear, READY_ORDER_STAGES, READY_CUSTOMER_STAGES } from "@/shared/utils/orderFulfillment";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
-import { isUnassignedOrder } from "@/shared/utils/adminOrderQueues";
 
 const STATUS_CONFIG: Record<
   string,
@@ -190,8 +189,7 @@ export default function OrderDetailScreen() {
       },
     });
   };
-  const nextReadyStatus = !order || ["cancelled", "declined", "completed", "delivered"].includes(currentStatus) ? null
-    : isUnassignedOrder(order) ? { status: "in_production", label: "Accept order" }
+  const nextReadyStatus = !order || ["cancelled", "declined", "completed", "delivered", "pending_admin_review", "order_placed", "pending", "booked"].includes(currentStatus) ? null
       : ["ready", "ready_for_pickup"].includes(currentStatus) ? { status: "completed", label: "Mark completed" }
         : { status: "ready_for_pickup", label: "Mark ready for pickup" };
   const advanceReadyOrder = async () => {

@@ -17,7 +17,12 @@ async function handleMessageAction(response: any) {
   if (!notificationBelongsToAccount(data, useAuthStore.getState().userId)) return;
   const threadId = data.customerId || data.fashionHouseId;
   const token = useAuthStore.getState().token;
-  if (!threadId || !token) return;
+  if (!token) return;
+  if (data.screen === "seller-payment" && data.orderId && useAuthStore.getState().role === "admin") {
+    router.push({ pathname: "/(admin)/order-detail", params: { orderId: String(data.orderId) } } as any);
+    return;
+  }
+  if (!threadId && (actionId === "REPLY" || actionId === "MARK_READ")) return;
 
   const threadEndpoint = `/api/direct-messages/thread/${encodeURIComponent(String(threadId))}`;
   if (actionId === "REPLY") {

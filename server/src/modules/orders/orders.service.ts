@@ -851,6 +851,8 @@ export class OrdersService {
     }
 
     const readyToWear = isReadyOrder(order.items);
+    if (readyToWear && status === "declined") return rejectRequest({ error: "Ready-to-wear purchases are not order requests. Use the cancellation/refund process instead." }, 409);
+    if (readyToWear && ["pending_admin_review", "order_placed", "pending", "booked"].includes(order.status) && status !== "cancelled") return rejectRequest({ error: "Payment must be verified before preparing this purchase. No acceptance step is required." }, 409);
     if (input.authRole === "admin" && !readyToWear && !["declined", "cancelled"].includes(status)) {
       return rejectRequest({ error: "The assigned staff member updates custom-fit production progress." }, 403);
     }

@@ -1,6 +1,8 @@
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { DatabaseService } from "../../core/database/database.service";
+import { isReadyOrder } from "../../lib/order-fulfillment";
+import { moneyUnits } from "./payment-policy";
 
 export interface PaymentAttempt {
   id: string; orderId: string; customerId: string; phase: string; fingerprint: string;
@@ -51,7 +53,7 @@ export class PaymentJournal {
 
   async collect(event: { id: string; hash: string; type: string }, attempt: PaymentAttempt, payment: { checkoutId: string; paymentId: string }) {
     return this.database.identityClient.$transaction(async tx => {
-      await tx.$queryRaw`SELECT id FROM payment_attempts WHERE id=${attempt.id} FOR UPDATE`;
+      const locked = await tx.$queryRaw<Array<{ state: string }>>`SELECT state FROM payment_attempts WHERE id=${attempt.id} FOR UPDATE`;
       const recorded = await tx.$executeRaw`INSERT INTO payment_webhook_events (id,"payloadHash",type,"attemptId") VALUES (${event.id},${event.hash},${event.type},${attempt.id}) ON CONFLICT DO NOTHING`;
       if (!recorded) {
         const events = await tx.$queryRaw<Array<{ payloadHash: string }>>`SELECT "payloadHash" FROM payment_webhook_events WHERE id=${event.id}`;
@@ -62,7 +64,20 @@ export class PaymentJournal {
       // even if Bachs sends different event IDs for it. Roll back on conflict.
       const changed = await tx.$executeRaw`UPDATE payment_attempts SET state='collected',"checkoutId"=${payment.checkoutId},"paymentId"=${payment.paymentId},"updatedAt"=now() WHERE id=${attempt.id} AND ("checkoutId" IS NULL OR "checkoutId"=${payment.checkoutId}) AND ("paymentId" IS NULL OR "paymentId"=${payment.paymentId}) AND state IN ('submitting','open','collected')`;
       if (!changed) throw new ConflictException("Payment requires reconciliation.");
-      return { received: true, duplicate: false };
+      // Ready stock is purchased, not a bespoke request requiring acceptance.
+      // Advance only on verified full collection, in the same transaction.
+      if (attempt.phase === "full") {
+        const order = await tx.order.findUnique({ where: { id: attempt.orderId }, include: { invoice: true, fashionHouse: { select: { currency: true } } } });
+        if (order && isReadyOrder(order.items)) {
+          const total = order.invoice?.total ?? order.price + Math.round(order.price * 0.075);
+          const currency = order.invoice?.currency ?? order.fashionHouse.currency;
+          if (Number.isSafeInteger(total) && total > 0 && currency === attempt.currency && moneyUnits(`${total}.00`) === moneyUnits(attempt.amount)) {
+            await tx.order.updateMany({ where: { id: order.id, status: { in: ["pending_admin_review", "order_placed", "pending", "booked"] } }, data: { status: "in_production" } });
+          }
+        }
+      }
+      const order = locked[0]?.state !== "collected" ? await tx.order.findUnique({ where: { id: attempt.orderId }, select: { fashionHouseId: true } }) : null;
+      return { received: true, duplicate: false, notifyHouseId: order?.fashionHouseId };
     });
   }
 

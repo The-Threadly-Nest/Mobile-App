@@ -24,6 +24,30 @@ import { revenuePeriodRange } from "../../lib/revenue-period";
 export class FashionHouseAdminService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
 
+  private async receivedRevenue(houseId: string, range?: { gte?: Date; lt?: Date }) {
+    const start = range?.gte ?? new Date(0);
+    const end = range?.lt ?? new Date("9999-01-01T00:00:00Z");
+    // Scope privileged ledger reads to the house already resolved from this
+    // session. Never add a paid invoice a second time for an online-paid order.
+    if (process.env.BACHS_PAYMENTS_MODE !== "sandbox") return this.database.client.invoice.aggregate({
+      _sum: { total: true }, where: { paymentStatus: "paid", createdAt: { gte: start, lt: end }, order: { fashionHouseId: houseId } },
+    });
+    const rows = await this.database.identityClient.$queryRaw<Array<{ total: string }>>`
+      SELECT COALESCE(SUM(r.amount),0)::text AS total FROM (
+        SELECT p.amount FROM payment_attempts p JOIN orders o ON o.id=p."orderId"
+        JOIN fashion_houses h ON h.id=o."fashionHouseId"
+        WHERE o."fashionHouseId"=${houseId} AND p.state='collected' AND p.currency=h.currency
+          AND p."updatedAt">=${start} AND p."updatedAt"<${end}
+        UNION ALL
+        SELECT i.total::numeric AS amount FROM invoices i JOIN orders o ON o.id=i."orderId"
+        JOIN fashion_houses h ON h.id=o."fashionHouseId"
+        WHERE o."fashionHouseId"=${houseId} AND i."paymentStatus"='paid' AND i.currency=h.currency
+          AND i."createdAt">=${start} AND i."createdAt"<${end}
+          AND NOT EXISTS (SELECT 1 FROM payment_attempts p WHERE p."orderId"=o.id AND p.state='collected')
+      ) r`;
+    return { _sum: { total: Number(rows[0]?.total ?? 0) } };
+  }
+
   async getDashboardSummary(input: FashionHouseAdminInput<"getDashboardSummary">) {
     const period = input.query?.period ?? "this_month";
 
@@ -48,22 +72,8 @@ export class FashionHouseAdminService {
         },
       }),
       this.database.client.booking.count({ where: { fashionHouseId, status: "pending_admin_review" } }),
-      this.database.client.invoice.aggregate({
-        _sum: { total: true },
-        where: {
-          paymentStatus: "paid",
-          createdAt: { gte: monthStart, lt: nextMonthStart },
-          order: { fashionHouseId },
-        },
-      }),
-      period === "this_month" ? Promise.resolve(null) : this.database.client.invoice.aggregate({
-        _sum: { total: true },
-        where: {
-          paymentStatus: "paid",
-          ...(period === "all_time" ? {} : { createdAt: revenuePeriodRange(period, now) }),
-          order: { fashionHouseId },
-        },
-      }),
+      this.receivedRevenue(fashionHouseId, { gte: monthStart, lt: nextMonthStart }),
+      period === "this_month" ? Promise.resolve(null) : this.receivedRevenue(fashionHouseId, period === "all_time" ? undefined : revenuePeriodRange(period, now)),
       this.database.client.order.count({ where: {
         fashionHouseId,
         status: { not: "declined" },
@@ -130,14 +140,7 @@ export class FashionHouseAdminService {
           },
         }),
         this.database.client.booking.count({ where: { fashionHouseId, status: "pending_admin_review" } }),
-        this.database.client.invoice.aggregate({
-          _sum: { total: true },
-          where: {
-            paymentStatus: "paid",
-            createdAt: { gte: monthStart, lt: nextMonthStart },
-            order: { fashionHouseId },
-          },
-        }),
+        this.receivedRevenue(fashionHouseId, { gte: monthStart, lt: nextMonthStart }),
       ]);
 
     return {
