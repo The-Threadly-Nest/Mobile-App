@@ -4,7 +4,7 @@ import { DatabaseService } from "../../core/database/database.service";
 import { isReadyOrder } from "../../lib/order-fulfillment";
 import { decimalMoney, moneyUnits } from "./payment-policy";
 import { BachsSandboxClient } from "./bachs-client";
-import { verifyCollectedSession } from "./payment-verification";
+import { verifyCollectedSession, verifyPaymentFeeEvidence } from "./payment-verification";
 import { appLogger } from "../../core/logging";
 
 export interface PaymentAttempt {
@@ -141,13 +141,20 @@ export class PaymentJournal {
     const attempts = await this.database.identityClient.$queryRaw<PaymentAttempt[]>`
       SELECT p.*,p.amount::text AS amount FROM payment_attempts p JOIN orders o ON o.id=p."orderId"
       WHERE o."fashionHouseId"=${houseId} AND p.state='collected'
-        AND (p."paymentMethod" IS NULL OR p."paymentMethod"='UNKNOWN')
+        AND p."processingFee" IS NULL
         AND p."checkoutId" IS NOT NULL ORDER BY p."createdAt" LIMIT 3`;
     await Promise.all(attempts.map(async attempt => {
       if (!attempt.checkoutId || !/^[A-Za-z0-9_-]{1,150}$/.test(attempt.checkoutId)) return;
       try {
-        const fresh = await new BachsSandboxClient().request<unknown>(`/v1/checkout-sessions/${attempt.checkoutId}`, { timeoutMs: 5000 });
-        const payment = verifyCollectedSession(fresh, { checkoutId: attempt.checkoutId, orderId: attempt.orderId, reference: attempt.id, amount: attempt.amount, currency: attempt.currency });
+        const provider = new BachsSandboxClient();
+        let payment: { paymentId: string; processingFee: string | null; estimatedFee: string | null; paymentMethod: string };
+        if (attempt.paymentId && /^[A-Za-z0-9_-]{1,150}$/.test(attempt.paymentId)) {
+          const details = await provider.request<unknown>(`/v1/payments/${attempt.paymentId}`, { timeoutMs: 4000 });
+          payment = verifyPaymentFeeEvidence(details, { checkoutId: attempt.checkoutId, paymentId: attempt.paymentId, reference: attempt.id, amount: attempt.amount, currency: attempt.currency });
+        } else {
+          const fresh = await provider.request<unknown>(`/v1/checkout-sessions/${attempt.checkoutId}`, { timeoutMs: 4000 });
+          payment = verifyCollectedSession(fresh, { checkoutId: attempt.checkoutId, orderId: attempt.orderId, reference: attempt.id, amount: attempt.amount, currency: attempt.currency });
+        }
         // No payment state/date changes, provider writes, or notifications.
         await this.database.identityClient.$executeRaw`UPDATE payment_attempts SET
           "processingFee"=COALESCE("processingFee",${payment.processingFee}::numeric),
