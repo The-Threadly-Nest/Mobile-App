@@ -5,6 +5,7 @@ import { isReadyOrder } from "../../lib/order-fulfillment";
 import { decimalMoney, moneyUnits } from "./payment-policy";
 import { BachsSandboxClient } from "./bachs-client";
 import { verifyCollectedSession } from "./payment-verification";
+import { appLogger } from "../../core/logging";
 
 export interface PaymentAttempt {
   id: string; orderId: string; customerId: string; phase: string; fingerprint: string;
@@ -139,7 +140,8 @@ export class PaymentJournal {
     if (process.env.BACHS_PAYMENTS_MODE !== "sandbox" || !process.env.BACHS_API_KEY?.startsWith("sk_sandbox_")) return;
     const attempts = await this.database.identityClient.$queryRaw<PaymentAttempt[]>`
       SELECT p.*,p.amount::text AS amount FROM payment_attempts p JOIN orders o ON o.id=p."orderId"
-      WHERE o."fashionHouseId"=${houseId} AND p.state='collected' AND p."paymentMethod" IS NULL
+      WHERE o."fashionHouseId"=${houseId} AND p.state='collected'
+        AND (p."paymentMethod" IS NULL OR p."paymentMethod"='UNKNOWN')
         AND p."checkoutId" IS NOT NULL ORDER BY p."createdAt" LIMIT 3`;
     await Promise.all(attempts.map(async attempt => {
       if (!attempt.checkoutId || !/^[A-Za-z0-9_-]{1,150}$/.test(attempt.checkoutId)) return;
@@ -150,9 +152,15 @@ export class PaymentJournal {
         await this.database.identityClient.$executeRaw`UPDATE payment_attempts SET
           "processingFee"=COALESCE("processingFee",${payment.processingFee}::numeric),
           "estimatedFee"=COALESCE("estimatedFee",${payment.estimatedFee}::numeric),
-          "paymentMethod"=COALESCE("paymentMethod",${payment.paymentMethod})
+          "paymentMethod"=CASE WHEN "paymentMethod" IS NULL OR "paymentMethod"='UNKNOWN' THEN ${payment.paymentMethod} ELSE "paymentMethod" END
           WHERE id=${attempt.id} AND state='collected' AND "paymentId"=${payment.paymentId}`;
-      } catch { /* Unknown fee remains pending, never treated as zero. */ }
+        if (payment.processingFee === null && payment.estimatedFee === null) appLogger.warn("Seller earnings pending: verified checkout has no supported fee/payment method evidence.");
+      } catch (error) {
+        // No credentials, customer data or provider bodies in diagnostics.
+        appLogger.warn(error instanceof Error && error.name === "ZodError"
+          ? "Seller earnings pending: provider checkout response did not match the verification schema."
+          : "Seller earnings pending: provider lookup or payment verification failed. Check Bachs API read access and server logs.");
+      }
     }));
   }
 }

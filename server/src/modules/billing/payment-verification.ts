@@ -5,9 +5,9 @@ const sessionSchema = z.object({
   checkout_id: z.string().min(1), status: z.literal("completed"),
   payment_status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]),
   billing_currency: z.string().optional(), reference: z.string().min(1),
-  payment_method: z.string().optional(),
+  payment_method: z.string().nullish(),
   metadata: z.object({ order_id: z.string().min(1) }),
-  charge: z.object({ payment_id: z.string().min(1), status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]), fee_usd: z.string().optional() }),
+  charge: z.object({ payment_id: z.string().min(1), status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]), fee_usd: z.string().nullish() }),
 });
 
 /** Only call on a fresh server-to-provider GET, never a redirect or client body.
@@ -27,7 +27,7 @@ export function verifyCollectedSession(payload: unknown, expected: {
   }
   // fee_usd cannot be deducted from NGN without verified conversion evidence.
   let processingFee: string | null = null;
-  if (expected.currency === "USD" && session.charge.fee_usd !== undefined) {
+  if (expected.currency === "USD" && session.charge.fee_usd != null) {
     try { if (moneyUnits(session.charge.fee_usd) <= amount) processingFee = session.charge.fee_usd; } catch { /* Unknown fee remains pending. */ }
   }
   const paymentMethod = session.payment_method || "UNKNOWN";
