@@ -1,4 +1,4 @@
-import { Controller, Get, Header, HttpCode, Inject, Injectable, NotFoundException, UseGuards } from "@nestjs/common";
+import { ConflictException, Controller, Get, Header, HttpCode, Inject, Injectable, NotFoundException, UseGuards } from "@nestjs/common";
 import { AllowedRoles, RolesGuard, SessionGuard } from "../../core/auth/access.guards";
 import { getOwnFashionHouseId } from "../../core/auth/account-identity";
 import { DatabaseService } from "../../core/database/database.service";
@@ -44,6 +44,27 @@ export class SellerPaymentsService {
       payments: attempts.map(a => ({ phase: a.phase, amount: a.amount, currency: a.currency, state: a.state, updatedAt: a.updatedAt })),
     };
   }
+
+  async receipt(input: EndpointContext) {
+    const houseId = getOwnFashionHouseId(input);
+    const payment = await this.order(input);
+    if (!("paid" in payment) || !payment.paid) throw new ConflictException("A receipt is available only after full payment is verified.");
+    const order = await this.database.client.order.findFirst({ where: { id: input.params.orderId, fashionHouseId: houseId }, include: {
+      invoice: true, customer: { select: { name: true } }, fashionHouse: { select: { shopName: true, brandLogoUrl: true, location: true } },
+    } });
+    if (!order || !isReadyOrder(order.items)) throw new NotFoundException("Ready-to-wear purchase not found.");
+    const attempts = await this.journal.houseOrderAttempts(houseId, order.id);
+    const received = attempts.filter(attempt => attempt.state === "collected");
+    const subtotal = order.invoice?.subtotal ?? order.price;
+    const taxAmount = order.invoice?.taxAmount ?? Math.round(subtotal * 0.075);
+    return {
+      orderId: order.id, customerName: order.customer.name, shopName: order.fashionHouse.shopName,
+      shopLogo: order.fashionHouse.brandLogoUrl, location: order.fashionHouse.location,
+      itemName: order.itemName, subtotal, taxAmount, total: order.invoice?.total ?? subtotal + taxAmount,
+      currency: payment.currency, paidAt: received.reduce((latest, attempt) => attempt.updatedAt > latest ? attempt.updatedAt : latest, received[0]?.updatedAt ?? order.createdAt),
+      status: "paid", sandbox: true,
+    };
+  }
 }
 
 @Controller("api/payments/seller")
@@ -63,4 +84,10 @@ export class SellerPaymentsController {
   @Header("Cache-Control", "no-store")
   @RateLimit("seller-order-payments", 60, 60000, true)
   order(@RequestInput({}) input: EndpointContext) { return this.service.order(input); }
+
+  @Get("orders/:orderId/receipt")
+  @HttpCode(200)
+  @Header("Cache-Control", "no-store")
+  @RateLimit("seller-payment-receipt", 30, 60000, true)
+  receipt(@RequestInput({}) input: EndpointContext) { return this.service.receipt(input); }
 }
