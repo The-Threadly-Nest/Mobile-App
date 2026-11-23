@@ -340,7 +340,7 @@ export type RevenuePeriod = "this_month" | "last_month" | "this_year" | "all_tim
 export type AdminDashboardSummary = Pick<
   AdminSummary,
   "activeOrdersCount" | "pendingBookingsCount" | "revenueThisMonth"
-> & { revenue?: number; period?: RevenuePeriod; acceptedOrdersCount?: number };
+> & { revenue?: number; period?: RevenuePeriod; acceptedOrdersCount?: number; sellerEarnings?: number | null; earningsPending?: boolean };
 
 export const adminApi = {
   getProfile: async () => {

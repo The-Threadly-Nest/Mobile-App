@@ -6,7 +6,7 @@ const sessionSchema = z.object({
   payment_status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]),
   billing_currency: z.string().optional(), reference: z.string().min(1),
   metadata: z.object({ order_id: z.string().min(1) }),
-  charge: z.object({ payment_id: z.string().min(1), status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]) }),
+  charge: z.object({ payment_id: z.string().min(1), status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]), fee_usd: z.string().optional() }),
 });
 
 /** Only call on a fresh server-to-provider GET, never a redirect or client body.
@@ -24,5 +24,10 @@ export function verifyCollectedSession(payload: unknown, expected: {
       moneyUnits(session.amount) !== amount || moneyUnits(session.charge.amount) !== amount) {
     throw new Error("Payment verification failed. Manual reconciliation required.");
   }
-  return { paymentId: session.charge.payment_id, checkoutId: session.checkout_id, amount: expected.amount, currency: expected.currency };
+  // fee_usd cannot be deducted from NGN without verified conversion evidence.
+  let processingFee: string | null = null;
+  if (expected.currency === "USD" && session.charge.fee_usd !== undefined) {
+    try { if (moneyUnits(session.charge.fee_usd) <= amount) processingFee = session.charge.fee_usd; } catch { /* Unknown fee remains pending. */ }
+  }
+  return { paymentId: session.charge.payment_id, checkoutId: session.checkout_id, amount: expected.amount, currency: expected.currency, processingFee };
 }

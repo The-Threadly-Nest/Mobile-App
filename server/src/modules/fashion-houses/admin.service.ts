@@ -6,6 +6,7 @@ import { DatabaseService } from "../../core/database/database.service";
 import { isAvailabilityConflictError, isValidTimeZone, slotsOverlap, zonedDateTimeToUtc } from "../../lib/availability";
 import { replaceWeeklyAvailability } from "../../lib/booking-schedule";
 import { revenuePeriodRange } from "../../lib/revenue-period";
+import { PaymentJournal } from "../billing/payment-journal";
 
 // Lightweight figures used by the dashboard's background refresh. Keep this
 // separate from the settings summary so polling does not repeatedly calculate
@@ -22,7 +23,7 @@ import { revenuePeriodRange } from "../../lib/revenue-period";
 
 @Injectable()
 export class FashionHouseAdminService {
-  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
+  constructor(@Inject(DatabaseService) private readonly database: DatabaseService, @Inject(PaymentJournal) private readonly journal: PaymentJournal) { }
 
   private async receivedRevenue(houseId: string, range?: { gte?: Date; lt?: Date }) {
     const start = range?.gte ?? new Date(0);
@@ -53,7 +54,7 @@ export class FashionHouseAdminService {
 
     const fashionHouse = await this.database.client.fashionHouse.findUnique({
       where: { adminId: input.authUserId! },
-      select: { id: true },
+      select: { id: true, currency: true },
     });
     if (!fashionHouse) {
       return rejectRequest({ error: "Fashion house profile not found." }, 404);
@@ -84,7 +85,12 @@ export class FashionHouseAdminService {
       } }),
     ]);
 
+    const earnings = process.env.BACHS_PAYMENTS_MODE === "sandbox"
+      ? await this.journal.houseEarnings(fashionHouseId, revenuePeriodRange(period, now)) : null;
+    const houseEarnings = earnings?.find(item => item.currency === fashionHouse.currency);
     return {
+      sellerEarnings: earnings === null || houseEarnings?.pending ? null : Number(houseEarnings?.sellerEarnings ?? "0"),
+      earningsPending: earnings === null || Boolean(houseEarnings?.pending),
       activeOrdersCount,
       acceptedOrdersCount,
       pendingBookingsCount,

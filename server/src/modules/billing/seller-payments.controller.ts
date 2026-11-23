@@ -15,7 +15,7 @@ export class SellerPaymentsService {
   async summary(input: EndpointContext) {
     const houseId = getOwnFashionHouseId(input);
     if (process.env.BACHS_PAYMENTS_MODE !== "sandbox") return { enabled: false };
-    return { enabled: true, sandbox: true, currencies: await this.journal.houseCollections(houseId), releaseEnabled: false };
+    return { enabled: true, sandbox: true, currencies: await this.journal.houseCollections(houseId), earnings: await this.journal.houseEarnings(houseId), releaseEnabled: false };
   }
 
   async order(input: EndpointContext) {

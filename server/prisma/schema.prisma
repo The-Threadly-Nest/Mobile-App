@@ -20,6 +20,7 @@ model PaymentAttempt {
   phase String
   fingerprint String
   amount Decimal @db.Decimal(17, 2)
+  processingFee Decimal? @db.Decimal(17, 2)
   currency String
   providerKey String @unique
   requestBody Json

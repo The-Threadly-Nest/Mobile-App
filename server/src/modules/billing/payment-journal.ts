@@ -2,7 +2,7 @@ import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { DatabaseService } from "../../core/database/database.service";
 import { isReadyOrder } from "../../lib/order-fulfillment";
-import { moneyUnits } from "./payment-policy";
+import { decimalMoney, moneyUnits } from "./payment-policy";
 
 export interface PaymentAttempt {
   id: string; orderId: string; customerId: string; phase: string; fingerprint: string;
@@ -51,7 +51,7 @@ export class PaymentJournal {
     return rows[0];
   }
 
-  async collect(event: { id: string; hash: string; type: string }, attempt: PaymentAttempt, payment: { checkoutId: string; paymentId: string }) {
+  async collect(event: { id: string; hash: string; type: string }, attempt: PaymentAttempt, payment: { checkoutId: string; paymentId: string; processingFee?: string | null }) {
     return this.database.identityClient.$transaction(async tx => {
       const locked = await tx.$queryRaw<Array<{ state: string }>>`SELECT state FROM payment_attempts WHERE id=${attempt.id} FOR UPDATE`;
       const recorded = await tx.$executeRaw`INSERT INTO payment_webhook_events (id,"payloadHash",type,"attemptId") VALUES (${event.id},${event.hash},${event.type},${attempt.id}) ON CONFLICT DO NOTHING`;
@@ -64,6 +64,7 @@ export class PaymentJournal {
       // even if Bachs sends different event IDs for it. Roll back on conflict.
       const changed = await tx.$executeRaw`UPDATE payment_attempts SET state='collected',"checkoutId"=${payment.checkoutId},"paymentId"=${payment.paymentId},"updatedAt"=now() WHERE id=${attempt.id} AND ("checkoutId" IS NULL OR "checkoutId"=${payment.checkoutId}) AND ("paymentId" IS NULL OR "paymentId"=${payment.paymentId}) AND state IN ('submitting','open','collected')`;
       if (!changed) throw new ConflictException("Payment requires reconciliation.");
+      if (payment.processingFee != null) await tx.$executeRaw`UPDATE payment_attempts SET "processingFee"=COALESCE("processingFee",${payment.processingFee}::numeric) WHERE id=${attempt.id}`;
       // Ready stock is purchased, not a bespoke request requiring acceptance.
       // Advance only on verified full collection, in the same transaction.
       if (attempt.phase === "full") {
@@ -97,5 +98,34 @@ export class PaymentJournal {
 
   async houseOrderAttempts(houseId: string, orderId: string) {
     return this.database.identityClient.$queryRaw<Array<{ phase: string; amount: string; currency: string; state: string; updatedAt: Date }>>`SELECT p.phase,p.amount::text AS amount,p.currency,p.state,p."updatedAt" FROM payment_attempts p JOIN orders o ON o.id=p."orderId" WHERE o."fashionHouseId"=${houseId} AND o.id=${orderId} ORDER BY p."createdAt",p.id`;
+  }
+
+  async houseEarnings(houseId: string, range?: { gte?: Date; lt?: Date }) {
+    const start = range?.gte ?? new Date(0);
+    const end = range?.lt ?? new Date("9999-01-01T00:00:00Z");
+    const rows = await this.database.identityClient.$queryRaw<Array<{ currency: string; collected: string; fees: string | null; missing: number; subtotal: number; total: number; status: string }>>`
+      SELECT p.currency, SUM(p.amount)::text AS collected, SUM(p."processingFee")::text AS fees,
+        COUNT(*) FILTER (WHERE p."processingFee" IS NULL)::int AS missing,
+        COALESCE(i.subtotal,o.price)::int AS subtotal,
+        COALESCE(i.total,o.price+ROUND(o.price*0.075))::int AS total, o.status
+      FROM payment_attempts p JOIN orders o ON o.id=p."orderId"
+      LEFT JOIN invoices i ON i."orderId"=o.id
+      WHERE o."fashionHouseId"=${houseId} AND p.state='collected'
+      GROUP BY o.id,p.currency,i.subtotal,i.total
+      HAVING MAX(p."updatedAt") >= ${start} AND MAX(p."updatedAt") < ${end}`;
+    const totals = new Map<string, { units: bigint; pending: boolean }>();
+    for (const row of rows) {
+      const current = totals.get(row.currency) ?? { units: 0n, pending: false };
+      if (!Number.isSafeInteger(row.subtotal) || row.subtotal <= 0 || !Number.isSafeInteger(row.total) || row.total < row.subtotal) {
+        current.pending = true; totals.set(row.currency, current); continue;
+      }
+      const subtotal = moneyUnits(`${row.subtotal}.00`);
+      const fees = row.fees === null ? 0n : moneyUnits(row.fees);
+      const net = subtotal - (subtotal * 1000n + 5000n) / 10000n - fees;
+      if (row.missing > 0 || moneyUnits(row.collected) !== moneyUnits(`${row.total}.00`) || ["cancelled", "declined"].includes(row.status) || net < 0n) current.pending = true;
+      else current.units += net;
+      totals.set(row.currency, current);
+    }
+    return [...totals].map(([currency, value]) => ({ currency, sellerEarnings: value.pending ? null : decimalMoney(value.units), pending: value.pending }));
   }
 }

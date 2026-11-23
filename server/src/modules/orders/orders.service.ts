@@ -723,6 +723,7 @@ export class OrdersService {
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       ...collectionWindow(page, limit),
       include: {
+        fashionHouse: { select: { currency: true } },
         customer: { select: { id: true, name: true, phone: true } },
         staff: { select: { id: true, name: true, email: true } },
         invoice: {
@@ -737,6 +738,24 @@ export class OrdersService {
       },
     });
 
+    // Backfill the workflow transition for purchases collected before automatic
+    // preparation was introduced. Invoice labels/client flags are not evidence.
+    if (input.authRole === "admin" && process.env.BACHS_PAYMENTS_MODE === "sandbox") {
+      for (const order of orders) {
+        if (!isReadyOrder(order.items) || !["pending_admin_review", "order_placed", "pending", "booked"].includes(order.status)) continue;
+        const total = order.invoice?.total ?? order.price + Math.round(order.price * 0.075);
+        const currency = order.invoice?.currency ?? order.fashionHouse.currency;
+        if (!Number.isSafeInteger(total) || total <= 0) continue;
+        const changed = await this.database.identityClient.$executeRaw`
+          UPDATE orders o SET status='in_production', "updatedAt"=now()
+          WHERE o.id=${order.id} AND o."fashionHouseId"=${fhId} AND o.status=${order.status}
+            AND EXISTS (SELECT 1 FROM payment_attempts p WHERE p."orderId"=o.id
+              AND p.phase='full' AND p.state='collected' AND p.currency=${currency} AND p.amount=${String(total)}::numeric)
+            AND NOT EXISTS (SELECT 1 FROM payment_attempts p WHERE p."orderId"=o.id
+              AND (p.state IN ('review','submitting') OR (p.state='collected' AND (p.phase<>'full' OR p.currency<>${currency}))))`;
+        if (changed === 1) order.status = "in_production";
+      }
+    }
     const declineRecords = orders.length ? await this.database.client.$queryRaw<Array<{ targetId: string; comment: string }>>`SELECT DISTINCT ON ("targetId") "targetId", comment FROM decline_records WHERE "fashionHouseId" = ${fhId} AND "targetId" = ANY(${orders.map(order => order.id)}::text[]) ORDER BY "targetId", "createdAt" DESC` : [];
     return collectionPage(orders.map(order => ({ ...order, declineComment: declineRecords.find(record => record.targetId === order.id)?.comment || null })), page, limit);
 

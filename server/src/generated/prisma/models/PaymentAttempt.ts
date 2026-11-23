@@ -28,10 +28,12 @@ export type AggregatePaymentAttempt = {
 
 export type PaymentAttemptAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  processingFee: runtime.Decimal | null
 }
 
 export type PaymentAttemptSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  processingFee: runtime.Decimal | null
 }
 
 export type PaymentAttemptMinAggregateOutputType = {
@@ -41,6 +43,7 @@ export type PaymentAttemptMinAggregateOutputType = {
   phase: string | null
   fingerprint: string | null
   amount: runtime.Decimal | null
+  processingFee: runtime.Decimal | null
   currency: string | null
   providerKey: string | null
   state: string | null
@@ -58,6 +61,7 @@ export type PaymentAttemptMaxAggregateOutputType = {
   phase: string | null
   fingerprint: string | null
   amount: runtime.Decimal | null
+  processingFee: runtime.Decimal | null
   currency: string | null
   providerKey: string | null
   state: string | null
@@ -75,6 +79,7 @@ export type PaymentAttemptCountAggregateOutputType = {
   phase: number
   fingerprint: number
   amount: number
+  processingFee: number
   currency: number
   providerKey: number
   requestBody: number
@@ -90,10 +95,12 @@ export type PaymentAttemptCountAggregateOutputType = {
 
 export type PaymentAttemptAvgAggregateInputType = {
   amount?: true
+  processingFee?: true
 }
 
 export type PaymentAttemptSumAggregateInputType = {
   amount?: true
+  processingFee?: true
 }
 
 export type PaymentAttemptMinAggregateInputType = {
@@ -103,6 +110,7 @@ export type PaymentAttemptMinAggregateInputType = {
   phase?: true
   fingerprint?: true
   amount?: true
+  processingFee?: true
   currency?: true
   providerKey?: true
   state?: true
@@ -120,6 +128,7 @@ export type PaymentAttemptMaxAggregateInputType = {
   phase?: true
   fingerprint?: true
   amount?: true
+  processingFee?: true
   currency?: true
   providerKey?: true
   state?: true
@@ -137,6 +146,7 @@ export type PaymentAttemptCountAggregateInputType = {
   phase?: true
   fingerprint?: true
   amount?: true
+  processingFee?: true
   currency?: true
   providerKey?: true
   requestBody?: true
@@ -242,6 +252,7 @@ export type PaymentAttemptGroupByOutputType = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal
+  processingFee: runtime.Decimal | null
   currency: string
   providerKey: string
   requestBody: runtime.JsonValue
@@ -283,6 +294,7 @@ export type PaymentAttemptWhereInput = {
   phase?: Prisma.StringFilter<"PaymentAttempt"> | string
   fingerprint?: Prisma.StringFilter<"PaymentAttempt"> | string
   amount?: Prisma.DecimalFilter<"PaymentAttempt"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.DecimalNullableFilter<"PaymentAttempt"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFilter<"PaymentAttempt"> | string
   providerKey?: Prisma.StringFilter<"PaymentAttempt"> | string
   requestBody?: Prisma.JsonFilter<"PaymentAttempt">
@@ -303,6 +315,7 @@ export type PaymentAttemptOrderByWithRelationInput = {
   phase?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  processingFee?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   providerKey?: Prisma.SortOrder
   requestBody?: Prisma.SortOrder
@@ -330,6 +343,7 @@ export type PaymentAttemptWhereUniqueInput = Prisma.AtLeast<{
   phase?: Prisma.StringFilter<"PaymentAttempt"> | string
   fingerprint?: Prisma.StringFilter<"PaymentAttempt"> | string
   amount?: Prisma.DecimalFilter<"PaymentAttempt"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.DecimalNullableFilter<"PaymentAttempt"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFilter<"PaymentAttempt"> | string
   requestBody?: Prisma.JsonFilter<"PaymentAttempt">
   state?: Prisma.StringFilter<"PaymentAttempt"> | string
@@ -347,6 +361,7 @@ export type PaymentAttemptOrderByWithAggregationInput = {
   phase?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  processingFee?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   providerKey?: Prisma.SortOrder
   requestBody?: Prisma.SortOrder
@@ -373,6 +388,7 @@ export type PaymentAttemptScalarWhereWithAggregatesInput = {
   phase?: Prisma.StringWithAggregatesFilter<"PaymentAttempt"> | string
   fingerprint?: Prisma.StringWithAggregatesFilter<"PaymentAttempt"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"PaymentAttempt"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.DecimalNullableWithAggregatesFilter<"PaymentAttempt"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringWithAggregatesFilter<"PaymentAttempt"> | string
   providerKey?: Prisma.StringWithAggregatesFilter<"PaymentAttempt"> | string
   requestBody?: Prisma.JsonWithAggregatesFilter<"PaymentAttempt">
@@ -391,6 +407,7 @@ export type PaymentAttemptCreateInput = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency: string
   providerKey: string
   requestBody: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -411,6 +428,7 @@ export type PaymentAttemptUncheckedCreateInput = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency: string
   providerKey: string
   requestBody: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -431,6 +449,7 @@ export type PaymentAttemptUpdateInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -451,6 +470,7 @@ export type PaymentAttemptUncheckedUpdateInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -471,6 +491,7 @@ export type PaymentAttemptCreateManyInput = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency: string
   providerKey: string
   requestBody: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -489,6 +510,7 @@ export type PaymentAttemptUpdateManyMutationInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -507,6 +529,7 @@ export type PaymentAttemptUncheckedUpdateManyInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -530,6 +553,7 @@ export type PaymentAttemptCountOrderByAggregateInput = {
   phase?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  processingFee?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   providerKey?: Prisma.SortOrder
   requestBody?: Prisma.SortOrder
@@ -543,6 +567,7 @@ export type PaymentAttemptCountOrderByAggregateInput = {
 
 export type PaymentAttemptAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  processingFee?: Prisma.SortOrder
 }
 
 export type PaymentAttemptMaxOrderByAggregateInput = {
@@ -552,6 +577,7 @@ export type PaymentAttemptMaxOrderByAggregateInput = {
   phase?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  processingFee?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   providerKey?: Prisma.SortOrder
   state?: Prisma.SortOrder
@@ -569,6 +595,7 @@ export type PaymentAttemptMinOrderByAggregateInput = {
   phase?: Prisma.SortOrder
   fingerprint?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  processingFee?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   providerKey?: Prisma.SortOrder
   state?: Prisma.SortOrder
@@ -581,6 +608,7 @@ export type PaymentAttemptMinOrderByAggregateInput = {
 
 export type PaymentAttemptSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  processingFee?: Prisma.SortOrder
 }
 
 export type PaymentAttemptScalarRelationFilter = {
@@ -599,6 +627,14 @@ export type StringFieldUpdateOperationsInput = {
 
 export type DecimalFieldUpdateOperationsInput = {
   set?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -650,6 +686,7 @@ export type PaymentAttemptCreateWithoutRequestKeysInput = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency: string
   providerKey: string
   requestBody: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -669,6 +706,7 @@ export type PaymentAttemptUncheckedCreateWithoutRequestKeysInput = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency: string
   providerKey: string
   requestBody: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -704,6 +742,7 @@ export type PaymentAttemptUpdateWithoutRequestKeysInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -723,6 +762,7 @@ export type PaymentAttemptUncheckedUpdateWithoutRequestKeysInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -742,6 +782,7 @@ export type PaymentAttemptCreateWithoutWebhookEventsInput = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency: string
   providerKey: string
   requestBody: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -761,6 +802,7 @@ export type PaymentAttemptUncheckedCreateWithoutWebhookEventsInput = {
   phase: string
   fingerprint: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency: string
   providerKey: string
   requestBody: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -796,6 +838,7 @@ export type PaymentAttemptUpdateWithoutWebhookEventsInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -815,6 +858,7 @@ export type PaymentAttemptUncheckedUpdateWithoutWebhookEventsInput = {
   phase?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  processingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   providerKey?: Prisma.StringFieldUpdateOperationsInput | string
   requestBody?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -874,6 +918,7 @@ export type PaymentAttemptSelect<ExtArgs extends runtime.Types.Extensions.Intern
   phase?: boolean
   fingerprint?: boolean
   amount?: boolean
+  processingFee?: boolean
   currency?: boolean
   providerKey?: boolean
   requestBody?: boolean
@@ -895,6 +940,7 @@ export type PaymentAttemptSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   phase?: boolean
   fingerprint?: boolean
   amount?: boolean
+  processingFee?: boolean
   currency?: boolean
   providerKey?: boolean
   requestBody?: boolean
@@ -913,6 +959,7 @@ export type PaymentAttemptSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   phase?: boolean
   fingerprint?: boolean
   amount?: boolean
+  processingFee?: boolean
   currency?: boolean
   providerKey?: boolean
   requestBody?: boolean
@@ -931,6 +978,7 @@ export type PaymentAttemptSelectScalar = {
   phase?: boolean
   fingerprint?: boolean
   amount?: boolean
+  processingFee?: boolean
   currency?: boolean
   providerKey?: boolean
   requestBody?: boolean
@@ -942,7 +990,7 @@ export type PaymentAttemptSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentAttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "customerId" | "phase" | "fingerprint" | "amount" | "currency" | "providerKey" | "requestBody" | "state" | "checkoutId" | "checkoutUrl" | "paymentId" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentAttempt"]>
+export type PaymentAttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "customerId" | "phase" | "fingerprint" | "amount" | "processingFee" | "currency" | "providerKey" | "requestBody" | "state" | "checkoutId" | "checkoutUrl" | "paymentId" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentAttempt"]>
 export type PaymentAttemptInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requestKeys?: boolean | Prisma.PaymentAttempt$requestKeysArgs<ExtArgs>
   webhookEvents?: boolean | Prisma.PaymentAttempt$webhookEventsArgs<ExtArgs>
@@ -964,6 +1012,7 @@ export type $PaymentAttemptPayload<ExtArgs extends runtime.Types.Extensions.Inte
     phase: string
     fingerprint: string
     amount: runtime.Decimal
+    processingFee: runtime.Decimal | null
     currency: string
     providerKey: string
     requestBody: runtime.JsonValue
@@ -1404,6 +1453,7 @@ export interface PaymentAttemptFieldRefs {
   readonly phase: Prisma.FieldRef<"PaymentAttempt", 'String'>
   readonly fingerprint: Prisma.FieldRef<"PaymentAttempt", 'String'>
   readonly amount: Prisma.FieldRef<"PaymentAttempt", 'Decimal'>
+  readonly processingFee: Prisma.FieldRef<"PaymentAttempt", 'Decimal'>
   readonly currency: Prisma.FieldRef<"PaymentAttempt", 'String'>
   readonly providerKey: Prisma.FieldRef<"PaymentAttempt", 'String'>
   readonly requestBody: Prisma.FieldRef<"PaymentAttempt", 'Json'>

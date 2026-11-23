@@ -2337,6 +2337,7 @@ export const PaymentAttemptScalarFieldEnum = {
   phase: 'phase',
   fingerprint: 'fingerprint',
   amount: 'amount',
+  processingFee: 'processingFee',
   currency: 'currency',
   providerKey: 'providerKey',
   requestBody: 'requestBody',

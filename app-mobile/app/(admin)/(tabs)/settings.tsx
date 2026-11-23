@@ -49,10 +49,10 @@ export default function AdminSettingsScreen() {
         try {
           const [profileRes, paymentsRes] = await Promise.allSettled([
             adminApi.getProfile(),
-            apiFetch<{ enabled: boolean; currencies?: Array<{ currency: string; collected: string }> }>("/api/payments/seller/summary", { silent: true, cache: "no-store" }),
+            apiFetch<{ enabled: boolean; earnings?: Array<{ currency: string; sellerEarnings: string | null; pending: boolean }> }>("/api/payments/seller/summary", { silent: true, cache: "no-store" }),
           ]);
           if (active && paymentsRes.status === "fulfilled" && paymentsRes.value.enabled) {
-            setReceived(paymentsRes.value.currencies?.map(item => `${item.currency} ${Number(item.collected).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join("\n") || "0.00");
+            setReceived(paymentsRes.value.earnings === undefined ? "Calculating earnings" : paymentsRes.value.earnings.map(item => item.pending || item.sellerEarnings === null ? "Calculating earnings" : `${item.currency} ${Number(item.sellerEarnings).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join("\n") || "0.00");
           }
 
           if (active && profileRes.status === "fulfilled" && profileRes.value?.fashionHouse) {
@@ -109,7 +109,7 @@ export default function AdminSettingsScreen() {
             <Text style={[styles.headerTitle, navigationTitleLayout]}>My Profile</Text>
           </View>
 
-          <Text style={styles.balanceLabel}>Gross payments received</Text>
+          <Text style={styles.balanceLabel}>Seller earnings</Text>
           <Text style={styles.balanceValue}>{received ?? "Unavailable"}</Text>
 
           <Pressable
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
     paddingRight: 60,
-    color: "#453332",
+    color: "#FFFFFF",
     letterSpacing: -0.2,
   },
   balanceLabel: {
