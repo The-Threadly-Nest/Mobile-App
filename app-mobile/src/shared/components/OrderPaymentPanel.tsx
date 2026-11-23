@@ -26,6 +26,9 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
   useEffect(() => { onConfirmedChange?.(confirmed); }, [confirmed, onConfirmedChange]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A provider return is not proof of payment. Keep the returned instalment
+  // non-actionable while the server waits for verified collection.
+  const [returnedPhase, setReturnedPhase] = useState<string | null>(null);
   const [paymentWindow, setPaymentWindow] = useState<{ checkoutUrl: string; returnUrl: string; phase: string } | null>(null);
   useEffect(() => { onBusyChange?.(busy || Boolean(paymentWindow)); }, [busy, paymentWindow, onBusyChange]);
   useEffect(() => { onWindowChange?.(Boolean(paymentWindow)); }, [paymentWindow, onWindowChange]);
@@ -72,7 +75,7 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
 
   const pay = async () => {
     if (openInPaymentPage) { router.push({ pathname: "/(customer)/payment/[orderId]", params: { orderId } }); return; }
-    if (submitting.current || !status?.canCheckout || !status.phase || !status.requestKey || !userId) return;
+    if (submitting.current || returnedPhase === status?.phase || !status?.canCheckout || !status.phase || !status.requestKey || !userId) return;
     submitting.current = true;
     setBusy(true);
     setError("");
@@ -107,7 +110,7 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
   };
 
   useEffect(() => {
-    if (autoStart && status?.canCheckout && !autoStarted.current) {
+    if (autoStart && status?.canCheckout && returnedPhase !== status.phase && !autoStarted.current) {
       autoStarted.current = true;
       void pay();
     }
@@ -121,7 +124,7 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
       <View style={[styles.trackingBadge, status?.paid && { backgroundColor: colors.secondary }]}><Text style={[styles.trackingBadgeText, status?.paid && { color: colors.background }]}>{label}</Text></View>
     </Pressable>;
   }
-  if (paymentWindow) return <View style={[cardStyle, fillSpace && { flex: 1, minHeight: 0 }]}><InAppPaymentWindow {...paymentWindow} fillSpace={fillSpace} onClose={() => { setPaymentWindow(null); void refresh(); }} /></View>;
+  if (paymentWindow) return <View style={[cardStyle, fillSpace && { flex: 1, minHeight: 0 }]}><InAppPaymentWindow {...paymentWindow} fillSpace={fillSpace} onClose={(returned) => { if (returned) setReturnedPhase(paymentWindow.phase); setPaymentWindow(null); void refresh(); }} /></View>;
   if (!userId) return showUnavailable ? <View style={cardStyle}><Text style={styles.title}>Refresh your session</Text><Text style={styles.body}>Please sign out and sign in again before paying. Your order is saved.</Text></View> : null;
   if ((!status && !error) || busy || (autoStart && status?.canCheckout && !autoStarted.current)) return <View style={[cardStyle, styles.preparing]} accessibilityLiveRegion="polite">
     <ActivityIndicator color={colors.secondary} />
@@ -136,6 +139,12 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
     <View style={styles.confirmationIcon}><Check size={44} color={colors.background} strokeWidth={2.5} /></View>
     <Text accessibilityRole="header" style={styles.confirmationTitle}>{status.paid ? "Payment received" : "Deposit received"}</Text>
     {status.awaitingProduction && !status.paid ? <Text style={[styles.body, { textAlign: "center" }]}>Balance due when production starts.</Text> : null}
+  </View>;
+  if (returnedPhase && (!status.phase || returnedPhase === status.phase)) return <View style={[cardStyle, styles.confirmation]} accessibilityLiveRegion="polite">
+    <ActivityIndicator size="large" color={colors.secondary} />
+    <Text style={styles.confirmationTitle}>Verifying payment</Text>
+    <Text style={[styles.body, { textAlign: "center" }]}>{error || "Waiting for secure confirmation. Please don't pay again."}</Text>
+    <Button label="Check payment status" variant="secondary" onPress={() => void refresh()} />
   </View>;
   const amount = `${status.currency} ${Number(status.amountDue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return <View style={cardStyle}>

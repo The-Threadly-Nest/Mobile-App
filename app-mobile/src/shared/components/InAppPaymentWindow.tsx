@@ -12,17 +12,18 @@ import { isBachsCheckoutUrl, paymentNavigationAction } from "@/shared/utils/paym
 const PaymentWebView: React.ComponentType<WebViewProps> | null = Platform.OS !== "web" && TurboModuleRegistry.get("RNCWebViewModule")
   ? require("react-native-webview").WebView : null;
 
-export default function InAppPaymentWindow({ checkoutUrl, returnUrl, onClose, fillSpace = false }: { checkoutUrl: string; returnUrl: string; onClose: () => void; fillSpace?: boolean }) {
+export default function InAppPaymentWindow({ checkoutUrl, returnUrl, onClose, fillSpace = false }: { checkoutUrl: string; returnUrl: string; onClose: (returned?: boolean) => void; fillSpace?: boolean }) {
   const { height } = useWindowDimensions();
   const source = useMemo(() => ({ uri: checkoutUrl }), [checkoutUrl]);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState("");
   const [closing, setClosing] = useState(false);
   const finished = useRef(false);
-  const close = () => { if (!finished.current) { finished.current = true; onClose(); } };
+  const close = () => { if (!finished.current) { finished.current = true; onClose(false); } };
+  const returned = () => { if (!finished.current) { finished.current = true; onClose(true); } };
   const navigate = (url: string, topFrame = true) => {
     const action = paymentNavigationAction(url, returnUrl, topFrame);
-    if (action === "return") { close(); return false; }
+    if (action === "return") { returned(); return false; }
     if (action === "block") setProblem("This payment method requires a link outside Owuja. It was blocked. Choose another method, or close and check payment status before trying again.");
     return action === "allow";
   };
@@ -43,7 +44,7 @@ export default function InAppPaymentWindow({ checkoutUrl, returnUrl, onClose, fi
           originWhitelist={["*"]}
           onShouldStartLoadWithRequest={request => navigate(request.url, request.isTopFrame !== false)}
           onNavigationStateChange={state => {
-            if (paymentNavigationAction(state.url, returnUrl) === "return") close();
+            if (paymentNavigationAction(state.url, returnUrl) === "return") returned();
           }}
           onOpenWindow={() => setProblem("This method requested a separate verification window. Owuja has not opened an external app. Please choose another method or check your payment status.")}
           setSupportMultipleWindows

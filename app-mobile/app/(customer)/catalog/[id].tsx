@@ -611,6 +611,7 @@ const styles = StyleSheet.create({
   },
   colorRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
     alignItems: "center",
   },

@@ -11,7 +11,7 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://owuja-server-production.up.railway.app",
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.owuja.com",
         "EXPO_PUBLIC_DATA_MODE": "real"
       },
       "android": {
@@ -20,7 +20,7 @@
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://owuja-server-production.up.railway.app",
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.owuja.com",
         "EXPO_PUBLIC_DATA_MODE": "real"
       },
       "android": {
