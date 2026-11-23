@@ -10,7 +10,7 @@ export class BachsSandboxClient {
     return key;
   }
 
-  async request<T>(path: string, options: { body?: Record<string, unknown>; idempotencyKey?: string } = {}): Promise<T> {
+  async request<T>(path: string, options: { body?: Record<string, unknown>; idempotencyKey?: string; timeoutMs?: number } = {}): Promise<T> {
     if (!/^\/v1\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(path)) throw new Error("Invalid Bachs API path.");
     if (options.body && !options.idempotencyKey) throw new Error("Bachs writes require a durable idempotency key.");
     if (options.idempotencyKey && !/^[a-zA-Z0-9_-]{16,128}$/.test(options.idempotencyKey)) throw new Error("Invalid payment idempotency key.");
@@ -22,7 +22,7 @@ export class BachsSandboxClient {
     const response = await fetch(`https://sandbox-api.bachs.io${path}`, {
       method: options.body ? "POST" : "GET", headers,
       ...(options.body ? { body: JSON.stringify(options.body) } : {}),
-      signal: AbortSignal.timeout(20000), redirect: "error",
+      signal: AbortSignal.timeout(Math.min(20000, Math.max(1000, options.timeoutMs ?? 20000))), redirect: "error",
     });
     if (!response.ok) {
       // Log only status and operation, never keys, request/response bodies or

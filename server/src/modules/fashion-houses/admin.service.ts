@@ -91,6 +91,7 @@ export class FashionHouseAdminService {
     return {
       sellerEarnings: earnings === null || houseEarnings?.pending ? null : Number(houseEarnings?.sellerEarnings ?? "0"),
       earningsPending: earnings === null || Boolean(houseEarnings?.pending),
+      earningsEstimated: Boolean(houseEarnings?.estimated),
       activeOrdersCount,
       acceptedOrdersCount,
       pendingBookingsCount,

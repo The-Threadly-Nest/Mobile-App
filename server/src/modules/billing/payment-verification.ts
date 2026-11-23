@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { moneyUnits, type PaymentCurrency } from "./payment-policy";
+import { estimatedNgnFee, moneyUnits, type PaymentCurrency } from "./payment-policy";
 
 const sessionSchema = z.object({
   checkout_id: z.string().min(1), status: z.literal("completed"),
   payment_status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]),
   billing_currency: z.string().optional(), reference: z.string().min(1),
+  payment_method: z.string().optional(),
   metadata: z.object({ order_id: z.string().min(1) }),
   charge: z.object({ payment_id: z.string().min(1), status: z.literal("succeeded"), amount: z.string(), currency: z.enum(["NGN", "USD"]), fee_usd: z.string().optional() }),
 });
@@ -29,5 +30,7 @@ export function verifyCollectedSession(payload: unknown, expected: {
   if (expected.currency === "USD" && session.charge.fee_usd !== undefined) {
     try { if (moneyUnits(session.charge.fee_usd) <= amount) processingFee = session.charge.fee_usd; } catch { /* Unknown fee remains pending. */ }
   }
-  return { paymentId: session.charge.payment_id, checkoutId: session.checkout_id, amount: expected.amount, currency: expected.currency, processingFee };
+  const paymentMethod = session.payment_method || "UNKNOWN";
+  const estimatedFee = expected.currency === "NGN" ? estimatedNgnFee(expected.amount, paymentMethod) : null;
+  return { paymentId: session.charge.payment_id, checkoutId: session.checkout_id, amount: expected.amount, currency: expected.currency, processingFee, estimatedFee, paymentMethod };
 }

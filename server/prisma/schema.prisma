@@ -21,6 +21,8 @@ model PaymentAttempt {
   fingerprint String
   amount Decimal @db.Decimal(17, 2)
   processingFee Decimal? @db.Decimal(17, 2)
+  estimatedFee Decimal? @db.Decimal(17, 2)
+  paymentMethod String?
   currency String
   providerKey String @unique
   requestBody Json

@@ -79,7 +79,7 @@ export class InvoicesService {
       return rejectRequest({ code: "PAYMENT_DETAILS_REQUIRED", error: "Save your bank name, account number and account name in your profile before generating an invoice." }, 409);
     }
 
-    // Server-Side Recalculation: Calculate Subtotal, 7.5% VAT, and Grand Total
+    // Server-side subtotal, 7.5% VAT and grand total.
     const subtotal = order.price;
     const taxRate = 0.075;
     const taxAmount = Math.round(subtotal * taxRate);

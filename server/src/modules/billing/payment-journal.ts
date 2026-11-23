@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { DatabaseService } from "../../core/database/database.service";
 import { isReadyOrder } from "../../lib/order-fulfillment";
 import { decimalMoney, moneyUnits } from "./payment-policy";
+import { BachsSandboxClient } from "./bachs-client";
+import { verifyCollectedSession } from "./payment-verification";
 
 export interface PaymentAttempt {
   id: string; orderId: string; customerId: string; phase: string; fingerprint: string;
@@ -51,7 +53,7 @@ export class PaymentJournal {
     return rows[0];
   }
 
-  async collect(event: { id: string; hash: string; type: string }, attempt: PaymentAttempt, payment: { checkoutId: string; paymentId: string; processingFee?: string | null }) {
+  async collect(event: { id: string; hash: string; type: string }, attempt: PaymentAttempt, payment: { checkoutId: string; paymentId: string; processingFee?: string | null; estimatedFee?: string | null; paymentMethod?: string }) {
     return this.database.identityClient.$transaction(async tx => {
       const locked = await tx.$queryRaw<Array<{ state: string }>>`SELECT state FROM payment_attempts WHERE id=${attempt.id} FOR UPDATE`;
       const recorded = await tx.$executeRaw`INSERT INTO payment_webhook_events (id,"payloadHash",type,"attemptId") VALUES (${event.id},${event.hash},${event.type},${attempt.id}) ON CONFLICT DO NOTHING`;
@@ -64,6 +66,7 @@ export class PaymentJournal {
       // even if Bachs sends different event IDs for it. Roll back on conflict.
       const changed = await tx.$executeRaw`UPDATE payment_attempts SET state='collected',"checkoutId"=${payment.checkoutId},"paymentId"=${payment.paymentId},"updatedAt"=now() WHERE id=${attempt.id} AND ("checkoutId" IS NULL OR "checkoutId"=${payment.checkoutId}) AND ("paymentId" IS NULL OR "paymentId"=${payment.paymentId}) AND state IN ('submitting','open','collected')`;
       if (!changed) throw new ConflictException("Payment requires reconciliation.");
+      await tx.$executeRaw`UPDATE payment_attempts SET "estimatedFee"=COALESCE("estimatedFee",${payment.estimatedFee ?? null}::numeric), "paymentMethod"=COALESCE("paymentMethod",${payment.paymentMethod ?? null}) WHERE id=${attempt.id}`;
       if (payment.processingFee != null) await tx.$executeRaw`UPDATE payment_attempts SET "processingFee"=COALESCE("processingFee",${payment.processingFee}::numeric) WHERE id=${attempt.id}`;
       // Ready stock is purchased, not a bespoke request requiring acceptance.
       // Advance only on verified full collection, in the same transaction.
@@ -101,11 +104,13 @@ export class PaymentJournal {
   }
 
   async houseEarnings(houseId: string, range?: { gte?: Date; lt?: Date }) {
+    await this.refreshMissingFeeEvidence(houseId);
     const start = range?.gte ?? new Date(0);
     const end = range?.lt ?? new Date("9999-01-01T00:00:00Z");
-    const rows = await this.database.identityClient.$queryRaw<Array<{ currency: string; collected: string; fees: string | null; missing: number; subtotal: number; total: number; status: string }>>`
-      SELECT p.currency, SUM(p.amount)::text AS collected, SUM(p."processingFee")::text AS fees,
-        COUNT(*) FILTER (WHERE p."processingFee" IS NULL)::int AS missing,
+    const rows = await this.database.identityClient.$queryRaw<Array<{ currency: string; collected: string; fees: string | null; missing: number; estimated: number; subtotal: number; total: number; status: string }>>`
+      SELECT p.currency, SUM(p.amount)::text AS collected, SUM(COALESCE(p."processingFee",p."estimatedFee"))::text AS fees,
+        COUNT(*) FILTER (WHERE p."processingFee" IS NULL AND p."estimatedFee" IS NULL)::int AS missing,
+        COUNT(*) FILTER (WHERE p."processingFee" IS NULL AND p."estimatedFee" IS NOT NULL)::int AS estimated,
         COALESCE(i.subtotal,o.price)::int AS subtotal,
         COALESCE(i.total,o.price+ROUND(o.price*0.075))::int AS total, o.status
       FROM payment_attempts p JOIN orders o ON o.id=p."orderId"
@@ -113,9 +118,10 @@ export class PaymentJournal {
       WHERE o."fashionHouseId"=${houseId} AND p.state='collected'
       GROUP BY o.id,p.currency,i.subtotal,i.total
       HAVING MAX(p."updatedAt") >= ${start} AND MAX(p."updatedAt") < ${end}`;
-    const totals = new Map<string, { units: bigint; pending: boolean }>();
+    const totals = new Map<string, { units: bigint; pending: boolean; estimated: boolean }>();
     for (const row of rows) {
-      const current = totals.get(row.currency) ?? { units: 0n, pending: false };
+      const current = totals.get(row.currency) ?? { units: 0n, pending: false, estimated: false };
+      current.estimated ||= row.estimated > 0;
       if (!Number.isSafeInteger(row.subtotal) || row.subtotal <= 0 || !Number.isSafeInteger(row.total) || row.total < row.subtotal) {
         current.pending = true; totals.set(row.currency, current); continue;
       }
@@ -126,6 +132,27 @@ export class PaymentJournal {
       else current.units += net;
       totals.set(row.currency, current);
     }
-    return [...totals].map(([currency, value]) => ({ currency, sellerEarnings: value.pending ? null : decimalMoney(value.units), pending: value.pending }));
+    return [...totals].map(([currency, value]) => ({ currency, sellerEarnings: value.pending ? null : decimalMoney(value.units), pending: value.pending, estimated: value.estimated }));
+  }
+
+  private async refreshMissingFeeEvidence(houseId: string) {
+    if (process.env.BACHS_PAYMENTS_MODE !== "sandbox" || !process.env.BACHS_API_KEY?.startsWith("sk_sandbox_")) return;
+    const attempts = await this.database.identityClient.$queryRaw<PaymentAttempt[]>`
+      SELECT p.*,p.amount::text AS amount FROM payment_attempts p JOIN orders o ON o.id=p."orderId"
+      WHERE o."fashionHouseId"=${houseId} AND p.state='collected' AND p."paymentMethod" IS NULL
+        AND p."checkoutId" IS NOT NULL ORDER BY p."createdAt" LIMIT 3`;
+    await Promise.all(attempts.map(async attempt => {
+      if (!attempt.checkoutId || !/^[A-Za-z0-9_-]{1,150}$/.test(attempt.checkoutId)) return;
+      try {
+        const fresh = await new BachsSandboxClient().request<unknown>(`/v1/checkout-sessions/${attempt.checkoutId}`, { timeoutMs: 5000 });
+        const payment = verifyCollectedSession(fresh, { checkoutId: attempt.checkoutId, orderId: attempt.orderId, reference: attempt.id, amount: attempt.amount, currency: attempt.currency });
+        // No payment state/date changes, provider writes, or notifications.
+        await this.database.identityClient.$executeRaw`UPDATE payment_attempts SET
+          "processingFee"=COALESCE("processingFee",${payment.processingFee}::numeric),
+          "estimatedFee"=COALESCE("estimatedFee",${payment.estimatedFee}::numeric),
+          "paymentMethod"=COALESCE("paymentMethod",${payment.paymentMethod})
+          WHERE id=${attempt.id} AND state='collected' AND "paymentId"=${payment.paymentId}`;
+      } catch { /* Unknown fee remains pending, never treated as zero. */ }
+    }));
   }
 }

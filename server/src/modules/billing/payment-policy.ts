@@ -2,6 +2,17 @@
 // strings, never minor-unit integers. No live credentials or I/O in this module.
 export type PaymentCurrency = "NGN" | "USD";
 export const OWUJA_COMMISSION_BPS = 1000;
+// Published Bachs NGN checkout rates. Estimates only, never payout evidence.
+// Round per collected charge (including VAT), then apply the transfer cap.
+export function estimatedNgnFee(amount: string, method: string): string | null {
+  const units = moneyUnits(amount);
+  if (["BANK_TRANSFER", "NGN_BANK_TRANSFER"].includes(method)) {
+    const fee = (units * 150n + 5000n) / 10000n;
+    return decimalMoney(fee > 200000n ? 200000n : fee);
+  }
+  if (["CARD", "NGN_CARD"].includes(method)) return decimalMoney((units * 200n + 5000n) / 10000n);
+  return null;
+}
 export function balanceIsDue(status: string): boolean {
   // Sourcing fabric is not the same as production having started.
   return ["in_production", "quality_check", "ready", "ready_for_pickup", "completed", "delivered"].includes(status);
