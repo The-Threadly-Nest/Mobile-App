@@ -1,5 +1,7 @@
 "use client";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, useEffect, type FormEvent, type ReactNode } from "react";
+import {useRouter} from 'next/navigation';
+import {useAdminSession} from './AdminSession';
 import { api, ApiError, errorMessage } from "../lib/api";
 
 type IconName = "grid" | "orders" | "house" | "users" | "wallet" | "mail" | "arrow" | "search" | "bell" | "logout" | "shield" | "check";
@@ -35,11 +37,20 @@ const money = (currency: string, value?: string) => value === undefined ? "—" 
 const title = (value: string) => value.replaceAll("_", " ");
 type View = "Overview" | "Orders" | "Fashion houses" | "Payments";
 
-export default function PlatformDashboard() {
-  const [token, setToken] = useState(""), [data, setData] = useState<Dashboard | null>(null);
+export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}) {
+  const router=useRouter();
+  const {token,setToken}=useAdminSession();
+  const [data, setData] = useState<Dashboard | null>(null);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const [days, setDays] = useState("30"), [currency, setCurrency] = useState("NGN"), [view, setView] = useState<View>("Overview");
   const [query, setQuery] = useState(""), [attention, setAttention] = useState(false);
+  useEffect(()=>{
+    if(loginOnly){if(token)router.replace('/admin');return;}
+    if(!token){router.replace('/admin/login');return;}
+    let cancelled=false;
+    api<Dashboard>('/api/platform/overview?days=30',{},token).then(next=>{if(!cancelled){setData(next);setCurrency(next.collections[0]?.currency||'NGN');}}).catch(error=>{if(!cancelled){setMessage(errorMessage(error));if(error instanceof ApiError&&[401,403].includes(error.status)){setToken('');router.replace('/admin/login');}}});
+    return ()=>{cancelled=true;};
+  },[token,loginOnly,router,setToken]);
   function signOut() { setToken(""); setData(null); setMessage(""); setQuery(""); setAttention(false); }
   async function load(session: string, range = days) { const next = await api<Dashboard>(`/api/platform/overview?days=${range}`, {}, session); setData(next); return next; }
   async function run(task: () => Promise<void>) {
@@ -56,6 +67,22 @@ export default function PlatformDashboard() {
   const completed = data?.statuses.filter(row => ["completed", "delivered"].includes(row.status)).reduce((sum, row) => sum + row.count, 0) || 0;
   const peak = Math.max(1, ...(data?.activity.buckets.map(row => row.count) || []));
   const percent = data?.totals.orders ? Math.round(completed / data.totals.orders * 100) : 0;
+  if (!loginOnly && !data) return <div className="ow-admin"><main className="ow-shell"><p role="status">{message || 'Opening admin dashboard…'}</p>{message&&<button className="ow-button" onClick={()=>{setToken('');router.replace('/admin/login');}}>Back to login</button>}</main></div>;
+  if (loginOnly) return <div className="ow-admin"><main className="ow-shell">
+    <section className="ow-login ow-card" aria-labelledby="admin-login-title">
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center'}}>
+        <img src="/assets/logo.svg" alt="Owuja" style={{width:150,height:48,objectFit:'contain'}}/>
+        <h1 id="admin-login-title" style={{fontSize:30,fontWeight:600,marginTop:24,marginBottom:14}}>Welcome back</h1>
+      </div>
+      {message && <p role="alert" className="ow-message">{message}</p>}
+      <form onSubmit={login}>
+        <input aria-label="Email address" name="email" type="email" autoComplete="username" placeholder="Email address" required/>
+        <label>Password<input name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required/></label>
+        <button className="ow-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}<Icon name="arrow"/></button>
+      </form>
+    </section>
+  </main></div>;
+  if(!data)return null;
   return <div className="ow-admin"><div className="ow-shell">
     <header className="ow-topbar"><a className="ow-brand" href="/admin"><img src="/assets/logo.svg" alt="Owuja"/><span>ADMIN</span></a>
       <nav aria-label="Main navigation">{(["Overview", "Orders", "Fashion houses", "Payments"] as View[]).map(item => <button key={item} aria-current={view === item ? "page" : undefined} onClick={() => setView(item)}>{item}</button>)}<a href="/admin/users">Customers</a><a href="/admin/waitlist">Waitlist</a></nav>
