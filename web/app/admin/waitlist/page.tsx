@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
-import WaitlistAdmin from "../../../components/WaitlistAdmin";
+import {redirect} from 'next/navigation';
 export const metadata: Metadata = { title: "Waitlist — Owuja", robots: { index: false, follow: false } };
-export default function WaitlistPage() { return <WaitlistAdmin />; }
+export default function WaitlistPage() { redirect('/admin?tab=waitlist'); }

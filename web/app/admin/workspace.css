@@ -1,4 +1,7 @@
 /* Full-screen workspace; shared rows stretch without fixed-height clipping. */
+.ow-workspace[data-view="Waitlist"] .ow-dashboard-grid{display:none}
+.ow-embedded-waitlist>div{min-height:0;background:transparent}
+.ow-embedded-waitlist .admin-shell{max-width:none;margin:0;padding:0}
 .ow-admin.ow-workspace{padding:28px;background:#f4f3f2;font-size:16px}
 .ow-workspace>.ow-shell{max-width:1600px;padding:0;margin:auto;border-radius:0;background:transparent;min-height:calc(100dvh - 56px)}
 .ow-workspace .ow-dashboard-grid{align-items:stretch;grid-auto-rows:auto}

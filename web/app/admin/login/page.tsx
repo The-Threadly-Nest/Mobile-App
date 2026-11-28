@@ -1,3 +1,3 @@
-import PlatformDashboard from '../../../components/PlatformDashboard';
+import WaitlistAdmin from '../../../components/WaitlistAdmin';
 import '../dashboard.css';
-export default function AdminLoginPage(){return <PlatformDashboard loginOnly/>;}
+export default function AdminLoginPage(){return <WaitlistAdmin loginOnly/>;}

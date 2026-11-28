@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
+import {useRouter} from 'next/navigation';
+import {useAdminSession} from './AdminSession';
 import { api, ApiError, errorMessage } from "../lib/api";
 import type { AudienceFilter, StatusFilter, WaitlistStatus, WaitlistEntry, WaitlistResponse, InviteResponse } from "../lib/waitlist-types";
 
@@ -8,13 +10,21 @@ const statuses: readonly WaitlistStatus[] = ["waiting", "invited", "joined", "un
 const tabs: ReadonlyArray<readonly [AudienceFilter, string]> = [["all", "All"], ["customer", "Customers"], ["fashion_house", "Fashion Houses"]];
 type Filters = { audience: AudienceFilter; status: StatusFilter; search: string };
 
-export default function WaitlistAdmin() {
-  const [token, setToken] = useState("");
+export default function WaitlistAdmin({loginOnly=false,embedded=false}:{loginOnly?:boolean;embedded?:boolean}) {
+  const {token,setToken}=useAdminSession();
+  const router=useRouter();
   const [data, setData] = useState<WaitlistResponse | null>(null);
   const [filters, setFilters] = useState<Filters>({ audience: "all", status: "all", search: "" });
   const [selected, setSelected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(()=>{
+    if(loginOnly){if(token)router.replace('/admin');return;}
+    if(!token){router.replace('/admin/login');return;}
+    let cancelled=false;
+    api<WaitlistResponse>('/api/waitlist/admin?audience=all&status=all&search=&page=1&limit=25',{},token).then(result=>{if(!cancelled)setData(result);}).catch(error=>{if(!cancelled){setMessage(errorMessage(error));if(error instanceof ApiError&&[401,403].includes(error.status)){setToken('');router.replace('/admin/login');}}});
+    return()=>{cancelled=true;};
+  },[token,loginOnly,router,setToken]);
 
   function signOut() {
     setToken(""); setData(null); setSelected([]); setMessage("");
@@ -41,7 +51,7 @@ export default function WaitlistAdmin() {
     const credentials = { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? "") };
     await run(async () => {
       const result = await api<{ token: string }>("/api/auth/login", { method: "POST", body: JSON.stringify(credentials) });
-      await load(result.token); setToken(result.token);
+      await api('/api/platform/overview',{},result.token); setToken(result.token); router.replace('/admin');
     });
   }
 
@@ -57,6 +67,7 @@ export default function WaitlistAdmin() {
   const eligible = data?.entries.filter(inviteEligible).map((entry) => entry.id) ?? [];
   const allSelected = eligible.length > 0 && eligible.every((id) => selected.includes(id));
 
+  if(!loginOnly&&!data)return <p role="status">{message||'Loading waitlist…'}</p>;
   return (
     <div className="min-h-screen bg-[#faf7f5]">
       {!data ? (
@@ -115,17 +126,6 @@ export default function WaitlistAdmin() {
                   />
                 </label>
 
-                {/* Remember Login */}
-                <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 text-[13px] text-[#404040]">
-                    <input
-                      type="checkbox"
-                      defaultChecked
-                      className="h-4 w-4 rounded accent-[#453332]"
-                    />
-                    <span>Remember login</span>
-                  </label>
-                </div>
 
                 {/* Submit CTA */}
                 <button
@@ -147,7 +147,7 @@ export default function WaitlistAdmin() {
           </section>
         </div>
       ) : ( <main className="admin-shell">
-      <header className="admin-header"><div><a className="wordmark dark" href="/">Owuja</a></div><a href="/admin/users">Manage users</a><a href="/admin/payouts">Payout reviews</a><button className="text-button" disabled={busy} onClick={signOut}>Sign out</button></header>
+      {!embedded&&<header className="admin-header"><a href="/admin">Dashboard</a><a href="/admin/users">Manage users</a><a href="/admin/payouts">Payout reviews</a><button className="text-button" disabled={busy} onClick={signOut}>Sign out</button></header>}
       <section className="summary-grid" aria-label="Waitlist summary">
         {([ ["total", "Total"], ["customers", "Customers"], ["fashionHouses", "Fashion houses"], ["waiting", "Waiting"], ["invited", "Invited"], ["joined", "Joined"] ] as const).map(([key, label]) => <article key={key}><span>{label}</span><strong>{data.summary[key]}</strong></article>)}
       </section>

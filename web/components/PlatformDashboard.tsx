@@ -2,6 +2,7 @@
 import { useState, useEffect, type FormEvent, type ReactNode } from "react";
 import {useRouter} from 'next/navigation';
 import {useAdminSession} from './AdminSession';
+import WaitlistAdmin from './WaitlistAdmin';
 import { api, ApiError, errorMessage } from "../lib/api";
 
 type IconName = "grid" | "orders" | "house" | "users" | "wallet" | "mail" | "arrow" | "search" | "bell" | "logout" | "shield" | "check";
@@ -35,7 +36,7 @@ const number = (value: number) => new Intl.NumberFormat("en-NG").format(value);
 const date = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" });
 const money = (currency: string, value?: string) => value === undefined ? "—" : `${currency} ${Number(value).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const title = (value: string) => value.replaceAll("_", " ");
-type View = "Overview" | "Orders" | "Fashion houses" | "Payments";
+type View = "Overview" | "Orders" | "Fashion houses" | "Payments" | "Waitlist";
 
 export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}) {
   const router=useRouter();
@@ -44,6 +45,7 @@ export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}
   const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const [days, setDays] = useState("30"), [currency, setCurrency] = useState("NGN"), [view, setView] = useState<View>("Overview");
   const [query, setQuery] = useState(""), [attention, setAttention] = useState(false);
+  useEffect(()=>{if(new URLSearchParams(window.location.search).get('tab')==='waitlist')setView('Waitlist');},[]);
   useEffect(()=>{
     if(loginOnly){if(token)router.replace('/admin');return;}
     if(!token){router.replace('/admin/login');return;}
@@ -85,13 +87,14 @@ export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}
   if(!data)return null;
   return <div className="ow-admin ow-workspace" data-view={view}><div className="ow-shell">
     <header className="ow-topbar"><a className="ow-brand" href="/admin"><img src="/assets/logo.svg" alt="Owuja"/><span>ADMIN</span></a>
-      <nav aria-label="Main navigation">{(["Overview", "Orders", "Fashion houses", "Payments"] as View[]).map(item => <button key={item} aria-current={view === item ? "page" : undefined} onClick={() => setView(item)}>{item}</button>)}<a href="/admin/users">Customers</a><a href="/admin/waitlist">Waitlist</a></nav>
+      <nav aria-label="Main navigation">{(["Overview", "Orders", "Fashion houses", "Payments", "Waitlist"] as View[]).map(item => <button key={item} aria-current={view === item ? "page" : undefined} onClick={() => setView(item)}>{item}</button>)}<a href="/admin/users">Customers</a></nav>
       <div className="ow-top-actions"><button className="ow-icon-button" title="Needs attention" aria-label="Show needs attention" aria-expanded={attention} onClick={() => setAttention(!attention)}><Icon name="bell"/>{data && ((data.actions.verification || 0) + (data.actions.reviews || 0) > 0) && <span className="ow-dot"/>}</button><span className="ow-avatar" title={data?.name || "Platform admin"}>{(data?.name || "OW").slice(0, 2).toUpperCase()}</span></div>
     </header>
     <div className="ow-body"><aside className="ow-sidebar" aria-label="Admin tools"><div>{([['grid','Overview'],['orders','Orders'],['house','Fashion houses'],['wallet','Payments']] as [IconName, View][]).map(([icon, item]) => <button key={item} className={view === item ? "is-active" : ""} onClick={() => setView(item)} aria-label={item} title={item}><Icon name={icon}/></button>)}</div><div><a href="/admin/users" title="User accounts" aria-label="User accounts"><Icon name="users"/></a><a href="/admin/payouts" title="Payout reviews" aria-label="Payout reviews"><Icon name="shield"/></a><a href="/admin/waitlist" title="Waitlist" aria-label="Waitlist"><Icon name="mail"/></a></div>{token && <div className="ow-bottom"><button onClick={signOut} aria-label="Sign out" title="Sign out"><Icon name="logout"/></button></div>}</aside>
     <main className="ow-content"><div className="ow-greeting"><div><h1>{view === 'Overview' ? <>Welcome back, <span>{data.name}</span></> : view}</h1></div><div className="ow-controls"><span className="ow-mode">{data.mode === "sandbox" ? "Sandbox data" : data.mode === "disabled" ? "Payments disabled" : "Payment records"}</span><button className="ow-button ow-secondary" disabled={busy} onClick={() => void run(async () => { await load(token); })}>{busy ? "Refreshing…" : "Refresh data"}</button></div></div>
       {message && <p role="alert" className="ow-message">{message}</p>}
       {!data ? <section className="ow-login ow-card"><span className="ow-kicker"><Icon name="shield"/> PLATFORM ADMINISTRATION</span><h2>A little clarity.<br/>A lot of possibility.</h2><p>Manage your fashion community, keep an eye on orders, and review payments in one place.</p><form onSubmit={login}><label>Email address<input name="email" type="email" autoComplete="username" placeholder="you@owuja.com" required/></label><label>Password<input name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required/></label><button className="ow-button" disabled={busy}>{busy ? "Signing in…" : "Sign in to your dashboard"}<Icon name="arrow"/></button></form><p className="ow-small">Restricted to verified Owuja platform administrators.</p></section> : <>
+      {view==='Waitlist'&&<div className="ow-embedded-waitlist"><WaitlistAdmin embedded/></div>}
       {attention && <section className="ow-attention ow-card"><h2>Needs attention</h2><p>Seller checks: {data.actions.verification ?? "Not configured"} · Reviews awaiting a code: {data.actions.reviews ?? "Not configured"}</p><a href="/admin/payouts">Open payout reviews <Icon name="arrow"/></a><p className="ow-small">This is an operational summary, not a notification inbox. Bank payouts remain disabled.</p></section>}
       {view === "Orders" && <section className="ow-card ow-directory"><div className="ow-card-heading"><div><h2>Latest orders</h2><p>8 most recent orders · all fashion houses</p></div><Icon name="orders"/></div><div className="ow-table-wrap"><table><thead><tr><th>Order & item</th><th>Customer</th><th>Fashion house</th><th>Status</th></tr></thead><tbody>{data.latestOrders.map(row=><tr key={row.id}><td><strong>{row.itemName}</strong><p className="ow-small" title={row.id}>{row.id.slice(0,8)} · {date(row.createdAt)}</p></td><td>{row.customer.name}</td><td>{row.fashionHouse.shopName}</td><td className="ow-capitalize">{title(row.status)}</td></tr>)}</tbody></table>{!data.latestOrders.length&&<p className="ow-empty">No orders yet.</p>}</div></section>}
       {view === "Fashion houses" && <section className="ow-card ow-directory"><div className="ow-card-heading"><div><h2>Newest fashion houses</h2><p>Latest 8 registrations</p></div><a href="/admin/users">Manage accounts ↗</a></div><div className="ow-house-list">{data.latestHouses.map(row=><article key={row.id}><span className="ow-stat-icon"><Icon name="house"/></span><div><h3>{row.shopName}</h3><p>{row.location||"Location not provided"}</p><p>{row._count.orders} orders · {row._count.staff} staff</p></div></article>)}</div>{!data.latestHouses.length&&<p className="ow-empty">No fashion houses registered yet.</p>}</section>}
