@@ -68,7 +68,7 @@ export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}
   const peak = Math.max(1, ...(data?.activity.buckets.map(row => row.count) || []));
   const percent = data?.totals.orders ? Math.round(completed / data.totals.orders * 100) : 0;
   if (!loginOnly && !data) return <div className="ow-admin"><main className="ow-shell"><p role="status">{message || 'Opening admin dashboard…'}</p>{message&&<button className="ow-button" onClick={()=>{setToken('');router.replace('/admin/login');}}>Back to login</button>}</main></div>;
-  if (loginOnly) return <div className="ow-admin"><main className="ow-shell">
+  if (loginOnly) return <div className="ow-admin ow-login-page"><main className="ow-login-stage">
     <section className="ow-login ow-card" aria-labelledby="admin-login-title">
       <div style={{display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center'}}>
         <img src="/assets/logo.svg" alt="Owuja" style={{width:150,height:48,objectFit:'contain'}}/>
@@ -78,18 +78,18 @@ export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}
       <form onSubmit={login}>
         <input aria-label="Email address" name="email" type="email" autoComplete="username" placeholder="Email address" required/>
         <label>Password<input name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required/></label>
-        <button className="ow-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}<Icon name="arrow"/></button>
+        <button className="ow-button" disabled={busy}>{busy ? "Signing in…" : "Log in"}</button>
       </form>
     </section>
   </main></div>;
   if(!data)return null;
-  return <div className="ow-admin"><div className="ow-shell">
+  return <div className="ow-admin ow-workspace" data-view={view}><div className="ow-shell">
     <header className="ow-topbar"><a className="ow-brand" href="/admin"><img src="/assets/logo.svg" alt="Owuja"/><span>ADMIN</span></a>
       <nav aria-label="Main navigation">{(["Overview", "Orders", "Fashion houses", "Payments"] as View[]).map(item => <button key={item} aria-current={view === item ? "page" : undefined} onClick={() => setView(item)}>{item}</button>)}<a href="/admin/users">Customers</a><a href="/admin/waitlist">Waitlist</a></nav>
       <div className="ow-top-actions"><button className="ow-icon-button" title="Needs attention" aria-label="Show needs attention" aria-expanded={attention} onClick={() => setAttention(!attention)}><Icon name="bell"/>{data && ((data.actions.verification || 0) + (data.actions.reviews || 0) > 0) && <span className="ow-dot"/>}</button><span className="ow-avatar" title={data?.name || "Platform admin"}>{(data?.name || "OW").slice(0, 2).toUpperCase()}</span></div>
     </header>
     <div className="ow-body"><aside className="ow-sidebar" aria-label="Admin tools"><div>{([['grid','Overview'],['orders','Orders'],['house','Fashion houses'],['wallet','Payments']] as [IconName, View][]).map(([icon, item]) => <button key={item} className={view === item ? "is-active" : ""} onClick={() => setView(item)} aria-label={item} title={item}><Icon name={icon}/></button>)}</div><div><a href="/admin/users" title="User accounts" aria-label="User accounts"><Icon name="users"/></a><a href="/admin/payouts" title="Payout reviews" aria-label="Payout reviews"><Icon name="shield"/></a><a href="/admin/waitlist" title="Waitlist" aria-label="Waitlist"><Icon name="mail"/></a></div>{token && <div className="ow-bottom"><button onClick={signOut} aria-label="Sign out" title="Sign out"><Icon name="logout"/></button></div>}</aside>
-    <main className="ow-content"><div className="ow-greeting"><div><p className="ow-eyebrow">YOUR FASHION MARKETPLACE, AT A GLANCE</p><h1>{data ? <>Welcome back, <span>{data.name}</span></> : <>The Owuja <span>control room.</span></>}</h1></div>{data && <div className="ow-controls"><span className="ow-mode">{data.mode === "sandbox" ? "Sandbox data" : data.mode === "disabled" ? "Payments disabled" : "Payment records"}</span><button className="ow-button ow-secondary" disabled={busy} onClick={() => void run(async () => { await load(token); })}>{busy ? "Refreshing…" : "Refresh data"}</button></div>}</div>
+    <main className="ow-content"><div className="ow-greeting"><div><h1>{view === 'Overview' ? <>Welcome back, <span>{data.name}</span></> : view}</h1></div><div className="ow-controls"><span className="ow-mode">{data.mode === "sandbox" ? "Sandbox data" : data.mode === "disabled" ? "Payments disabled" : "Payment records"}</span><button className="ow-button ow-secondary" disabled={busy} onClick={() => void run(async () => { await load(token); })}>{busy ? "Refreshing…" : "Refresh data"}</button></div></div>
       {message && <p role="alert" className="ow-message">{message}</p>}
       {!data ? <section className="ow-login ow-card"><span className="ow-kicker"><Icon name="shield"/> PLATFORM ADMINISTRATION</span><h2>A little clarity.<br/>A lot of possibility.</h2><p>Manage your fashion community, keep an eye on orders, and review payments in one place.</p><form onSubmit={login}><label>Email address<input name="email" type="email" autoComplete="username" placeholder="you@owuja.com" required/></label><label>Password<input name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required/></label><button className="ow-button" disabled={busy}>{busy ? "Signing in…" : "Sign in to your dashboard"}<Icon name="arrow"/></button></form><p className="ow-small">Restricted to verified Owuja platform administrators.</p></section> : <>
       {attention && <section className="ow-attention ow-card"><h2>Needs attention</h2><p>Seller checks: {data.actions.verification ?? "Not configured"} · Reviews awaiting a code: {data.actions.reviews ?? "Not configured"}</p><a href="/admin/payouts">Open payout reviews <Icon name="arrow"/></a><p className="ow-small">This is an operational summary, not a notification inbox. Bank payouts remain disabled.</p></section>}

@@ -1,0 +1,37 @@
+/* Full-screen workspace; shared rows stretch without fixed-height clipping. */
+.ow-admin.ow-workspace{padding:28px;background:#f4f3f2;font-size:16px}
+.ow-workspace>.ow-shell{max-width:1600px;padding:0;margin:auto;border-radius:0;background:transparent;min-height:calc(100dvh - 56px)}
+.ow-workspace .ow-dashboard-grid{align-items:stretch;grid-auto-rows:auto}
+.ow-workspace .ow-dashboard-grid>.ow-card{height:auto;min-height:360px}
+.ow-workspace .ow-chart,.ow-workspace .ow-progress{display:flex;flex-direction:column}
+.ow-workspace .ow-chart .ow-bars{margin-top:auto;min-height:230px}
+.ow-workspace .ow-ring{margin:auto auto 24px}
+.ow-workspace .ow-stats{align-items:stretch}
+.ow-workspace .ow-stat{min-height:112px}
+.ow-workspace .ow-topbar nav a,.ow-workspace .ow-topbar nav button{font-size:14px}
+.ow-workspace .ow-card h2{font-size:20px}
+.ow-workspace .ow-card-heading p,.ow-workspace .ow-small,.ow-workspace .ow-stat p,.ow-workspace .ow-mode,.ow-workspace .ow-button.ow-secondary,.ow-workspace select{font-size:14px}
+.ow-workspace .ow-stat strong{font-size:32px}
+.ow-workspace .ow-stat>.ow-small{position:static;margin-left:auto;font-size:12px}
+.ow-workspace .ow-dark-card>p,.ow-workspace .ow-dark-card>div:last-child,.ow-workspace .ow-balance-foot>span{font-size:13px}
+.ow-workspace .ow-dark-card>strong{font-size:30px}
+.ow-workspace .ow-balance-foot strong{font-size:22px}
+.ow-workspace .ow-bar-column,.ow-workspace .ow-bar-value,.ow-workspace .ow-progress-key,.ow-workspace .ow-ring span{font-size:12px}
+.ow-workspace .ow-search input,.ow-workspace td,.ow-workspace .ow-person strong,.ow-workspace .ow-status{font-size:14px}
+.ow-workspace th,.ow-workspace .ow-person small{font-size:12px}
+.ow-workspace .ow-person>span{width:40px;height:40px;font-size:16px}
+.ow-workspace .ow-action-box h3{font-size:16px}
+.ow-workspace .ow-action-box a,.ow-workspace .ow-house-list p,.ow-workspace .ow-directory .ow-card-heading>a:not(.ow-button){font-size:14px}
+.ow-workspace .ow-house-list h3{font-size:18px}
+.ow-workspace .ow-footer{font-size:12px}
+/* A tab is a distinct workspace, not another section above the overview. */
+.ow-workspace:not([data-view="Overview"]) .ow-stats{display:none}
+.ow-workspace[data-view="Orders"] .ow-dashboard-grid,.ow-workspace[data-view="Fashion houses"] .ow-dashboard-grid{display:none}
+.ow-workspace[data-view="Overview"] .ow-payments,.ow-workspace[data-view="Overview"] .ow-actions{display:none}
+.ow-workspace[data-view="Payments"] .ow-chart,.ow-workspace[data-view="Payments"] .ow-progress{display:none}
+.ow-workspace[data-view="Payments"] .ow-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ow-workspace[data-view="Payments"] .ow-balance{grid-column:1;grid-row:1}
+.ow-workspace[data-view="Payments"] .ow-actions{grid-column:2;grid-row:1}
+.ow-workspace[data-view="Payments"] .ow-payments{grid-column:1/-1;grid-row:2}
+@media(max-width:1150px){.ow-workspace[data-view="Overview"] .ow-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ow-workspace[data-view="Overview"] .ow-progress{grid-column:1/-1;grid-row:2}.ow-workspace .ow-stat>.ow-small{display:none}}
+@media(max-width:760px){.ow-admin.ow-workspace{padding:16px}.ow-workspace[data-view] .ow-dashboard-grid{grid-template-columns:1fr}.ow-workspace[data-view] .ow-dashboard-grid>.ow-card{grid-column:auto;grid-row:auto;min-height:0}.ow-workspace .ow-chart{min-height:350px!important}.ow-workspace .ow-progress{min-height:330px!important}.ow-workspace .ow-topbar nav a,.ow-workspace .ow-topbar nav button{font-size:13px}.ow-workspace .ow-card h2{font-size:18px}.ow-workspace .ow-stat p{font-size:13px}}
