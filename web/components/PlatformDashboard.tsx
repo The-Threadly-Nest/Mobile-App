@@ -3,6 +3,7 @@ import { useState, useEffect, type FormEvent, type ReactNode } from "react";
 import {useRouter} from 'next/navigation';
 import {useAdminSession} from './AdminSession';
 import WaitlistAdmin from './WaitlistAdmin';
+import FashionHouseCard,{type HouseSummary} from './FashionHouseCard';
 import { api, ApiError, errorMessage } from "../lib/api";
 
 type IconName = "grid" | "orders" | "house" | "users" | "wallet" | "mail" | "arrow" | "search" | "bell" | "logout" | "shield" | "check";
@@ -11,7 +12,7 @@ const paths: Record<IconName, ReactNode> = {
   orders: <><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2m6 2V2M9 10h6m-6 5h6"/></>,
   house: <><path d="m3 10 9-7 9 7v10H3ZM9 20v-7h6v7"/></>,
   users: <><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/></>,
-  wallet: <><rect x="3" y="5" width="18" height="15" rx="3"/><path d="m5 5 12-3v3m4 7h-6v4h6"/></>,
+  wallet: <><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6a2 2 0 0 0 0 4h6"/><circle cx="16" cy="12" r=".6" fill="currentColor" stroke="none"/></>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></>,
   arrow: <path d="M6 18 18 6M6 6h12v12"/>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
@@ -29,7 +30,7 @@ type Dashboard = {
   shares: { currency: string; commission: string; seller: string; pending: number }[];
   recent: { id: string; orderId: string; shopName: string; customerName: string | null; amount: string; currency: string; state: string; createdAt: string }[];
   latestOrders: { id: string; itemName: string; status: string; createdAt: string; customer: { name: string }; fashionHouse: { shopName: string } }[];
-  latestHouses: { id: string; shopName: string; location: string | null; _count: { orders: number; staff: number } }[];
+  latestHouses: HouseSummary[];
   actions: { verification: number | null; reviews: number | null }; releaseEnabled: false;
 };
 const number = (value: number) => new Intl.NumberFormat("en-NG").format(value);
@@ -48,7 +49,7 @@ export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}
   useEffect(()=>{if(new URLSearchParams(window.location.search).get('tab')==='waitlist')setView('Waitlist');},[]);
   useEffect(()=>{
     if(loginOnly){if(token)router.replace('/admin');return;}
-    if(!token){router.replace('/admin/login');return;}
+    if(!token){router.replace('/login');return;}
     let cancelled=false;
     api<Dashboard>('/api/platform/overview?days=30',{},token).then(next=>{if(!cancelled){setData(next);setCurrency(next.collections[0]?.currency||'NGN');}}).catch(error=>{if(!cancelled){setMessage(errorMessage(error));if(error instanceof ApiError&&[401,403].includes(error.status)){setToken('');router.replace('/admin/login');}}});
     return ()=>{cancelled=true;};
@@ -97,7 +98,7 @@ export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}
       {view==='Waitlist'&&<div className="ow-embedded-waitlist"><WaitlistAdmin embedded/></div>}
       {attention && <section className="ow-attention ow-card"><h2>Needs attention</h2><p>Seller checks: {data.actions.verification ?? "Not configured"} · Reviews awaiting a code: {data.actions.reviews ?? "Not configured"}</p><a href="/admin/payouts">Open payout reviews <Icon name="arrow"/></a><p className="ow-small">This is an operational summary, not a notification inbox. Bank payouts remain disabled.</p></section>}
       {view === "Orders" && <section className="ow-card ow-directory"><div className="ow-card-heading"><div><h2>Latest orders</h2><p>8 most recent orders · all fashion houses</p></div><Icon name="orders"/></div><div className="ow-table-wrap"><table><thead><tr><th>Order & item</th><th>Customer</th><th>Fashion house</th><th>Status</th></tr></thead><tbody>{data.latestOrders.map(row=><tr key={row.id}><td><strong>{row.itemName}</strong><p className="ow-small" title={row.id}>{row.id.slice(0,8)} · {date(row.createdAt)}</p></td><td>{row.customer.name}</td><td>{row.fashionHouse.shopName}</td><td className="ow-capitalize">{title(row.status)}</td></tr>)}</tbody></table>{!data.latestOrders.length&&<p className="ow-empty">No orders yet.</p>}</div></section>}
-      {view === "Fashion houses" && <section className="ow-card ow-directory"><div className="ow-card-heading"><div><h2>Newest fashion houses</h2><p>Latest 8 registrations</p></div><a href="/admin/users">Manage accounts ↗</a></div><div className="ow-house-list">{data.latestHouses.map(row=><article key={row.id}><span className="ow-stat-icon"><Icon name="house"/></span><div><h3>{row.shopName}</h3><p>{row.location||"Location not provided"}</p><p>{row._count.orders} orders · {row._count.staff} staff</p></div></article>)}</div>{!data.latestHouses.length&&<p className="ow-empty">No fashion houses registered yet.</p>}</section>}
+      {view === "Fashion houses" && <section className="ow-card ow-directory"><div className="ow-card-heading"><div><h2>Newest fashion houses</h2><p>Latest 8 registrations</p></div><a href="/admin/users">Manage accounts ↗</a></div><div className="ow-house-list">{data.latestHouses.map(row=><FashionHouseCard key={row.id} house={row}/>)}</div>{!data.latestHouses.length&&<p className="ow-empty">No fashion houses registered yet.</p>}</section>}
       {view === "Payments" && <section className="ow-card ow-directory"><div className="ow-card-heading"><div><h2>Payment operations</h2><p>Collections, review and release are separate stages.</p></div><a className="ow-button" href="/admin/payouts">Open payout reviews <Icon name="arrow"/></a></div><p className="ow-small">Verified checkout records appear in the payment history below. Review approval does not release funds. Provider settlement and payout-account checks still need to be connected.</p></section>}
       <section className="ow-stats" aria-label="Marketplace totals">{([['orders','Total orders',data.totals.orders],['house','Fashion houses',data.totals.houses],['users','Customers',data.totals.customers],['check','Active orders',data.totals.activeOrders]] as [IconName,string,number][]).map(([icon,label,value]) => <article className="ow-card ow-stat" key={label}><span className="ow-stat-icon"><Icon name={icon}/></span><div><p>{label}</p><strong>{number(value)}</strong></div><span className="ow-small">All time</span></article>)}</section>
       <div className="ow-dashboard-grid">
@@ -106,7 +107,7 @@ export default function PlatformDashboard({loginOnly=false}:{loginOnly?:boolean}
         <section className="ow-card ow-progress"><div className="ow-card-heading"><div><h2>Order fulfilment</h2><p>All-time order progress</p></div><Icon name="orders"/></div><div className="ow-ring" style={{background:`conic-gradient(#F96951 ${percent}%, #F2F1F0 0)`}}><div><strong>{percent}%</strong><span>completed</span></div></div><div className="ow-progress-key"><span><i/>{completed} completed</span><span>{data.totals.activeOrders} active</span></div></section>
         <section className="ow-card ow-payments" id="payment-history"><div className="ow-card-heading"><div><h2>{view === "Orders" ? "Recent order payments" : view === "Fashion houses" ? "Fashion-house payment activity" : "Payment history"}</h2><p>Latest 8 checkout attempts · all currencies</p></div><a className="ow-round-link" href="/admin/payouts" aria-label="Open payout reviews"><Icon name="arrow"/></a></div><label className="ow-search"><Icon name="search"/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search recent customer, house or order…" aria-label="Search recent payment activity"/></label><div className="ow-table-wrap"><table><thead><tr><th>Customer & fashion house</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>{recent.map(row=><tr key={row.id}><td><div className="ow-person"><span>{(row.customerName||"C").slice(0,1)}</span><div><strong>{row.customerName||"Customer"}</strong><small>{row.shopName}</small><small title={row.orderId}>Order {row.orderId.slice(0,8)}</small></div></div></td><td>{date(row.createdAt)}</td><td><span className={`ow-status ${row.state==='collected'?'ow-status-paid':''}`}><i/>{row.state==='collected'?'Verified':title(row.state)}</span></td><td>{money(row.currency,row.amount)}</td></tr>)}</tbody></table>{!recent.length&&<p className="ow-empty">{query?"No recent payments match your search.":"No payment activity yet. Verified payments will appear here."}</p>}</div></section>
         <section className="ow-card ow-actions"><div className="ow-card-heading"><div><h2>Collections</h2><p>Verified gross · all time</p></div><Icon name="wallet"/></div><strong className="ow-large-amount">{money(currency,selected?.amount || "0")}</strong><p className="ow-small">{selected?.count || 0} verified payment(s). Includes VAT; this is not seller earnings or available cash.</p><div className="ow-action-box"><h3>Keep things moving</h3><a href="/admin/payouts"><span><Icon name="shield"/>Payout reviews</span><b>{data.actions.reviews ?? "—"}</b></a><a href="/admin/users"><span><Icon name="users"/>Manage accounts</span><Icon name="arrow"/></a><a href="/admin/waitlist"><span><Icon name="mail"/>Early-access waitlist</span><Icon name="arrow"/></a></div><p className="ow-small">{data.actions.verification === null ? "Seller identity verification is not configured." : `${data.actions.verification} seller identity check(s) in progress.`} Bank payouts are not enabled.</p></section>
-      </div><footer className="ow-footer"><span>Owuja · made for the business of fashion.</span><span>Updated {new Date(data.updatedAt).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"})} WAT</span></footer>
+      </div><footer className="ow-footer"><span>Updated {new Date(data.updatedAt).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"})} WAT</span></footer>
       </>}
     </main></div>
   </div></div>;

@@ -1,5 +1,6 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
+import {useAdminSession} from './AdminSession';
 import { api, ApiError, errorMessage } from "../lib/api";
 
 type Row = { orderId: string; shopName: string; currency: string; mode: string; subtotal: string; commission: string; processingFees: string | null; sellerEarnings: string | null; blockers: string[]; reviewState: string; approvedAt: string | null };
@@ -8,7 +9,7 @@ const button = "min-h-11 rounded-full bg-[#453332] px-5 py-3 font-semibold text-
 const field = "min-h-11 w-full rounded-full border border-[#DFDFDF] bg-white px-5 py-3 text-black";
 
 export default function PayoutsAdmin() {
-  const [token, setToken] = useState("");
+  const {token,setToken}=useAdminSession();
   const [data, setData] = useState<Data | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -41,6 +42,8 @@ export default function PayoutsAdmin() {
       }
     });
   }
+  useEffect(()=>{if(token)void run(()=>load(token));},[token]);
+  if(!data)return <main className="p-8"><p role="status">{message||'Loading payout reviews…'}</p></main>;
   return <main className="min-h-screen bg-white p-6 text-[#453332] sm:p-10">
     <div className="mx-auto max-w-6xl">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-semibold">Payout reviews</h1><nav aria-label="Admin" className="flex flex-wrap items-center gap-5"><a href="/admin">Dashboard</a><a href="/admin/waitlist">Waitlist</a><a href="/admin/users">Users</a>{token && <button disabled={busy} onClick={clear}>Sign out</button>}</nav></header>

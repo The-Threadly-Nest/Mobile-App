@@ -29,7 +29,7 @@ export class PlatformOverviewController {
       db.$queryRaw<Array<{ currency: string; subtotal: string; total: string | null; items: unknown; paid: string; fees: string | null; valid: boolean }>>`SELECT p.currency,COALESCE(i.subtotal,o.price)::text AS subtotal,i.total::text AS total,o.items,sum(CASE WHEN p.state='collected' THEN p.amount ELSE 0 END)::text AS paid,CASE WHEN bool_and(p."processingFee" IS NOT NULL AND p."paymentId" IS NOT NULL) THEN sum(p."processingFee")::text END AS fees,bool_and(p.state='collected' AND p.currency=COALESCE(i.currency,h.currency)) AND o.status NOT IN ('declined','cancelled') AND o."cancellationRequestedAt" IS NULL AS valid FROM payment_attempts p JOIN orders o ON o.id=p."orderId" JOIN fashion_houses h ON h.id=o."fashionHouseId" LEFT JOIN invoices i ON i."orderId"=o.id GROUP BY o.id,i.id,h.id,p.currency`,
       db.$queryRaw<Array<{ kyc: string | null; reviews: string | null }>>`SELECT to_regclass('seller_kyc_sessions')::text AS kyc,to_regclass('payout_reviews')::text AS reviews`,
       db.order.findMany({ take: 8, orderBy: [{ createdAt: "desc" }, { id: "asc" }], select: { id: true, itemName: true, status: true, createdAt: true, customer: { select: { name: true } }, fashionHouse: { select: { shopName: true } } } }),
-      db.fashionHouse.findMany({ take: 8, orderBy: [{ createdAt: "desc" }, { id: "asc" }], select: { id: true, shopName: true, location: true, _count: { select: { orders: true, staff: true } } } }),
+      db.fashionHouse.findMany({ take: 8, orderBy: [{ createdAt: "desc" }, { id: "asc" }], select: { id: true, shopName: true, location: true, phone: true, createdAt: true, currency:true, _count: { select: { orders: true, staff: true, customers:true } } } }),
     ]);
     const buckets = Array.from({ length: 6 }, (_, index) => ({ start: new Date(since.getTime() + index * days * 86400000 / 6).toISOString(), count: 0 }));
     for (const day of daily) {
@@ -53,13 +53,14 @@ export class PlatformOverviewController {
       tables[0]?.kyc ? db.$queryRaw<Array<{ count: number }>>`SELECT count(*)::int AS count FROM (SELECT DISTINCT ON ("houseId",mode) state FROM seller_kyc_sessions ORDER BY "houseId",mode,"createdAt" DESC) latest WHERE state IN ('started','review')` : null,
       tables[0]?.reviews ? db.$queryRaw<Array<{ count: number }>>`SELECT count(*)::int AS count FROM payout_reviews WHERE state='awaiting_code'` : null,
     ]);
+    const houseRevenue = await db.$queryRaw<Array<{houseId:string;currency:string;amount:string}>>`SELECT o."fashionHouseId" AS "houseId",p.currency,sum(p.amount)::text AS amount FROM payment_attempts p JOIN orders o ON o.id=p."orderId" WHERE p.state='collected' GROUP BY o."fashionHouseId",p.currency`;
     return {
       name: input.authEmail?.split("@")[0] || "Admin", mode: process.env.BACHS_PAYMENTS_MODE || "disabled", updatedAt: now.toISOString(),
       totals: { orders, houses, customers, activeOrders: active },
       statuses: statuses.map(row => ({ status: row.status, count: row._count._all })),
       activity: { days, buckets, total: daily.reduce((sum, row) => sum + row.count, 0) },
       collections: collected, shares: [...shares].map(([currency, value]) => ({ currency, commission: decimalMoney(value.commission), seller: decimalMoney(value.seller), pending: value.pending })),
-      recent, latestOrders, latestHouses, actions: { verification: verification?.[0]?.count ?? null, reviews: reviews?.[0]?.count ?? null },
+      recent, latestOrders, latestHouses:latestHouses.map(house=>({...house,revenue:houseRevenue.filter(row=>row.houseId===house.id).map(({currency,amount})=>({currency,amount}))})), actions: { verification: verification?.[0]?.count ?? null, reviews: reviews?.[0]?.count ?? null },
       releaseEnabled: false,
     };
   }

@@ -1,10 +1,11 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
+import {useAdminSession} from './AdminSession';
 import { api, errorMessage, ApiError } from "../lib/api";
 type User = { id: string; email: string; name: string | null; role: string; active: boolean; fashionHouseOwned: { shopName: string; _count: { staff: number; orders: number; customers: number } } | null };
 type Page = { users: User[]; total: number; page: number };
 export default function UsersAdmin() {
-  const [token, setToken] = useState("");
+  const {token,setToken}=useAdminSession();
   const [data, setData] = useState<Page | null>(null);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,6 +24,8 @@ export default function UsersAdmin() {
   }
   const button = "rounded-full bg-[#F96951] px-5 py-3 text-white disabled:opacity-40";
   const field = "rounded-xl border border-[#453332]/30 bg-white p-3 text-[#453332]";
+  useEffect(()=>{if(token)void run(()=>load(token));},[token]);
+  if(!data)return <main className="p-8"><p role="status">{message||'Loading user accounts…'}</p></main>;
   return <main className="min-h-screen bg-white p-6 text-[#453332] sm:p-10">
     <header className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl">User accounts</h1><a href="/admin">Dashboard</a><a href="/admin/waitlist">Waitlist</a>{token && <button onClick={() => { setToken(""); setData(null); setTarget(null); }}>Sign out</button>}</header>
     <p role="status" className="mb-4">{message}</p>

@@ -1,6 +1,7 @@
 import "../styles.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import {AdminSession} from '../components/AdminSession';
 
 export const metadata: Metadata = {
   title: "Owuja",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><AdminSession>{children}</AdminSession></body>
     </html>
   );
 }

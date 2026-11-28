@@ -1,3 +1,2 @@
-import WaitlistAdmin from '../../../components/WaitlistAdmin';
-import '../dashboard.css';
-export default function AdminLoginPage(){return <WaitlistAdmin loginOnly/>;}
+import {redirect} from 'next/navigation';
+export default function AdminLoginPage(){redirect('/login');}

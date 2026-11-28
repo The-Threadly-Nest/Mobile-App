@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, type FormEvent } from "react";
-import {useRouter} from 'next/navigation';
-import {useAdminSession} from './AdminSession';
+import { useRouter } from 'next/navigation';
+import { useAdminSession } from './AdminSession';
 import { api, ApiError, errorMessage } from "../lib/api";
 import type { AudienceFilter, StatusFilter, WaitlistStatus, WaitlistEntry, WaitlistResponse, InviteResponse } from "../lib/waitlist-types";
 
@@ -10,21 +10,21 @@ const statuses: readonly WaitlistStatus[] = ["waiting", "invited", "joined", "un
 const tabs: ReadonlyArray<readonly [AudienceFilter, string]> = [["all", "All"], ["customer", "Customers"], ["fashion_house", "Fashion Houses"]];
 type Filters = { audience: AudienceFilter; status: StatusFilter; search: string };
 
-export default function WaitlistAdmin({loginOnly=false,embedded=false}:{loginOnly?:boolean;embedded?:boolean}) {
-  const {token,setToken}=useAdminSession();
-  const router=useRouter();
+export default function WaitlistAdmin({ loginOnly = false, embedded = false }: { loginOnly?: boolean; embedded?: boolean }) {
+  const { token, setToken } = useAdminSession();
+  const router = useRouter();
   const [data, setData] = useState<WaitlistResponse | null>(null);
   const [filters, setFilters] = useState<Filters>({ audience: "all", status: "all", search: "" });
   const [selected, setSelected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(()=>{
-    if(loginOnly){if(token)router.replace('/admin');return;}
-    if(!token){router.replace('/admin/login');return;}
-    let cancelled=false;
-    api<WaitlistResponse>('/api/waitlist/admin?audience=all&status=all&search=&page=1&limit=25',{},token).then(result=>{if(!cancelled)setData(result);}).catch(error=>{if(!cancelled){setMessage(errorMessage(error));if(error instanceof ApiError&&[401,403].includes(error.status)){setToken('');router.replace('/admin/login');}}});
-    return()=>{cancelled=true;};
-  },[token,loginOnly,router,setToken]);
+  useEffect(() => {
+    if (loginOnly) { if (token) router.replace('/admin'); return; }
+    if (!token) { router.replace('/login'); return; }
+    let cancelled = false;
+    api<WaitlistResponse>('/api/waitlist/admin?audience=all&status=all&search=&page=1&limit=25', {}, token).then(result => { if (!cancelled) setData(result); }).catch(error => { if (!cancelled) { setMessage(errorMessage(error)); if (error instanceof ApiError && [401, 403].includes(error.status)) { setToken(''); router.replace('/admin/login'); } } });
+    return () => { cancelled = true; };
+  }, [token, loginOnly, router, setToken]);
 
   function signOut() {
     setToken(""); setData(null); setSelected([]); setMessage("");
@@ -51,7 +51,7 @@ export default function WaitlistAdmin({loginOnly=false,embedded=false}:{loginOnl
     const credentials = { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? "") };
     await run(async () => {
       const result = await api<{ token: string }>("/api/auth/login", { method: "POST", body: JSON.stringify(credentials) });
-      await api('/api/platform/overview',{},result.token); setToken(result.token); router.replace('/admin');
+      await api('/api/platform/overview', {}, result.token); setToken(result.token); router.replace('/admin');
     });
   }
 
@@ -67,7 +67,7 @@ export default function WaitlistAdmin({loginOnly=false,embedded=false}:{loginOnl
   const eligible = data?.entries.filter(inviteEligible).map((entry) => entry.id) ?? [];
   const allSelected = eligible.length > 0 && eligible.every((id) => selected.includes(id));
 
-  if(!loginOnly&&!data)return <p role="status">{message||'Loading waitlist…'}</p>;
+  if (!loginOnly && !data) return <p role="status">{message || 'Loading waitlist…'}</p>;
   return (
     <div className="min-h-screen bg-[#faf7f5]">
       {!data ? (
@@ -96,9 +96,7 @@ export default function WaitlistAdmin({loginOnly=false,embedded=false}:{loginOnl
               <h1 className="font-['Hedvig_Letters_Serif'] serif-semibold text-3xl font-normal text-[#453332] sm:text-4xl">
                 Login to your account
               </h1>
-              <p className="mt-2 font-['Instrument_Sans',sans-serif] text-[15px] text-[#404040]">
-                Welcome back! Enter your details to log in to your account
-              </p>
+
 
               {/* Form */}
               <form onSubmit={login} className="mt-8 flex flex-col gap-5">
@@ -146,47 +144,47 @@ export default function WaitlistAdmin({loginOnly=false,embedded=false}:{loginOnl
             </div>
           </section>
         </div>
-      ) : ( <main className="admin-shell">
-      {!embedded&&<header className="admin-header"><a href="/admin">Dashboard</a><a href="/admin/users">Manage users</a><a href="/admin/payouts">Payout reviews</a><button className="text-button" disabled={busy} onClick={signOut}>Sign out</button></header>}
-      <section className="summary-grid" aria-label="Waitlist summary">
-        {([ ["total", "Total"], ["customers", "Customers"], ["fashionHouses", "Fashion houses"], ["waiting", "Waiting"], ["invited", "Invited"], ["joined", "Joined"] ] as const).map(([key, label]) => <article key={key}><span>{label}</span><strong>{data.summary[key]}</strong></article>)}
-      </section>
-      <section className="admin-card" aria-busy={busy}>
-        <div className="toolbar">
-          <div className="tabs" aria-label="Filter by account type">{tabs.map(([value, label]) => <button key={value} className={`tab ${filters.audience === value ? "active" : ""}`} aria-pressed={filters.audience === value} disabled={busy} onClick={() => changeFilters({ ...filters, audience: value })}>{label}</button>)}</div>
-          <form className="filters" onSubmit={(event) => { event.preventDefault(); void run(() => load(token)); }}>
-            <input type="search" aria-label="Search waitlist" placeholder="Search name, email or location" value={filters.search} maxLength={100} onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
-            <select aria-label="Filter by status" value={filters.status} disabled={busy} onChange={(event) => changeFilters({ ...filters, status: event.target.value as StatusFilter })}><option value="all">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status}</option>)}</select>
-            <button className="text-button" disabled={busy}>Search</button>
-          </form>
-        </div>
-        <div className="bulk-bar"><span>{selected.length} selected</span><button className="secondary-button" disabled={busy || !selected.length} onClick={() => void run(async () => {
-          const result = await api<InviteResponse>("/api/waitlist/admin/invite", { method: "POST", body: JSON.stringify({ ids: selected }) }, token);
-          await load(token, filters, data.pagination.page);
-          setMessage(`${result.delivered.length} invitations sent. ${result.failed.length} failed.`);
-        })}>Invite selected</button></div>
-        {message && <p className="form-message" role="status">{message}</p>}
-        <div className="table-wrap"><table><thead><tr>
-          <th><input type="checkbox" aria-label="Select all eligible entries" checked={allSelected} disabled={busy || !eligible.length} onChange={(event) => setSelected(event.target.checked ? eligible : [])} /></th>
-          <th>Name</th><th>Type</th><th>Location</th><th>Team size</th><th>Status</th><th>Joined waitlist</th>
-        </tr></thead><tbody>{data.entries.map((entry) => <tr key={entry.id}>
-          <td><input type="checkbox" aria-label={`Select ${entry.name}`} checked={selected.includes(entry.id)} disabled={busy || !inviteEligible(entry)} onChange={(event) => setSelected(event.target.checked ? [...selected, entry.id] : selected.filter((id) => id !== entry.id))} /></td>
-          <td><strong>{entry.name}</strong><small>{entry.email}</small>{entry.businessName && <small>{entry.businessName}</small>}</td>
-          <td>{entry.audience === "fashion_house" ? "Fashion House" : "Customer"}</td><td>{entry.city || "—"}</td><td>{entry.teamSize || "—"}</td>
-          <td><select className="status-select" aria-label={`Status for ${entry.name}`} value={entry.status} disabled={busy} onChange={(event) => {
-            const status = event.target.value as WaitlistStatus;
-            void run(async () => {
-              await api<WaitlistEntry>(`/api/waitlist/admin/${entry.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }, token);
-              await load(token, filters, data.pagination.page);
-            });
-          }}>{statuses.map((status) => <option key={status} value={status}>{status}</option>)}</select></td>
-          <td>{new Date(entry.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</td>
-        </tr>)}</tbody></table></div>
-        {!data.entries.length && <div className="empty-state">No waitlist entries match these filters.</div>}
-        <footer className="pagination"><button disabled={busy || data.pagination.page <= 1} onClick={() => void run(() => load(token, filters, data.pagination.page - 1))}>Previous</button><span>Page {data.pagination.page} of {Math.max(1, data.pagination.pages)}</span><button disabled={busy || data.pagination.page >= data.pagination.pages} onClick={() => void run(() => load(token, filters, data.pagination.page + 1))}>Next</button></footer>
-      </section>
-    </main>
-  )}
-</div>
+      ) : (<main className="admin-shell">
+        {!embedded && <header className="admin-header"><a href="/admin">Dashboard</a><a href="/admin/users">Manage users</a><a href="/admin/payouts">Payout reviews</a><button className="text-button" disabled={busy} onClick={signOut}>Sign out</button></header>}
+        <section className="summary-grid" aria-label="Waitlist summary">
+          {([["total", "Total"], ["customers", "Customers"], ["fashionHouses", "Fashion houses"], ["waiting", "Waiting"], ["invited", "Invited"], ["joined", "Joined"]] as const).map(([key, label]) => <article key={key}><span>{label}</span><strong>{data.summary[key]}</strong></article>)}
+        </section>
+        <section className="admin-card" aria-busy={busy}>
+          <div className="toolbar">
+            <div className="tabs" aria-label="Filter by account type">{tabs.map(([value, label]) => <button key={value} className={`tab ${filters.audience === value ? "active" : ""}`} aria-pressed={filters.audience === value} disabled={busy} onClick={() => changeFilters({ ...filters, audience: value })}>{label}</button>)}</div>
+            <form className="filters" onSubmit={(event) => { event.preventDefault(); void run(() => load(token)); }}>
+              <input type="search" aria-label="Search waitlist" placeholder="Search name, email or location" value={filters.search} maxLength={100} onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
+              <select aria-label="Filter by status" value={filters.status} disabled={busy} onChange={(event) => changeFilters({ ...filters, status: event.target.value as StatusFilter })}><option value="all">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status}</option>)}</select>
+              <button className="text-button" disabled={busy}>Search</button>
+            </form>
+          </div>
+          <div className="bulk-bar"><span>{selected.length} selected</span><button className="secondary-button" disabled={busy || !selected.length} onClick={() => void run(async () => {
+            const result = await api<InviteResponse>("/api/waitlist/admin/invite", { method: "POST", body: JSON.stringify({ ids: selected }) }, token);
+            await load(token, filters, data.pagination.page);
+            setMessage(`${result.delivered.length} invitations sent. ${result.failed.length} failed.`);
+          })}>Invite selected</button></div>
+          {message && <p className="form-message" role="status">{message}</p>}
+          <div className="table-wrap"><table><thead><tr>
+            <th><input type="checkbox" aria-label="Select all eligible entries" checked={allSelected} disabled={busy || !eligible.length} onChange={(event) => setSelected(event.target.checked ? eligible : [])} /></th>
+            <th>Name</th><th>Type</th><th>Location</th><th>Team size</th><th>Status</th><th>Joined waitlist</th>
+          </tr></thead><tbody>{data.entries.map((entry) => <tr key={entry.id}>
+            <td><input type="checkbox" aria-label={`Select ${entry.name}`} checked={selected.includes(entry.id)} disabled={busy || !inviteEligible(entry)} onChange={(event) => setSelected(event.target.checked ? [...selected, entry.id] : selected.filter((id) => id !== entry.id))} /></td>
+            <td><strong>{entry.name}</strong><small>{entry.email}</small>{entry.businessName && <small>{entry.businessName}</small>}</td>
+            <td>{entry.audience === "fashion_house" ? "Fashion House" : "Customer"}</td><td>{entry.city || "—"}</td><td>{entry.teamSize || "—"}</td>
+            <td><select className="status-select" aria-label={`Status for ${entry.name}`} value={entry.status} disabled={busy} onChange={(event) => {
+              const status = event.target.value as WaitlistStatus;
+              void run(async () => {
+                await api<WaitlistEntry>(`/api/waitlist/admin/${entry.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }, token);
+                await load(token, filters, data.pagination.page);
+              });
+            }}>{statuses.map((status) => <option key={status} value={status}>{status}</option>)}</select></td>
+            <td>{new Date(entry.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</td>
+          </tr>)}</tbody></table></div>
+          {!data.entries.length && <div className="empty-state">No waitlist entries match these filters.</div>}
+          <footer className="pagination"><button disabled={busy || data.pagination.page <= 1} onClick={() => void run(() => load(token, filters, data.pagination.page - 1))}>Previous</button><span>Page {data.pagination.page} of {Math.max(1, data.pagination.pages)}</span><button disabled={busy || data.pagination.page >= data.pagination.pages} onClick={() => void run(() => load(token, filters, data.pagination.page + 1))}>Next</button></footer>
+        </section>
+      </main>
+      )}
+    </div>
   );
 }

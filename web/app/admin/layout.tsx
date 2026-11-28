@@ -1,2 +1,2 @@
-import {AdminSession} from '../../components/AdminSession';
-export default function AdminLayout({children}:{children:React.ReactNode}){return <AdminSession>{children}</AdminSession>;}
+import AdminGate from '../../components/AdminGate';
+export default function AdminLayout({children}:{children:React.ReactNode}){return <AdminGate>{children}</AdminGate>;}
