@@ -1,20 +1,31 @@
 "use client";
 import { useState, useEffect, type FormEvent } from "react";
-import {useAdminSession} from './AdminSession';
+import { useAdminSession } from "./AdminSession";
 import { api, ApiError, errorMessage } from "../lib/api";
 
-type Row = { orderId: string; shopName: string; currency: string; mode: string; subtotal: string; commission: string; processingFees: string | null; sellerEarnings: string | null; blockers: string[]; reviewState: string; approvedAt: string | null };
-type Data = { releaseEnabled: false; externalBlocks: string[]; rows: Row[]; audit: { orderId: string; event: string; createdAt: string }[]; limit: number };
-const button = "min-h-11 rounded-full bg-[#453332] px-5 py-3 font-semibold text-white disabled:opacity-40";
-const field = "min-h-11 w-full rounded-full border border-[#DFDFDF] bg-white px-5 py-3 text-black";
+type Row = {
+  orderId: string; shopName: string; currency: string; mode: string;
+  subtotal: string; commission: string; processingFees: string | null;
+  sellerEarnings: string | null; blockers: string[]; reviewState: string;
+  approvedAt: string | null;
+};
+type Data = {
+  releaseEnabled: false; externalBlocks: string[]; rows: Row[];
+  audit: { orderId: string; event: string; createdAt: string }[];
+  limit: number;
+};
+
+const money = (currency: string, value: string | null) =>
+  value === null ? null : `${currency} ${Number(value).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function PayoutsAdmin() {
-  const {token,setToken}=useAdminSession();
+  const { token, setToken } = useAdminSession();
   const [data, setData] = useState<Data | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [target, setTarget] = useState<Row | null>(null);
   const [challenge, setChallenge] = useState("");
+
   async function load(session: string) { setData(await api<Data>("/api/platform/payouts", {}, session)); }
   function clear() { setToken(""); setData(null); setTarget(null); setChallenge(""); }
   async function run(task: () => Promise<void>) {
@@ -23,10 +34,6 @@ export default function PayoutsAdmin() {
     try { await task(); }
     catch (error) { if (error instanceof ApiError && [401, 403].includes(error.status)) clear(); setMessage(errorMessage(error)); }
     finally { setBusy(false); }
-  }
-  async function login(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const form = new FormData(event.currentTarget); event.currentTarget.reset();
-    await run(async () => { const result = await api<{ token: string }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email: form.get("email"), password: form.get("password") }) }); await load(result.token); setToken(result.token); });
   }
   async function approve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!target) return;
@@ -42,20 +49,226 @@ export default function PayoutsAdmin() {
       }
     });
   }
-  useEffect(()=>{if(token)void run(()=>load(token));},[token]);
-  if(!data)return <main className="p-8"><p role="status">{message||'Loading payout reviews…'}</p></main>;
-  return <main className="min-h-screen bg-white p-6 text-[#453332] sm:p-10">
-    <div className="mx-auto max-w-6xl">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-semibold">Payout reviews</h1><nav aria-label="Admin" className="flex flex-wrap items-center gap-5"><a href="/admin">Dashboard</a><a href="/admin/waitlist">Waitlist</a><a href="/admin/users">Users</a>{token && <button disabled={busy} onClick={clear}>Sign out</button>}</nav></header>
-      <p role="status" aria-live="polite" className="mb-4 text-[#404040]">{message}</p>
-      {!data ? <form onSubmit={login} className="mx-auto grid max-w-md gap-4"><p>Sign in with your verified Owuja platform-administrator account.</p><label>Email<input className={field} name="email" type="email" autoComplete="username" required /></label><label>Password<input className={field} name="password" type="password" autoComplete="current-password" required /></label><button className={button} disabled={busy}>Sign in</button></form> : <>
-        <section className="mb-8 rounded-3xl border border-[#DFDFDF] p-6"><h2 className="text-xl font-semibold">Funds remain held</h2><p className="mt-2">Email approval records your review. It does not release money. Bank transfers are disabled until these checks are connected:</p><ul className="mt-3 list-disc space-y-1 pl-5">{data.externalBlocks.map(reason => <li key={reason}>{reason}</li>)}</ul></section>
-        <div className="mb-5 flex items-center justify-between gap-4"><p>Paid activity from the latest {data.limit} orders. Amounts below exclude VAT from seller earnings.</p><button className={button} disabled={busy} onClick={() => void run(() => load(token))}>Refresh</button></div>
-        <div className="grid gap-5 md:grid-cols-2">{data.rows.map(row => <article key={row.orderId} className="rounded-3xl border border-[#DFDFDF] p-6 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{row.shopName}</h2><span className="rounded-full bg-[#453332] px-3 py-1 text-sm text-white">{row.mode === "sandbox" ? "Test" : row.mode}</span></div><p className="mt-2 break-all text-sm text-[#404040]">Order {row.orderId}</p><dl className="my-5 grid grid-cols-2 gap-3"><dt>Merchandise</dt><dd className="text-right font-semibold">{row.currency} {row.subtotal}</dd><dt>Owuja 10%</dt><dd className="text-right font-semibold">{row.currency} {row.commission}</dd><dt>Processing fees</dt><dd className="text-right font-semibold">{row.processingFees === null ? "Awaiting actual fees" : `${row.currency} ${row.processingFees}`}</dd><dt>Seller earnings</dt><dd className="text-right font-semibold">{row.sellerEarnings === null ? "Pending" : `${row.currency} ${row.sellerEarnings}`}</dd></dl><p className="font-semibold">{row.reviewState === "approved_held" ? "Review approved · funds held" : row.reviewState === "changed" ? "Order changed · review again" : "Not approved"}</p>{row.blockers.length > 0 && <ul className="my-3 list-disc space-y-1 pl-5 text-sm text-[#404040]">{row.blockers.map(reason => <li key={reason}>{reason}</li>)}</ul>}<button className={`${button} mt-4`} disabled={busy || row.blockers.length > 0 || row.reviewState === "approved_held"} onClick={() => { setTarget(row); setChallenge(""); setMessage(""); }}>Review approval</button></article>)}</div>
-        {!data.rows.length && <p className="py-10 text-center">No online-payment orders in the latest order activity.</p>}
-        <section className="mt-10"><h2 className="mb-4 text-xl font-semibold">Recent audit activity</h2><div className="space-y-3">{data.audit.map((event, index) => <div key={`${event.createdAt}-${index}`} className="rounded-xl border border-[#DFDFDF] p-4"><p>{event.event.replaceAll("_", " ")}</p><p className="break-all text-sm text-[#404040]">{event.orderId} · {new Date(event.createdAt).toLocaleString()}</p></div>)}</div></section>
-      </>}
-      {target && <section role="dialog" aria-modal="true" aria-labelledby="payout-title" className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-5"><form onSubmit={approve} className="grid w-full max-w-lg gap-4 rounded-3xl bg-white p-6"><h2 id="payout-title" className="text-xl font-semibold">Approve payout review</h2><p>{target.shopName} · {target.currency} {target.sellerEarnings}</p><p>This records review approval only. It will not transfer funds.</p>{challenge ? <label>Six-digit email code<input autoFocus className={field} name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required /></label> : <label>Confirm your administrator password<input autoFocus className={field} name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>}<p className="text-sm" role="status">{message}</p><button className={button} disabled={busy}>{busy ? "Please wait…" : challenge ? "Confirm review" : "Send approval code"}</button><button type="button" disabled={busy} onClick={() => { setTarget(null); setChallenge(""); }}>Cancel</button>{challenge && <button type="button" disabled={busy} onClick={() => setChallenge("")}>Request a new code</button>}</form></section>}
+  useEffect(() => { if (token) void run(() => load(token)); }, [token]);
+
+  if (!data) return (
+    <div className="ow-admin" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh" }}>
+      <p role="status" style={{ fontSize: 14, color: "#928880" }}>{message || "Loading payout reviews…"}</p>
     </div>
-  </main>;
+  );
+
+  return (
+    <div className="ow-admin">
+      <div className="ow-shell" style={{ maxWidth: 1300 }}>
+
+        {/* Top bar */}
+        <header className="ow-topbar" style={{ marginBottom: 32 }}>
+          <a className="ow-brand" href="/admin">
+            <img src="/assets/logo.svg" alt="Owuja" style={{ width: 116, height: 34, objectFit: "contain" }} />
+            <span>ADMIN</span>
+          </a>
+          <nav aria-label="Main navigation">
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/waitlist">Waitlist</a>
+            <a href="/admin/users">Users</a>
+            <button aria-current="page">Payouts</button>
+          </nav>
+          <div className="ow-top-actions">
+            {token && (
+              <button className="ow-button ow-secondary"
+                style={{ fontSize: 12, minHeight: 36, padding: "8px 16px" }}
+                disabled={busy} onClick={clear}>
+                Sign out
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Page heading */}
+        <div className="ow-greeting" style={{ marginBottom: 24 }}>
+          <h1 style={{ fontSize: "clamp(26px,2.5vw,36px)", fontWeight: 500, letterSpacing: "-1.2px", margin: 0 }}>
+            Payout reviews
+          </h1>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span className="ow-mode">Funds held</span>
+            <button className="ow-button ow-secondary"
+              style={{ fontSize: 11, minHeight: 36, padding: "8px 16px" }}
+              disabled={busy} onClick={() => void run(() => load(token))}>
+              {busy ? "Refreshing…" : "Refresh data"}
+            </button>
+          </div>
+        </div>
+
+        {message && <p role="alert" aria-live="polite" className="ow-message">{message}</p>}
+
+        {/* Funds held notice */}
+        <div className="ow-card ow-attention" style={{ marginBottom: 20 }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
+            <span style={{ display: "grid", placeItems: "center", width: 36, height: 36, flexShrink: 0, borderRadius: "50%", background: "#fce3de", color: "#F96951" }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m3 10 9-7 9 7v10H3ZM9 20v-7h6v7"/>
+              </svg>
+            </span>
+            <div>
+              <h2 style={{ fontSize: 14, fontWeight: 600, margin: "0 0 6px" }}>Funds remain held</h2>
+              <p style={{ fontSize: 11, color: "#6b5e58", margin: "0 0 10px", lineHeight: 1.6 }}>
+                Email approval records your review. It does not release money. Bank transfers are disabled until these checks are connected:
+              </p>
+              <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>
+                {data.externalBlocks.map(reason => (
+                  <li key={reason} style={{ fontSize: 11, color: "#6b5e58", lineHeight: 1.5 }}>{reason}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <p style={{ fontSize: 11, color: "#928880", marginBottom: 16 }}>
+          Paid activity from the latest {data.limit} orders. Amounts below exclude VAT from seller earnings.
+        </p>
+
+        {/* Payout cards grid */}
+        {data.rows.length > 0 ? (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 14, marginBottom: 28 }}>
+            {data.rows.map(row => {
+              const approved = row.reviewState === "approved_held";
+              const changed = row.reviewState === "changed";
+              const canApprove = row.blockers.length === 0 && !approved;
+              return (
+                <article key={row.orderId} className="ow-card" style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+                  {/* Card header */}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
+                    <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>{row.shopName}</h2>
+                    <span style={{
+                      fontSize: 9, fontWeight: 600, letterSpacing: ".8px", textTransform: "uppercase",
+                      padding: "4px 10px", borderRadius: 20,
+                      background: row.mode === "sandbox" ? "#f4e1da" : "#e8f5e9",
+                      color: row.mode === "sandbox" ? "#c0392b" : "#2e7d32",
+                    }}>{row.mode === "sandbox" ? "Test" : row.mode}</span>
+                  </div>
+                  <p style={{ fontSize: 10, color: "#928880", marginBottom: 16, wordBreak: "break-all" }}>Order {row.orderId}</p>
+
+                  {/* Amounts */}
+                  <div style={{ background: "#f8f7f6", borderRadius: 14, padding: "12px 14px", marginBottom: 14 }}>
+                    {[
+                      ["Merchandise", money(row.currency, row.subtotal) ?? "—"],
+                      ["Owuja 10%", money(row.currency, row.commission) ?? "—"],
+                      ["Processing fees", money(row.currency, row.processingFees) ?? "Awaiting actual fees"],
+                      ["Seller earnings", money(row.currency, row.sellerEarnings) ?? "Pending"],
+                    ].map(([label, value]) => (
+                      <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: "1px solid #f0eeec" }}>
+                        <span style={{ fontSize: 11, color: "#6b5e58" }}>{label}</span>
+                        <span style={{ fontSize: 11, fontWeight: 600 }}>{value}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Status */}
+                  <div style={{ marginBottom: 14 }}>
+                    <span style={{
+                      display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600,
+                      color: approved ? "#2e7d32" : changed ? "#b45309" : "#928880",
+                    }}>
+                      <i style={{ width: 6, height: 6, borderRadius: "50%", background: approved ? "#43a047" : changed ? "#f59e0b" : "#b4a59d", display: "block" }} />
+                      {approved ? "Review approved · funds held" : changed ? "Order changed · review again" : "Not approved"}
+                    </span>
+                    {row.blockers.length > 0 && (
+                      <ul style={{ margin: "10px 0 0", paddingLeft: 16, display: "grid", gap: 3 }}>
+                        {row.blockers.map(reason => (
+                          <li key={reason} style={{ fontSize: 10, color: "#928880", lineHeight: 1.5 }}>{reason}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <button className="ow-button"
+                    style={{ marginTop: "auto", fontSize: 12, minHeight: 38, padding: "8px 16px", opacity: !canApprove ? 0.4 : 1 }}
+                    disabled={busy || !canApprove}
+                    onClick={() => { setTarget(row); setChallenge(""); setMessage(""); }}>
+                    Review approval
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="ow-empty" style={{ textAlign: "center", padding: "40px 0" }}>
+            No online-payment orders in the latest order activity.
+          </p>
+        )}
+
+        {/* Audit log */}
+        {data.audit.length > 0 && (
+          <section className="ow-card" style={{ marginBottom: 20 }}>
+            <div className="ow-card-heading">
+              <div>
+                <h2 style={{ fontSize: 14, fontWeight: 600 }}>Recent audit activity</h2>
+                <p className="ow-small">{data.audit.length} recent event{data.audit.length !== 1 ? "s" : ""}</p>
+              </div>
+            </div>
+            <div style={{ display: "grid", gap: 8 }}>
+              {data.audit.map((event, index) => (
+                <div key={`${event.createdAt}-${index}`}
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, padding: "10px 0", borderBottom: "1px solid #f5f3f1" }}>
+                  <p style={{ fontSize: 11, margin: 0 }}>{event.event.replaceAll("_", " ")}</p>
+                  <p style={{ fontSize: 10, color: "#928880", flexShrink: 0, margin: 0, wordBreak: "break-all", textAlign: "right" }}>
+                    {event.orderId.slice(0, 8)} · {new Date(event.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <footer className="ow-footer">
+          <span>Payout reviews</span>
+          <a href="/admin" style={{ color: "#928880", textDecoration: "none", fontSize: 10 }}>← Back to dashboard</a>
+        </footer>
+      </div>
+
+      {/* Approve dialog */}
+      {target && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", overflowY: "auto", background: "#0006", padding: 20 }}>
+          <form onSubmit={approve} style={{ background: "white", borderRadius: 24, padding: 28, maxWidth: 500, width: "100%", display: "grid", gap: 16 }}>
+            <h2 id="payout-title" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Approve payout review</h2>
+            <p style={{ fontSize: 12, color: "#6b5e58", margin: 0 }}>
+              {target.shopName} · {money(target.currency, target.sellerEarnings) ?? "Pending"}
+            </p>
+            <p style={{ fontSize: 12, color: "#928880", margin: 0 }}>
+              This records review approval only. It will not transfer funds.
+            </p>
+            {challenge ? (
+              <label style={{ display: "grid", gap: 6, fontSize: 12 }}>
+                Six-digit email code
+                <input autoFocus style={{ border: "1px solid #e7e5e3", borderRadius: 10, padding: "10px 14px", fontSize: 13 }}
+                  name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required />
+              </label>
+            ) : (
+              <label style={{ display: "grid", gap: 6, fontSize: 12 }}>
+                Confirm your administrator password
+                <input autoFocus style={{ border: "1px solid #e7e5e3", borderRadius: 10, padding: "10px 14px", fontSize: 13 }}
+                  name="password" type="password" autoComplete="current-password" maxLength={128} required />
+              </label>
+            )}
+            {message && <p style={{ fontSize: 11, color: "#928880", margin: 0 }} role="status">{message}</p>}
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button className="ow-button" style={{ fontSize: 12, minHeight: 38, padding: "8px 18px" }} disabled={busy}>
+                {busy ? "Please wait…" : challenge ? "Confirm review" : "Send approval code"}
+              </button>
+              {challenge && (
+                <button type="button" className="ow-button ow-secondary" style={{ fontSize: 12, minHeight: 38, padding: "8px 16px" }}
+                  disabled={busy} onClick={() => setChallenge("")}>
+                  Request a new code
+                </button>
+              )}
+              <button type="button" className="ow-button ow-secondary" style={{ fontSize: 12, minHeight: 38, padding: "8px 16px" }}
+                disabled={busy} onClick={() => { setTarget(null); setChallenge(""); }}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
 }
