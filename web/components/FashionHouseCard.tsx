@@ -1,9 +1,59 @@
 "use client";
-import {useRef} from 'react';
-export type HouseSummary={id:string;shopName:string;location:string|null;phone:string|null;currency:string;createdAt:string;revenue?:{currency:string;amount:string}[];_count:{orders:number;staff:number;customers:number}};
-function Revenue({house}:{house:HouseSummary}){return <span style={{display:'block',fontWeight:600,fontSize:20}}>{house.revenue===undefined?'Not available':house.revenue.length?house.revenue.map(row=><span key={row.currency} style={{display:'block'}}>{row.currency} {Number(row.amount).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>):'No verified collections yet'}</span>;}
-export default function FashionHouseCard({house}:{house:HouseSummary}){
- const dialog=useRef<HTMLDialogElement>(null);
- return <><button className="ow-house-card" onClick={()=>dialog.current?.showModal()} aria-haspopup="dialog"><span className="ow-house-monogram">{house.shopName.slice(0,1).toUpperCase()}</span><h3>{house.shopName}</h3><p>{house.location||'Location not provided'}</p><dl><div><dt>Orders</dt><dd>{house._count.orders}</dd></div><div><dt>Customers</dt><dd>{house._count.customers??'—'}</dd></div><div><dt>Staff</dt><dd>{house._count.staff}</dd></div></dl><p>Revenue · gross collected, all time</p><Revenue house={house}/><span className="ow-house-open">View details ↗</span></button>
- <dialog ref={dialog} className="ow-house-dialog" aria-label={`${house.shopName} details`} onClick={event=>{if(event.target===event.currentTarget)dialog.current?.close();}}><div className="ow-house-dialog-heading"><h2>{house.shopName}</h2><button className="ow-button" onClick={()=>dialog.current?.close()} autoFocus>Close</button></div><dl><dt>Location</dt><dd>{house.location||'Not provided'}</dd><dt>Phone</dt><dd>{house.phone||'Not provided'}</dd><dt>Registered</dt><dd>{house.createdAt?new Date(house.createdAt).toLocaleDateString('en-GB'):'Not available'}</dd><dt>Currency</dt><dd>{house.currency||'Not available'}</dd><dt>Total orders</dt><dd>{house._count.orders}</dd><dt>Customer records</dt><dd>{house._count.customers??'Not available'}</dd><dt>Staff</dt><dd>{house._count.staff}</dd><dt>Revenue · all time</dt><dd><Revenue house={house}/></dd></dl><p className="ow-small">Revenue is verified gross online collections, including VAT, before commission and processing fees; not seller earnings or withdrawable funds. Sandbox collections are test data. Refund adjustments are not included. Customer count includes offline customer records.</p></dialog></>;
+export type HouseSummary = {
+  id: string; shopName: string; location: string | null; phone: string | null;
+  currency: string; createdAt: string;
+  revenue?: { currency: string; amount: string }[];
+  _count: { orders: number; staff: number; customers: number };
+};
+
+function Revenue({ house }: { house: HouseSummary }) {
+  if (house.revenue === undefined) return <span className="ow-hc-revenue-value">Not available</span>;
+  if (!house.revenue.length) return <span className="ow-hc-revenue-value ow-hc-muted">No verified collections yet</span>;
+  return <>{house.revenue.map(row => (
+    <span key={row.currency} className="ow-hc-revenue-value">
+      {row.currency} {Number(row.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+    </span>
+  ))}</>;
+}
+
+export default function FashionHouseCard({ house }: { house: HouseSummary }) {
+  const initial = house.shopName.slice(0, 1).toUpperCase();
+  const registered = house.createdAt
+    ? new Date(house.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : "—";
+  return (
+    <article className="ow-hc">
+      <div className="ow-hc-header">
+        <span className="ow-hc-monogram">{initial}</span>
+        <div className="ow-hc-title">
+          <h3>{house.shopName}</h3>
+          <p>{house.location || "Location not provided"}</p>
+        </div>
+      </div>
+      <dl className="ow-hc-stats">
+        <div><dt>Orders</dt><dd>{house._count.orders}</dd></div>
+        <div><dt>Customers</dt><dd>{house._count.customers ?? "—"}</dd></div>
+        <div><dt>Staff</dt><dd>{house._count.staff}</dd></div>
+      </dl>
+      <div className="ow-hc-divider" />
+      <div className="ow-hc-meta">
+        <div className="ow-hc-meta-row">
+          <span>Phone</span>
+          <span>{house.phone || "Not provided"}</span>
+        </div>
+        <div className="ow-hc-meta-row">
+          <span>Currency</span>
+          <span>{house.currency || "—"}</span>
+        </div>
+        <div className="ow-hc-meta-row">
+          <span>Registered</span>
+          <span>{registered}</span>
+        </div>
+      </div>
+      <div className="ow-hc-revenue">
+        <span className="ow-hc-revenue-label">Revenue · gross collected, all time</span>
+        <Revenue house={house} />
+      </div>
+    </article>
+  );
 }
