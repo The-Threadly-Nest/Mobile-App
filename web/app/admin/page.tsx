@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import WaitlistAdmin from "../../components/WaitlistAdmin";
+import PlatformDashboard from "../../components/PlatformDashboard";
+import "./dashboard.css";
 
 export const metadata: Metadata = {
   title: "Owuja",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return <WaitlistAdmin />;
+  return <PlatformDashboard />;
 }

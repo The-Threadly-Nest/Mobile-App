@@ -4,6 +4,12 @@ const BRAND_NAME = "Owuja";
 const getSender = () => process.env.EMAIL_FROM || `${BRAND_NAME} <heyowuja@owuja.com>`;
 const getReplyTo = () => process.env.EMAIL_REPLY_TO || "support@owuja.com";
 
+export async function sendPayoutApprovalEmail(to: string, code: string, orderId: string, amount: string, challengeId: string) {
+  const text = `Owuja payout review for order ${orderId}: ${amount}. Your approval code is ${code}. Expires in 5 minutes. Never share this code. This approves an internal review only; funds remain held and no bank transfer will occur. If you did not request this, do not approve and contact support.`;
+  return sendEmail({ to, subject: "Owuja — payout review approval code", text, idempotencyKey: `payout-review-${challengeId}`,
+    html: `<div style="font-family:Arial,sans-serif;background:#FFFFFF;color:#453332;max-width:520px;padding:24px;margin:auto;border:1px solid #DFDFDF;border-radius:24px"><h1>Payout review</h1><p>Order ${escapeHtml(orderId)}</p><p>${escapeHtml(amount)}</p><p style="font-size:32px;font-weight:600;letter-spacing:6px">${escapeHtml(code)}</p><p>Expires in 5 minutes. Never share this code.</p><p>This approves an internal review only. Funds remain held; no bank transfer will occur.</p><p>If you did not request this, do not approve and contact support.</p></div>` });
+}
+
 function escapeHtml(value: string): string {
   return value.replace(/[&<>'"]/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",

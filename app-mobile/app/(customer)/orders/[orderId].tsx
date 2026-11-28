@@ -26,7 +26,7 @@ import { generateOrderNumber } from "@/shared/utils/orderUtils";
 import { alertEmitter } from "@/shared/utils/alertEmitter";
 import { useOrdersStore } from "@/stores/useOrdersStore";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
-import { isReadyToWear, READY_CUSTOMER_STAGES, readyCustomerStage } from "@/shared/utils/orderFulfillment";
+import { isReadyToWear, READY_CUSTOMER_STAGES, readyCustomerStage, readyTrackingStages } from "@/shared/utils/orderFulfillment";
 
 const STAGES = [
   { key: "booked", label: "Appointment Booked", desc: "Fitting session scheduled" },
@@ -142,7 +142,7 @@ export default function CustomerOrderDetailScreen() {
     params.orderNumber || generateOrderNumber(orderData?.orderId || params.orderId);
   const readyToWear = isReadyToWear(orderData?.fulfillmentType ? orderData : storedOrder || orderData || params);
   const currentStatus = orderData?.rawStatus || orderData?.status || params.rawStatus || (readyToWear ? "order_placed" : "booked");
-  const stages = readyToWear ? READY_CUSTOMER_STAGES : STAGES;
+  const stages = readyToWear ? readyTrackingStages(currentStatus) : STAGES;
   const activeStageIdx = readyToWear ? readyCustomerStage(currentStatus) : STAGE_INDEX_MAP[currentStatus] ?? 0;
   const completed = ["completed", "delivered"].includes(currentStatus);
   const estimatedReady = readyToWear ? READY_CUSTOMER_STAGES[activeStageIdx].label : orderData?.estimatedReady || params.estimatedReady || "Appointment details pending";

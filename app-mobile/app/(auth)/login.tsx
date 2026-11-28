@@ -88,7 +88,9 @@ export default function LoginScreen() {
         console.warn("[Login] Push token registration failed:", err)
       );
 
-      if (body.user.role === "admin") {
+      if (body.user.platformRole === "superadmin") {
+        router.replace("/superadmin" as any);
+      } else if (body.user.role === "admin") {
         if (!userVerified) {
           router.replace({ pathname: "/(auth)/verify", params: { email: body.user.email } });
         } else if (!userOnboardingCompleted) {

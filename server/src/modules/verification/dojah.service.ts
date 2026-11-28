@@ -1,0 +1,87 @@
+import { BadRequestException, ConflictException, Inject, Injectable, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import { createHash, randomUUID } from "node:crypto";
+import { z } from "zod";
+import { DatabaseService } from "../../core/database/database.service";
+import { getOwnFashionHouseId } from "../../core/auth/account-identity";
+import type { EndpointContext } from "../../core/http/endpoint-input";
+import { dojahDecision, identityDigest, validDojahSignature } from "./dojah-proof";
+
+export const dojahStartSchema = z.object({
+  firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80),
+  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date < new Date();
+  }, "Enter a valid date of birth as YYYY-MM-DD."), consent: z.literal(true),
+}).strict();
+type Session = { reference: string; houseId: string; userId: string; widgetId: string; mode: string; identityHash: string; state: string; reason: string | null; expiresAt: Date; updatedAt: Date };
+
+@Injectable()
+export class DojahService {
+  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  private config() {
+    const mode = process.env.DOJAH_MODE || "disabled";
+    const widgetId = process.env.DOJAH_WIDGET_ID || "";
+    const webhookSecret = process.env.DOJAH_WEBHOOK_SECRET || "";
+    const identitySecret = process.env.DOJAH_IDENTITY_HASH_SECRET || "";
+    const steps = (process.env.DOJAH_REQUIRED_STEPS || "user_data,government_data,selfie").split(",").map(step => step.trim()).filter(Boolean);
+    const enabled = ["sandbox", "live"].includes(mode) && /^[A-Za-z0-9_-]{4,150}$/.test(widgetId) && webhookSecret.length >= 16 && identitySecret.length >= 32 && steps.includes("government_data") && steps.every(step => /^[a-z_]{1,40}$/.test(step));
+    return { enabled, mode, widgetId, webhookSecret, identitySecret, steps };
+  }
+  private async current(houseId: string, mode: string, widgetId: string) {
+    const rows = await this.database.identityClient.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE "houseId"=${houseId} AND mode=${mode} AND "widgetId"=${widgetId} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
+    return rows[0];
+  }
+  async status(input: EndpointContext) {
+    const houseId = getOwnFashionHouseId(input), config = this.config();
+    if (!config.enabled) return { enabled: false, state: "unavailable", verified: false };
+    const session = await this.current(houseId, config.mode, config.widgetId);
+    return { enabled: true, sandbox: config.mode === "sandbox", state: session?.state ?? "not_started",
+      requiresSelfie: config.steps.includes("selfie"),
+      verified: session?.state === "verified" && config.mode === "live", reason: session?.reason ?? null,
+      updatedAt: session?.updatedAt ?? null, canStart: !session || session.state === "failed" || session.expiresAt < new Date() && session.state !== "verified" };
+  }
+  async start(input: EndpointContext<z.infer<typeof dojahStartSchema>>) {
+    const houseId = getOwnFashionHouseId(input), config = this.config();
+    if (!config.enabled) throw new ServiceUnavailableException("Identity verification is not configured yet. Please contact Owuja support.");
+    const hash = identityDigest(input.body.firstName, input.body.lastName, input.body.dob, config.identitySecret);
+    const session = await this.database.identityClient.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`kyc:${houseId}`},0))::text AS locked`;
+      const previous = await tx.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE "houseId"=${houseId} AND mode=${config.mode} AND "widgetId"=${config.widgetId} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
+      const old = previous[0];
+      if (old?.state === "verified") throw new ConflictException("This identity check is already complete.");
+      if (old && old.expiresAt > new Date() && old.state !== "failed") {
+        if (old.identityHash !== hash) throw new ConflictException("An identity check is already in progress with different owner details. Contact Owuja support before changing them.");
+        return old;
+      }
+      const reference = randomUUID(), expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const rows = await tx.$queryRaw<Session[]>`INSERT INTO seller_kyc_sessions (reference,"houseId","userId","widgetId",mode,"identityHash","consentVersion","expiresAt") VALUES (${reference},${houseId},${input.authUserId!},${config.widgetId},${config.mode},${hash},'2026-11-27-v1',${expiresAt}) RETURNING *`;
+      return rows[0];
+    });
+    const url = new URL("https://identity.dojah.io/");
+    url.searchParams.set("widget_id", config.widgetId); url.searchParams.set("reference_id", session.reference);
+    return { reference: session.reference, url: url.toString(), sandbox: config.mode === "sandbox" };
+  }
+  async webhook(raw: Buffer, signature: string) {
+    const config = this.config();
+    if (!config.enabled) throw new ServiceUnavailableException("Verification webhook is not configured.");
+    if (!validDojahSignature(raw, signature, config.webhookSecret)) throw new UnauthorizedException("Invalid verification signature.");
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw.toString("utf8")); } catch { throw new BadRequestException("Invalid verification event."); }
+    const event = z.object({ reference_id: z.string().uuid(), widget_id: z.literal(config.widgetId), verification_status: z.string() }).passthrough().safeParse(parsed);
+    if (!event.success) throw new BadRequestException("Unsupported verification event.");
+    const payloadHash = createHash("sha256").update(raw).digest("hex");
+    return this.database.identityClient.$transaction(async tx => {
+      const sessions = await tx.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE reference=${event.data.reference_id} AND mode=${config.mode} AND "widgetId"=${config.widgetId} FOR UPDATE`;
+      const session = sessions[0];
+      // Another app's event or an unknown reference must never create a seller.
+      if (!session) throw new BadRequestException("Unknown verification reference.");
+      const inserted = await tx.$executeRaw`INSERT INTO seller_kyc_events (hash,reference) VALUES (${payloadHash},${session.reference}) ON CONFLICT DO NOTHING`;
+      if (!inserted || ["verified", "failed"].includes(session.state)) return { received: true };
+      const decision = dojahDecision(event.data, session.identityHash, config.identitySecret, config.steps);
+      // Ignore late progress events after submission; do not regress review.
+      if (session.state === "review" && decision.state === "started") return { received: true };
+      await tx.$executeRaw`UPDATE seller_kyc_sessions SET state=${decision.state},reason=${decision.reason},"updatedAt"=now() WHERE reference=${session.reference}`;
+      return { received: true };
+    });
+  }
+}

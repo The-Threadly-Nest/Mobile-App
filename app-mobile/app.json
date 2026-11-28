@@ -17,6 +17,11 @@
     ],
     "ios": {
       "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Use the camera to verify your identity with Dojah.",
+        "NSMicrophoneUsageDescription": "Use the microphone for identity-verification video checks.",
+        "NSPhotoLibraryUsageDescription": "Select an identity document for verification."
+      },
       "bundleIdentifier": "com.owuja.app",
       "icon": "./assets/icon.png"
     },
@@ -28,6 +33,7 @@
         "backgroundColor": "#F96951"
       },
       "permissions": [
+        "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",

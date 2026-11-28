@@ -1,11 +1,12 @@
 import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import React, { useState, useEffect, useCallback } from "react";
-import { View, ScrollView, Pressable, ActivityIndicator, Linking, StyleSheet, useWindowDimensions } from "react-native";
+import { View, ScrollView, Pressable, ActivityIndicator, Linking, Modal, StyleSheet, useWindowDimensions } from "react-native";
 import { Text } from "@/shared/components/Typography";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Phone, Calendar, Ruler, Scissors, ArrowRight } from "lucide-react-native";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
+import CachedImage from "@/shared/components/CachedImage";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { apiFetch } from "@/shared/utils/apiClient";
 import { generateOrderNumber } from "@/shared/utils/orderUtils";
@@ -40,24 +41,30 @@ export default function StaffOrderDetailScreen() {
 
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [referenceImage, setReferenceImage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState("");
 
-  const fetchOrderDetail = async () => {
+  const fetchOrderDetail = async (signal?: AbortSignal) => {
     if (!token || !params.orderId) {
       setLoading(false);
       return;
     }
     try {
-      setOrder(await apiFetch<any>(`/api/orders/${params.orderId}`, { silent: true, cache: "reload" }));
+      setLoading(true); setLoadError(""); setOrder(null); setReferenceImage(null);
+      const data = await apiFetch<any>(`/api/orders/${encodeURIComponent(params.orderId)}`, { silent: true, cache: "no-store", signal });
+      if (!signal?.aborted) setOrder(data);
     } catch (err) {
-      console.warn("Could not fetch order detail:", err);
+      if (!signal?.aborted) setLoadError("Couldn't load this assigned order. Go back and open it again.");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
   useFocusEffect(
     useCallback(() => {
-      fetchOrderDetail();
+      const controller = new AbortController();
+      void fetchOrderDetail(controller.signal);
+      return () => controller.abort();
     }, [params.orderId, token])
   );
 
@@ -95,6 +102,7 @@ export default function StaffOrderDetailScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {loadError ? <Text accessibilityLiveRegion="polite" style={{ color: "#404040", marginBottom: 16 }}>{loadError}</Text> : null}
         {/* Customer & Order Hero Card */}
         <View style={styles.heroCard}>
           <View style={styles.avatarCircle}>
@@ -128,6 +136,28 @@ export default function StaffOrderDetailScreen() {
             <Scissors size={18} color="#453332" />
           </View>
           <Text style={styles.garmentTitle}>{garmentDetails}</Text>
+          {order?.reference?.items?.map((item: any, index: number) => <View key={index} style={styles.referenceItem}>
+            {item.imageUrl ? <Pressable accessibilityRole="button" accessibilityLabel={`Enlarge ${item.name} reference image`} onPress={() => setReferenceImage(item.imageUrl)}>
+              <CachedImage source={item.imageUrl} contentFit="contain" style={styles.referenceImage} />
+              <Text style={styles.referenceHint}>Tap image to enlarge</Text>
+            </Pressable> : <Text style={styles.referenceHint}>No reference image saved for this item.</Text>}
+            <Text style={styles.referenceName}>{item.name}</Text>
+            <View style={styles.referencePills}>
+              <Text style={styles.referencePill}>Quantity: {item.quantity}</Text>
+              {item.size ? <Text style={styles.referencePill}>Size: {item.size}</Text> : null}
+              {item.color ? <Text style={styles.referencePill}>Colour: {item.color}</Text> : null}
+            </View>
+            {item.description ? <Text style={styles.referenceBody}>{item.description}</Text> : null}
+          </View>)}
+          {order && !order.reference?.items?.length ? <Text style={styles.referenceHint}>No garment reference image was saved with this order.</Text> : null}
+          {order?.reference?.notes ? <View style={{ gap: 6, marginTop: 16 }}>
+            <Text style={styles.referenceName}>Style / booking notes</Text>
+            <Text selectable style={styles.referenceBody}>{order.reference.notes}</Text>
+          </View> : null}
+          {order?.reference?.fittingDate ? <View style={{ gap: 6, marginTop: 16 }}>
+            <Text style={styles.referenceName}>Fitting appointment</Text>
+            <Text style={styles.referenceBody}>{new Date(order.reference.fittingDate).toLocaleDateString()} {order.reference.fittingTime}</Text>
+          </View> : null}
           {customerPhone ? (
             <Pressable
               onPress={() => Linking.openURL(`tel:${customerPhone}`)}
@@ -189,11 +219,24 @@ export default function StaffOrderDetailScreen() {
           <ArrowRight size={18} color="#FFFDF9" style={{ marginLeft: 8 }} />
         </Pressable> : null}
       </ScrollView>
+      <Modal visible={Boolean(referenceImage)} transparent animationType="fade" onRequestClose={() => setReferenceImage(null)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF", padding: 20 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close reference image" onPress={() => setReferenceImage(null)} style={{ alignSelf: "flex-end", padding: 14 }}><Text style={styles.referenceName}>Close</Text></Pressable>
+          {referenceImage ? <CachedImage source={referenceImage} contentFit="contain" style={{ flex: 1, width: "100%" }} /> : null}
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  referenceItem: { gap: 10, marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: "#DFDFDF" },
+  referenceImage: { width: "100%", height: 240, borderRadius: 12, backgroundColor: "#FFFFFF" },
+  referenceHint: { fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#404040", marginTop: 6 },
+  referenceName: { fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#453332" },
+  referenceBody: { fontFamily: "InstrumentSans-Regular", fontSize: 14, lineHeight: 21, color: "#404040" },
+  referencePills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  referencePill: { fontFamily: "InstrumentSans-Regular", fontSize: 12, color: "#453332", borderWidth: 1, borderColor: "#DFDFDF", borderRadius: 36, paddingHorizontal: 12, paddingVertical: 7 },
   container: { flex: 1, backgroundColor: "#FFFFFF" },
   headerBar: {
     height: 52,

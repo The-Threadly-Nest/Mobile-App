@@ -96,7 +96,7 @@ export default function AdminDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [revenuePeriod, setRevenuePeriod] = useState<RevenuePeriod>("this_month");
   const [periodPickerOpen, setPeriodPickerOpen] = useState(false);
-  const [periodRevenue, setPeriodRevenue] = useState<{ period: RevenuePeriod; value: number | null } | null>(null);
+  const [periodRevenue, setPeriodRevenue] = useState<{ period: RevenuePeriod; value: number | null; estimated: boolean } | null>(null);
   const [revenueLoading, setRevenueLoading] = useState(false);
   const [revenueError, setRevenueError] = useState(false);
   const [revenueRevision, setRevenueRevision] = useState(0);
@@ -112,7 +112,7 @@ export default function AdminDashboard() {
         if (revenuePeriod !== "this_month" && result.period !== revenuePeriod) throw new Error("Period not supported");
         const value = result.earningsPending || result.sellerEarnings == null ? null : result.sellerEarnings;
         if (value !== null && (typeof value !== "number" || !Number.isFinite(value))) throw new Error("Missing earnings");
-        setPeriodRevenue({ period: revenuePeriod, value });
+        setPeriodRevenue({ period: revenuePeriod, value, estimated: Boolean(result.earningsEstimated) });
       } catch { if (active) setRevenueError(true); }
       finally { if (active) setRevenueLoading(false); }
     };
@@ -467,7 +467,7 @@ export default function AdminDashboard() {
           {/* Revenue Header */}
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
             <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#000000" }}>
-              Seller earnings
+              {periodRevenue?.period === revenuePeriod && periodRevenue.estimated ? "Estimated seller earnings" : "Seller earnings"}
             </Text>
 
             {/* Daily Filter Pill */}
@@ -500,7 +500,7 @@ export default function AdminDashboard() {
               marginBottom: 10,
             }}
           >
-            {totalRevenue != null ? formatCurrency(totalRevenue) : totalRevenue === null ? "Calculating earnings" : revenueLoading ? "Updating…" : "Unavailable"}
+            {totalRevenue != null ? formatCurrency(totalRevenue) : totalRevenue === null ? "Earnings pending" : revenueLoading ? "Updating…" : "Unavailable"}
           </Text>
 
           {revenueError ? <Pressable onPress={() => setRevenueRevision(value => value + 1)}><Text style={{ color: "#000000", fontSize: 12 }}>Couldn't refresh revenue. Tap to retry.</Text></Pressable> : null}

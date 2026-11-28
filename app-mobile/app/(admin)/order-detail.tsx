@@ -20,13 +20,12 @@ import {
 } from "lucide-react-native";
 import CachedImage from "@/shared/components/CachedImage";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
-import SellerPaymentCard from "@/shared/components/SellerPaymentCard";
 import { apiFetch, invalidateReadCache } from "@/shared/utils/apiClient";
 import { generateOrderNumber } from "@/shared/utils/orderUtils";
 import { normalizeStatus } from "@/shared/domain/statuses";
 import { formatCurrency, formatShortDate } from "@/shared/utils/formatters";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
-import { isReadyToWear, READY_ORDER_STAGES, READY_CUSTOMER_STAGES } from "@/shared/utils/orderFulfillment";
+import { isReadyToWear, readyTrackingStages } from "@/shared/utils/orderFulfillment";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 
 const STATUS_CONFIG: Record<
@@ -146,6 +145,7 @@ export default function OrderDetailScreen() {
   const currentStatus = normalizeStatus(order?.status || initialStatus || "pending_admin_review");
   const readyToWear = isReadyToWear(order);
   const stages = readyToWear ? READY_STAGES : STAGES;
+  const readyStages = readyTrackingStages(currentStatus);
   const price = order?.price ?? null;
   const staffName =
     order?.staff?.name ||
@@ -161,7 +161,7 @@ export default function OrderDetailScreen() {
   const readyStep = ["completed", "delivered"].includes(currentStatus) ? 4
     : ["ready", "ready_for_pickup"].includes(currentStatus) ? 3
     : ["in_production", "fabric_sourced", "quality_check"].includes(currentStatus) ? 2
-    : 1;
+    : 0;
   const progressStep = readyToWear ? readyStep : statusMeta.step;
 
   const handleBack = () => {
@@ -177,6 +177,10 @@ export default function OrderDetailScreen() {
   const invoiceInactive = !order || loading || order.isBooking || price === null || ["declined", "cancelled"].includes(currentStatus);
   const handleOpenInvoice = () => {
     if (invoiceInactive || !order || price === null) return;
+    if (readyToWear) {
+      router.push({ pathname: "/(admin)/receipts/[orderId]", params: { orderId: order.id } } as any);
+      return;
+    }
     router.push({
       pathname: "/(admin)/invoices/[orderId]",
       params: {
@@ -222,27 +226,26 @@ export default function OrderDetailScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { width: "100%", maxWidth: 720, alignSelf: "center", paddingBottom: 40 }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#453332" />}>
           <View style={styles.card}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-              <Text style={[styles.sectionTitle, { marginBottom: 0, flexShrink: 1 }]}>{readyToWear ? "Order tracking" : "Production progress"}</Text>
+              <Text style={[styles.sectionTitle, { marginBottom: 0, flexShrink: 1 }]}>{readyToWear ? "Order progress" : "Production progress"}</Text>
               <View style={{ marginLeft: "auto", paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#DFDFDF", borderRadius: 36 }}><Text selectable style={{ fontFamily: "InstrumentSans-Medium", fontSize: 12, color: "#453332" }}>Order {orderNum}</Text></View>
             </View>
             {stages.map((stage, index) => {
               const reached = progressStep >= stage.step;
               return <View key={stage.step} style={{ flexDirection: "row", minHeight: 68 }}>
                 <View style={{ width: 28, alignItems: "center", marginRight: 14 }}>
-                  <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: reached ? "#453332" : "#F9E8D3" }}>
+                  <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: reached ? "#453332" : "#DFDFDF" }}>
                     {reached ? <CheckCircle2 size={16} color="#FFFFFF" /> : <Text style={{ fontSize: 12 }}>{index + 1}</Text>}
                   </View>
-                  {index < stages.length - 1 ? <View style={{ width: 2, flex: 1, marginVertical: 4, backgroundColor: reached ? "#453332" : "#F9E8D3" }} /> : null}
+                  {index < stages.length - 1 ? <View style={{ width: 2, flex: 1, marginVertical: 4, backgroundColor: progressStep > stage.step ? "#453332" : "#DFDFDF" }} /> : null}
                 </View>
                 <View style={{ flex: 1, minWidth: 0, paddingBottom: 18 }}>
-                  <Text style={{ color: "#000000", fontFamily: progressStep === stage.step ? "InstrumentSans-SemiBold" : "InstrumentSans-Medium", fontSize: 15, textAlign: "left" }}>{readyToWear ? READY_CUSTOMER_STAGES[index].label : stage.label}</Text>
-                  {readyToWear ? <Text style={{ color: "#000000", fontSize: 13, lineHeight: 19, marginTop: 4 }}>{READY_CUSTOMER_STAGES[index].desc}</Text> : null}
+                  <Text style={{ color: "#000000", fontFamily: progressStep === stage.step ? "InstrumentSans-SemiBold" : "InstrumentSans-Medium", fontSize: 15, textAlign: "left" }}>{readyToWear ? readyStages[index].label : stage.label}</Text>
+                  {readyToWear ? <Text style={{ color: "#404040", fontSize: 13, lineHeight: 19, marginTop: 4 }}>{readyStages[index].desc}</Text> : null}
                 </View>
               </View>;
             })}
           </View>
 
-          {order?.id && !order.isBooking && !orderId?.startsWith("esc-") ? <SellerPaymentCard orderId={order.id} /> : null}
           {readyToWear && nextReadyStatus ? <Text style={{ color: "#000000", fontSize: 13, marginBottom: 14 }}>Next: {nextReadyStatus.label}</Text> : null}
           {!readyToWear ? <Text style={{ color: "#000000", fontSize: 13, lineHeight: 20, marginBottom: 14 }}>The assigned staff member updates custom-fit progress.</Text> : null}
           <View style={{ flexDirection: "row", gap: 12 }}>
@@ -250,7 +253,7 @@ export default function OrderDetailScreen() {
               <Text style={[{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14 }, { color: "#FFFFFF" }]}>{updatingStatus ? "Updating..." : "Update"}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(invoiceInactive) }} onPress={handleOpenInvoice} disabled={Boolean(invoiceInactive)} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: invoiceInactive ? "#DFDFDF" : "#F96951", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: invoiceInactive ? "#404040" : "#000000", fontFamily: "InstrumentSans-SemiBold", fontSize: 14, textAlign: "center" }}>Generate invoice</Text>
+              <Text style={{ color: invoiceInactive ? "#404040" : "#000000", fontFamily: "InstrumentSans-SemiBold", fontSize: 14, textAlign: "center" }}>{readyToWear ? "View receipt" : "Generate invoice"}</Text>
             </Pressable>
           </View>
         </ScrollView>

@@ -36,7 +36,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const { path } = await context.params;
   const route = path.join("/");
   const allowed = (request.method === "POST" && ["auth/login", "waitlist", "waitlist/unsubscribe", "waitlist/admin/invite"].includes(route))
-    || (request.method === "GET" && ["waitlist/admin", "waitlist/stats", "platform/users"].includes(route))
+    || (request.method === "GET" && ["waitlist/admin", "waitlist/stats", "platform/users", "platform/payouts", "platform/overview"].includes(route))
+    || (request.method === "POST" && /^platform\/payouts\/[a-f0-9-]{36}\/(code|confirm)$/.test(route))
     || (request.method === "POST" && /^platform\/users\/[a-f0-9-]{36}\/delete$/.test(route))
     || (request.method === "PATCH" && /^waitlist\/admin\/[a-f0-9-]{36}\/status$/.test(route));
   if (!allowed) return failure("Not found.", 404);

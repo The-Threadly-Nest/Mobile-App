@@ -40,19 +40,25 @@ export default function AdminSettingsScreen() {
 
   const [businessName, setBusinessName] = useState(storedShopName || name || "");
   const [received, setReceived] = useState<string | null>(null);
+  const [earningsLoading, setEarningsLoading] = useState(true);
+  const [estimatedEarnings, setEstimatedEarnings] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       async function loadData() {
-        if (!token) return;
+        if (!token) { if (active) { setReceived(null); setEarningsLoading(false); } return; }
+        setEarningsLoading(true);
         try {
           const [profileRes, paymentsRes] = await Promise.allSettled([
             adminApi.getProfile(),
-            apiFetch<{ enabled: boolean; earnings?: Array<{ currency: string; sellerEarnings: string | null; pending: boolean }> }>("/api/payments/seller/summary", { silent: true, cache: "no-store" }),
+            apiFetch<{ enabled: boolean; earnings?: Array<{ currency: string; sellerEarnings: string | null; pending: boolean; estimated?: boolean }> }>("/api/payments/seller/summary", { silent: true, cache: "no-store" }),
           ]);
           if (active && paymentsRes.status === "fulfilled" && paymentsRes.value.enabled) {
-            setReceived(paymentsRes.value.earnings === undefined ? "Calculating earnings" : paymentsRes.value.earnings.map(item => item.pending || item.sellerEarnings === null ? "Calculating earnings" : `${item.currency} ${Number(item.sellerEarnings).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join("\n") || "0.00");
+            setEstimatedEarnings(Boolean(paymentsRes.value.earnings?.some(item => item.estimated)));
+            setReceived(paymentsRes.value.earnings === undefined ? "Earnings pending" : paymentsRes.value.earnings.map(item => item.pending || item.sellerEarnings === null ? `${item.currency} · earnings pending` : `${item.currency} ${Number(item.sellerEarnings).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join("\n") || "0.00");
+          } else if (active) {
+            setReceived(null);
           }
 
           if (active && profileRes.status === "fulfilled" && profileRes.value?.fashionHouse) {
@@ -63,7 +69,9 @@ export default function AdminSettingsScreen() {
           }
 
         } catch {
-          // fallback
+          if (active) setReceived(null);
+        } finally {
+          if (active) setEarningsLoading(false);
         }
       }
       void loadData();
@@ -109,8 +117,8 @@ export default function AdminSettingsScreen() {
             <Text style={[styles.headerTitle, navigationTitleLayout]}>My Profile</Text>
           </View>
 
-          <Text style={styles.balanceLabel}>Seller earnings</Text>
-          <Text style={styles.balanceValue}>{received ?? "Unavailable"}</Text>
+          <Text style={styles.balanceLabel}>{estimatedEarnings ? "Estimated seller earnings" : "Seller earnings"}</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.balanceValue}>{received ?? (earningsLoading ? "Loading earnings…" : "Unavailable")}</Text>
 
           <Pressable
             disabled={true}
@@ -148,6 +156,9 @@ export default function AdminSettingsScreen() {
             </Pressable>
 
             {/* 2. Catalog */}
+            <Pressable accessibilityRole="button" onPress={() => router.push("/(admin)/identity-verification" as any)} style={styles.menuRow}>
+              <View style={styles.iconCircle}><User size={22} color={TOMATO} /></View><Text style={styles.menuRowTitle}>Identity verification</Text><ProfileDesignIcon name="chevron" />
+            </Pressable>
             <Pressable onPress={() => router.push("/(admin)/decline-history" as any)} style={styles.menuRow}><View style={styles.iconCircle}><FileText size={22} color={TOMATO} /></View><Text style={styles.menuRowTitle}>Decline history</Text><ProfileDesignIcon name="chevron" /></Pressable>
             <Pressable accessibilityRole="button" onPress={() => router.push("/(admin)/escalations")} style={styles.menuRow}>
               <View style={styles.iconCircle}><Calendar size={22} color={TOMATO} /></View><Text style={styles.menuRowTitle}>Order requests</Text><ActivityBadge count={requests} /><ProfileDesignIcon name="chevron" />

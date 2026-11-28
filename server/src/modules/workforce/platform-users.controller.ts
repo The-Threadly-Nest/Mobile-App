@@ -32,6 +32,8 @@ export class PlatformUsersController {
   @Post(":id/delete")
   async remove(@RequestInput(deleteInput) input: ValidatedInput<typeof deleteInput>) {
     const id = input.params.id;
+    const membershipTables = await this.database.identityClient.$queryRaw<Array<{present:string|null}>>`SELECT to_regclass('platform_admin_memberships')::text AS present`;
+    if(membershipTables[0]?.present){const protectedMembers=await this.database.identityClient.$queryRaw<Array<{userId:string}>>`SELECT "userId" FROM platform_admin_memberships WHERE "userId"=${id}`;if(protectedMembers.length)return rejectRequest({error:'Use superadmin management to remove platform administrators.'},403);}
     if (id === input.authUserId) return rejectRequest({ error: "You cannot delete your own platform administrator account." }, 400);
     const deleted = await this.database.identityClient.$transaction(async (tx) => {
       const user = await tx.user.findUnique({ where: { id }, include: { fashionHouseOwned: { select: { id: true } } } });

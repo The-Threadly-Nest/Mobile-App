@@ -26,11 +26,16 @@ export const READY_ORDER_STAGES = [
 ];
 
 export const READY_CUSTOMER_STAGES = [
-  { key: "order_placed", label: "Order placed", desc: "Waiting for the fashion house to accept your order" },
-  { key: "in_production", label: "Preparing your order", desc: "Your selected items are being checked and packed" },
+  { key: "order_placed", label: "Order placed", desc: "Awaiting payment confirmation" },
+  { key: "in_production", label: "Preparing for pickup", desc: "Your selected items are being checked and packed" },
   { key: "ready_for_pickup", label: "Ready for pickup", desc: "Collect your order from the fashion house" },
-  { key: "completed", label: "Completed", desc: "Your order has been collected" },
+  { key: "completed", label: "Collected", desc: "Your order has been collected" },
 ];
+
+export function readyTrackingStages(status: string) {
+  return READY_CUSTOMER_STAGES.map((stage, index) => index === 0 && readyCustomerStage(status) > 0
+    ? { ...stage, label: "Payment received", desc: "Payment confirmed. Your purchase is being prepared." } : stage);
+}
 
 export function readyCustomerStage(status: string): number {
   if (["completed", "delivered"].includes(status)) return 3;

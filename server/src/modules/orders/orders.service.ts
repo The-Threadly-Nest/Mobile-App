@@ -7,6 +7,7 @@ import { DatabaseService } from "../../core/database/database.service";
 import { orderAccessWhere, bookingAccessWhere, availableSlotClaimWhere } from "../../lib/authorization";
 import { catalogOrderSignature, prepareCatalogOrder } from "../../lib/catalog-commerce";
 import { isReadyOrder, readyOrderProgress, readyOrderLabel } from "../../lib/order-fulfillment";
+import { buildOrderReference } from "../../lib/order-reference";
 import { AppError, ConflictError, NotFoundError, BadRequestError } from "../../utils/errors";
 import { moneyUnits } from "../billing/payment-policy";
 
@@ -773,6 +774,7 @@ export class OrdersService {
           },
         },
         staff: { select: { id: true, name: true, email: true } },
+        booking: { select: { catalogSnapshot: true, styleNotes: true, preferredDate: true, preferredTime: true, catalogItem: { select: { name: true, imageUrl: true } } } },
       },
     });
 
@@ -803,6 +805,7 @@ export class OrdersService {
 
     return {
       ...order,
+      reference: buildOrderReference(order.items, order.booking),
       customer: {
         ...order.customer,
         measurements,

@@ -121,6 +121,10 @@ export class AuthService {
     }
     if (!user.active) return rejectRequest({ error: "This account hasn't been activated yet. Ask your admin to resend the invitation." }, 403);
 
+    const membershipTable = await this.database.identityClient.$queryRaw<Array<{ present: string | null }>>`SELECT to_regclass('platform_admin_memberships')::text AS present`;
+    const membership = membershipTable[0]?.present ? await this.database.identityClient.$queryRaw<Array<{ role: string }>>`SELECT role FROM platform_admin_memberships WHERE "userId"=${user.id} AND active=true` : [];
+    if (membership[0]) return { token: issueToken(user.id,user.email,user.role,null,user.passwordHash), user: { id:user.id,email:user.email,name:user.name || '',role:user.role,platformRole:membership[0].role,isVerified:Boolean(user.emailVerifiedAt),onboardingCompleted:true } };
+
     // Resolve fashionHouseId before token signing so it's embedded in the JWT
     let loginFashionHouseId: string | null = user.fashionHouseId ?? null;
     let shopName: string | null = null;

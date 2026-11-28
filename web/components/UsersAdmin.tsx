@@ -24,7 +24,7 @@ export default function UsersAdmin() {
   const button = "rounded-full bg-[#F96951] px-5 py-3 text-white disabled:opacity-40";
   const field = "rounded-xl border border-[#453332]/30 bg-white p-3 text-[#453332]";
   return <main className="min-h-screen bg-white p-6 text-[#453332] sm:p-10">
-    <header className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl">User accounts</h1><a href="/admin">Waitlist admin</a>{token && <button onClick={() => { setToken(""); setData(null); setTarget(null); }}>Sign out</button>}</header>
+    <header className="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl">User accounts</h1><a href="/admin">Dashboard</a><a href="/admin/waitlist">Waitlist</a>{token && <button onClick={() => { setToken(""); setData(null); setTarget(null); }}>Sign out</button>}</header>
     <p role="status" className="mb-4">{message}</p>
     {!data ? <form onSubmit={login} className="mx-auto grid max-w-md gap-4"><p>Sign in with your platform administrator account.</p><input className={field} name="email" type="email" autoComplete="username" required placeholder="Email" aria-label="Email" /><input className={field} name="password" type="password" autoComplete="current-password" required placeholder="Password" aria-label="Password" /><button className={button} disabled={busy}>Sign in</button></form> : <>
       <form className="mb-6 flex gap-3" onSubmit={e => { e.preventDefault(); void run(() => load(token)); }}><input className={`${field} min-w-0 flex-1`} value={search} maxLength={254} onChange={e => setSearch(e.target.value)} placeholder="Search name or email" aria-label="Search users" /><button className={button} disabled={busy}>Search</button></form>

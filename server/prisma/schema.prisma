@@ -13,6 +13,31 @@ datasource db {
 
 // Private financial journal. Access only through the guarded billing services;
 // financial audit history deliberately does not cascade with account deletion.
+model SellerKycSession {
+  reference String @id
+  houseId String
+  userId String
+  widgetId String
+  mode String
+  identityHash String
+  consentVersion String
+  state String @default("started")
+  reason String?
+  expiresAt DateTime @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @db.Timestamptz(6)
+  events SellerKycEvent[]
+  @@index([houseId,mode,widgetId,createdAt(sort: Desc)], map: "seller_kyc_house_idx")
+  @@map("seller_kyc_sessions")
+}
+model SellerKycEvent {
+  hash String @id
+  reference String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  session SellerKycSession @relation(fields: [reference], references: [reference], onDelete: NoAction, onUpdate: NoAction)
+  @@map("seller_kyc_events")
+}
+
 model PaymentAttempt {
   id String @id
   orderId String
@@ -94,10 +119,28 @@ model User {
   directMessageThreadStates DirectMessageThreadState[]
   directMessageDeletions DirectMessageUserDeletion[]
   uploadedMedia UploadedMedia[]
+  platformMembership PlatformAdminMembership?
 
   @@index([fashionHouseId])
   @@index([fashionHouseId, role])
   @@map("users")
+}
+
+model PlatformAdminMembership {
+ userId String @id
+ role String
+ active Boolean @default(true)
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@map("platform_admin_memberships")
+}
+model PlatformAdminAudit {
+ id String @id
+ actorId String
+ targetId String
+ action String
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+ @@map("platform_admin_audit")
 }
 
 model MediaCleanupJob {
@@ -272,6 +315,45 @@ model Order {
   @@index([staffId])
   @@index([fashionHouseId, status, createdAt])
   @@map("orders")
+}
+
+// Private platform-only approval records. They do not authorize money movement.
+model PayoutReview {
+  orderId String @id
+  fingerprint String
+  snapshot Json
+  state String
+  approvedBy String?
+  approvedAt DateTime? @db.Timestamptz
+  updatedAt DateTime @default(now()) @db.Timestamptz
+  challenges PayoutChallenge[]
+  @@map("payout_reviews")
+}
+
+model PayoutChallenge {
+  id String @id
+  orderId String
+  adminId String
+  sessionHash String
+  fingerprint String
+  codeHash String
+  attempts Int @default(0)
+  expiresAt DateTime @db.Timestamptz
+  state String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  review PayoutReview @relation(fields: [orderId], references: [orderId])
+  @@index([orderId, createdAt(sort: Desc)], map: "payout_challenge_order")
+  @@map("payout_challenges")
+}
+
+model PayoutAudit {
+  id String @id
+  orderId String
+  adminId String
+  event String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@index([createdAt(sort: Desc)], map: "payout_audit_created")
+  @@map("payout_audit")
 }
 
 model Invoice {

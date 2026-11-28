@@ -14,7 +14,8 @@ import { MessagingModule } from "./modules/messaging/messaging.module";
 import { DesignModule } from "./modules/design/design.module";
 import { MediaModule } from "./modules/media/media.module";
 import { WaitlistModule } from "./modules/waitlist/waitlist.module";
+import { VerificationModule } from "./modules/verification/verification.module";
 
-@Module({ imports: [DatabaseModule, AccessModule, IdentityModule, FashionHousesModule, WorkforceModule, CatalogModule, OrdersModule, BillingModule, AvailabilityModule, CustomersModule, MessagingModule, DesignModule, MediaModule, WaitlistModule], controllers: [HealthController] })
+@Module({ imports: [DatabaseModule, AccessModule, IdentityModule, FashionHousesModule, WorkforceModule, CatalogModule, OrdersModule, BillingModule, AvailabilityModule, CustomersModule, MessagingModule, DesignModule, MediaModule, WaitlistModule, VerificationModule], controllers: [HealthController] })
 export class AppModule {}
 

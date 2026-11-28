@@ -74,10 +74,16 @@ export class RolesGuard implements CanActivate {
 
 @Injectable()
 export class PlatformAdminGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
+  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
     const emails = (process.env.PLATFORM_ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
-    if (request.authRole !== "admin" || !request.authEmailVerified || !request.authEmail || !emails.includes(request.authEmail.toLowerCase())) {
+    let member = false;
+    if (request.authRole === 'admin' && request.authEmailVerified) {
+      const tables = await this.database.identityClient.$queryRaw<Array<{present:string|null}>>`SELECT to_regclass('platform_admin_memberships')::text AS present`;
+      if(tables[0]?.present){const rows=await this.database.identityClient.$queryRaw<Array<{active:boolean}>>`SELECT active FROM platform_admin_memberships WHERE "userId"=${request.authUserId!}`;member=rows[0]?.active===true; if(rows[0]&&!member)throw new ForbiddenException('Administrator access removed.');}
+    }
+    if (request.authRole !== "admin" || !request.authEmailVerified || !request.authEmail || (!member && !emails.includes(request.authEmail.toLowerCase()))) {
       throw new ForbiddenException({ error: "Platform administrator access is required." });
     }
     return true;
