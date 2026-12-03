@@ -42,10 +42,13 @@ export default function AdminSettingsScreen() {
   const [received, setReceived] = useState<string | null>(null);
   const [earningsLoading, setEarningsLoading] = useState(true);
   const [estimatedEarnings, setEstimatedEarnings] = useState(false);
+  const [withdrawVerified,setWithdrawVerified]=useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      setWithdrawVerified(false);
+      apiFetch<{verified:boolean}>('/api/seller/withdrawals',{silent:true,cache:'no-store'}).then(result=>{if(active)setWithdrawVerified(result.verified);}).catch(()=>{if(active)setWithdrawVerified(false);});
       async function loadData() {
         if (!token) { if (active) { setReceived(null); setEarningsLoading(false); } return; }
         setEarningsLoading(true);
@@ -121,13 +124,15 @@ export default function AdminSettingsScreen() {
           <Text accessibilityLiveRegion="polite" style={styles.balanceValue}>{received ?? (earningsLoading ? "Loading earnings…" : "Unavailable")}</Text>
 
           <Pressable
-            disabled={true}
-            style={[styles.withdrawBtn, { opacity: 0.45, borderColor: "rgba(255, 255, 255, 0.4)" }]}
+            disabled={!withdrawVerified}
+            onPress={()=>router.push('/(admin)/withdrawals')}
+            style={[styles.withdrawBtn, { opacity: withdrawVerified?1:0.45, borderColor: "#FFFFFF" }]}
             accessibilityRole="button"
-            accessibilityState={{ disabled: true }}
+            accessibilityState={{ disabled: !withdrawVerified }}
           >
-            <Text style={[styles.withdrawBtnText, { color: "rgba(255, 255, 255, 0.6)" }]}>Withdraw</Text>
+            <Text style={[styles.withdrawBtnText, { color: "#FFFFFF" }]}>Request withdrawal</Text>
           </Pressable>
+          {!withdrawVerified&&<Text style={{color:'#FFFFFF',fontSize:14,marginTop:8}}>Complete identity verification to request a withdrawal.</Text>}
         </View>
 
         {/* ─── Menu Groups Styled in Tomato like Profile Page ─── */}

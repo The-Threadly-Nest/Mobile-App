@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, type FormEvent } from "react";
 import { useAdminSession } from "./AdminSession";
+import AdminLoader from "./AdminLoader";
 import { api, ApiError, errorMessage } from "../lib/api";
 
 type Row = {
@@ -18,7 +19,7 @@ type Data = {
 const money = (currency: string, value: string | null) =>
   value === null ? null : `${currency} ${Number(value).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export default function PayoutsAdmin() {
+export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean }) {
   const { token, setToken } = useAdminSession();
   const [data, setData] = useState<Data | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,17 +52,11 @@ export default function PayoutsAdmin() {
   }
   useEffect(() => { if (token) void run(() => load(token)); }, [token]);
 
-  if (!data) return (
-    <div className="ow-admin" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh" }}>
-      <p role="status" style={{ fontSize: 14, color: "#928880" }}>{message || "Loading payout reviews…"}</p>
-    </div>
-  );
+  if (!data) return <AdminLoader error={message} onRetry={() => void run(() => load(token))} />;
 
-  return (
-    <div className="ow-admin">
-      <div className="ow-shell" style={{ maxWidth: 1300 }}>
-
-        {/* Top bar */}
+  const content = (
+    <>
+      {!embedded && (
         <header className="ow-topbar" style={{ marginBottom: 32 }}>
           <a className="ow-brand" href="/admin">
             <img src="/assets/logo.svg" alt="Owuja" style={{ width: 116, height: 34, objectFit: "contain" }} />
@@ -83,8 +78,9 @@ export default function PayoutsAdmin() {
             )}
           </div>
         </header>
+      )}
 
-        {/* Page heading */}
+      {!embedded && (
         <div className="ow-greeting" style={{ marginBottom: 24 }}>
           <h1 style={{ fontSize: "clamp(26px,2.5vw,36px)", fontWeight: 500, letterSpacing: "-1.2px", margin: 0 }}>
             Payout reviews
@@ -98,6 +94,7 @@ export default function PayoutsAdmin() {
             </button>
           </div>
         </div>
+      )}
 
         {message && <p role="alert" aria-live="polite" className="ow-message">{message}</p>}
 
@@ -185,7 +182,7 @@ export default function PayoutsAdmin() {
                     style={{ marginTop: "auto", fontSize: 12, minHeight: 38, padding: "8px 16px", opacity: !canApprove ? 0.4 : 1 }}
                     disabled={busy || !canApprove}
                     onClick={() => { setTarget(row); setChallenge(""); setMessage(""); }}>
-                    Review approval
+                    Review withdrawal
                   </button>
                 </article>
               );
@@ -193,7 +190,7 @@ export default function PayoutsAdmin() {
           </div>
         ) : (
           <p className="ow-empty" style={{ textAlign: "center", padding: "40px 0" }}>
-            No online-payment orders in the latest order activity.
+            No seller withdrawal requests yet.
           </p>
         )}
 
@@ -224,13 +221,11 @@ export default function PayoutsAdmin() {
           <span>Payout reviews</span>
           <a href="/admin" style={{ color: "#928880", textDecoration: "none", fontSize: 10 }}>← Back to dashboard</a>
         </footer>
-      </div>
-
       {/* Approve dialog */}
       {target && (
         <div style={{ position: "fixed", inset: 0, zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", overflowY: "auto", background: "#0006", padding: 20 }}>
           <form onSubmit={approve} style={{ background: "white", borderRadius: 24, padding: 28, maxWidth: 500, width: "100%", display: "grid", gap: 16 }}>
-            <h2 id="payout-title" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Approve payout review</h2>
+            <h2 id="payout-title" style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>Approve withdrawal request</h2>
             <p style={{ fontSize: 12, color: "#6b5e58", margin: 0 }}>
               {target.shopName} · {money(target.currency, target.sellerEarnings) ?? "Pending"}
             </p>
@@ -269,6 +264,7 @@ export default function PayoutsAdmin() {
           </form>
         </div>
       )}
-    </div>
+    </>
   );
+  return embedded ? content : <div className="ow-admin ow-workspace"><main className="ow-shell">{content}</main></div>;
 }

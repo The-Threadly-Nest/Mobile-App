@@ -13,6 +13,18 @@ datasource db {
 
 // Private financial journal. Access only through the guarded billing services;
 // financial audit history deliberately does not cascade with account deletion.
+model SellerWithdrawalRequest {
+  orderId String @id
+  houseId String
+  requestedBy String
+  mode String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  order Order @relation(fields:[orderId], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  house FashionHouse @relation(fields:[houseId], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  requester User @relation(fields:[requestedBy], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  @@map("seller_withdrawal_requests")
+}
+
 model SellerKycSession {
   reference String @id
   houseId String
@@ -84,6 +96,7 @@ model PaymentWebhookEvent {
 }
 
 model User {
+  withdrawalRequests SellerWithdrawalRequest[]
   id                  String    @id @default(uuid())
   email               String    @unique
   googleId            String?   @unique
@@ -217,6 +230,7 @@ model RateLimitBucket {
 }
 
 model FashionHouse {
+  withdrawalRequests SellerWithdrawalRequest[]
   id                  String   @id @default(uuid())
   adminId             String   @unique
   shopName            String
@@ -288,6 +302,7 @@ model Measurement {
 }
 
 model Order {
+  withdrawalRequest SellerWithdrawalRequest?
   id             String   @id @default(uuid())
   fashionHouseId String
   customerId     String

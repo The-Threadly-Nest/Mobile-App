@@ -26,6 +26,8 @@
 .ow-workspace .ow-action-box a{min-height:52px}
 .ow-workspace .ow-balance-foot select{appearance:none;-webkit-appearance:none;min-width:96px;min-height:44px;padding:10px 36px 10px 16px;background-color:white;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23453332' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .ow-workspace[data-view="Waitlist"] .ow-dashboard-grid{display:none}
+.ow-workspace[data-view="Customers"] .ow-dashboard-grid,.ow-workspace[data-view="Customers"] .ow-stats{display:none}
+.ow-workspace[data-view="Payout reviews"] .ow-dashboard-grid,.ow-workspace[data-view="Payout reviews"] .ow-stats{display:none}
 .ow-embedded-waitlist>div{min-height:0;background:transparent}
 .ow-embedded-waitlist .admin-shell{max-width:none;margin:0;padding:0}
 .ow-admin.ow-workspace{padding:28px;background:#f4f3f2;font-size:16px}

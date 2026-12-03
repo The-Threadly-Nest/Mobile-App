@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, type FormEvent } from "react";
 import { useAdminSession } from "./AdminSession";
+import AdminLoader from "./AdminLoader";
 import { api, errorMessage, ApiError } from "../lib/api";
 
 type User = {
@@ -15,7 +16,7 @@ function roleColor(role: string) {
   return "#928880";
 }
 
-export default function UsersAdmin() {
+export default function UsersAdmin({ embedded = false }: { embedded?: boolean }) {
   const { token, setToken } = useAdminSession();
   const [data, setData] = useState<Page | null>(null);
   const [search, setSearch] = useState("");
@@ -38,17 +39,11 @@ export default function UsersAdmin() {
   }
   useEffect(() => { if (token) void run(() => load(token)); }, [token]);
 
-  if (!data) return (
-    <div className="ow-admin" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh" }}>
-      <p role="status" style={{ fontSize: 14, color: "#928880" }}>{message || "Loading user accounts…"}</p>
-    </div>
-  );
+  if (!data) return <AdminLoader error={message} onRetry={() => void run(() => load(token))} />;
 
-  return (
-    <div className="ow-admin">
-      <div className="ow-shell" style={{ maxWidth: 1200 }}>
-
-        {/* Top bar */}
+  const content = (
+    <>
+      {!embedded && (
         <header className="ow-topbar" style={{ marginBottom: 32 }}>
           <a className="ow-brand" href="/admin">
             <img src="/assets/logo.svg" alt="Owuja" style={{ width: 116, height: 34, objectFit: "contain" }} />
@@ -70,14 +65,16 @@ export default function UsersAdmin() {
             )}
           </div>
         </header>
+      )}
 
-        {/* Page heading */}
+      {!embedded && (
         <div className="ow-greeting" style={{ marginBottom: 24 }}>
           <h1 style={{ fontSize: "clamp(26px,2.5vw,36px)", fontWeight: 500, letterSpacing: "-1.2px", margin: 0 }}>
             User accounts
           </h1>
           <p style={{ fontSize: 11, color: "#928880", margin: 0 }}>{data.total} account{data.total !== 1 ? "s" : ""}</p>
         </div>
+      )}
 
         {message && <p role="alert" className="ow-message">{message}</p>}
 
@@ -162,8 +159,6 @@ export default function UsersAdmin() {
           <span>{data.total} user accounts</span>
           <a href="/admin" style={{ color: "#928880", textDecoration: "none", fontSize: 10 }}>← Back to dashboard</a>
         </footer>
-      </div>
-
       {/* Delete confirmation dialog */}
       {target && (
         <div style={{ position: "fixed", inset: 0, zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", background: "#0006", padding: 20 }}>
@@ -204,6 +199,7 @@ export default function UsersAdmin() {
           </section>
         </div>
       )}
-    </div>
+    </>
   );
+  return embedded ? content : <div className="ow-admin ow-workspace"><main className="ow-shell">{content}</main></div>;
 }

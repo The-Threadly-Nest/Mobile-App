@@ -216,14 +216,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 36,
-    borderWidth: 1.5,
-    borderColor: "rgba(69, 51, 50, 0.3)",
+    backgroundColor: "#FEE9E5",
   },
   cancelText: {
     textAlign: "center",
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 14,
-    color: "#000000",
+    color: "#453332",
   },
   confirmBtn: {
     backgroundColor: "#F96951",

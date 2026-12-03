@@ -6,9 +6,9 @@ import { PaymentJournal } from "./payment-journal";
 import { PaymentCheckoutService } from "./payment-checkout.service";
 import { PaymentWebhookController } from "./payment-webhook.controller";
 import { SellerPaymentsController, SellerPaymentsService } from "./seller-payments.controller";
-import { PayoutReviewsController, PayoutReviewsService } from "./payout-reviews.controller";
+import { PayoutReviewsController, PayoutReviewsService, SellerWithdrawalsController } from "./payout-reviews.controller";
 import { PlatformOverviewController } from "./platform-overview.controller";
 
-@Module({ controllers: [InvoicesController, PaymentsController, PaymentWebhookController, SellerPaymentsController, PayoutReviewsController, PlatformOverviewController], providers: [InvoicesService, PaymentsService, PaymentJournal, PaymentCheckoutService, SellerPaymentsService, PayoutReviewsService] })
+@Module({ controllers: [InvoicesController, PaymentsController, PaymentWebhookController, SellerPaymentsController, SellerWithdrawalsController, PayoutReviewsController, PlatformOverviewController], providers: [InvoicesService, PaymentsService, PaymentJournal, PaymentCheckoutService, SellerPaymentsService, PayoutReviewsService] })
 export class BillingModule { }
 

@@ -2,10 +2,11 @@ import React from "react";
 import { Pressable, ActivityIndicator, PressableProps } from "react-native";
 import { Text } from "@/shared/components/Typography";
 
-type Variant = "primary" | "secondary" | "accent";
+type Variant = "primary" | "secondary" | "accent" | "soft";
 
 const styles: Record<Variant, { container: string; text: string }> = {
-  primary: { container: "bg-tomato", text: "text-black" },
+  primary: { container: "bg-tomato", text: "text-white" },
+  soft: { container: "bg-[#FEE9E5]", text: "text-mocha" },
   secondary: { container: "bg-mocha", text: "text-white" },
   accent: { container: "bg-white border border-mocha", text: "text-mocha" },
 };
@@ -28,9 +29,9 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "secondary" ? "#FFFFFF" : "#000000"} />
+        <ActivityIndicator color={disabled ? "#404040" : variant === "secondary" || variant === "primary" ? "#FFFFFF" : "#453332"} />
       ) : (
-        <Text className={`${disabled ? "text-charcoal" : s.text} font-body-semibold text-base`} style={{ color: disabled ? "#404040" : variant === "secondary" ? "#FFFFFF" : variant === "primary" ? "#000000" : "#453332" }}>{label}</Text>
+        <Text className={`${disabled ? "text-charcoal" : s.text} font-body-semibold text-base`} style={{ color: disabled ? "#404040" : variant === "secondary" || variant === "primary" ? "#FFFFFF" : "#453332" }}>{label}</Text>
       )}
     </Pressable>
   );

@@ -191,7 +191,7 @@ const FAQS = [
   {
     question: "What does “Owuja” mean?",
     answer:
-      "Owuja (pronounced oh-woo-jah) comes from two Yoruba words: owu (thread), the foundation of fabric and sewing, and oja (market), a place for trade and business. Put together, Owuja is a market built on thread—the place where thread meets the market.",
+      "Owuja (pronounced oh-woo-jah) comes from two Yoruba words: owu (thread), the foundation of fabric and sewing, and oja (market), a place for trade and business. Put together, Owuja is a market built on thread, the place where thread meets the market.",
   },
   {
     question: "What is Owuja?",
@@ -210,7 +210,7 @@ const FAQS = [
   {
     question: "I run a fashion business. How does Owuja help me?",
     answer:
-      "Instead of juggling Instagram, WhatsApp, and separate tools, Owuja lets you list your collections, talk to customers, keep their measurements safe, manage staff, and send invoices all in one place—giving you your time back.",
+      "Instead of juggling Instagram, WhatsApp, and separate tools, Owuja lets you list your collections, talk to customers, keep their measurements safe, manage staff, and send invoices all in one place, giving you your time back.",
   },
   {
     question: "How does Owuja work for shoppers?",

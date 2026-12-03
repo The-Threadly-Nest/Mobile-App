@@ -3,6 +3,7 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from 'next/navigation';
 import { useAdminSession } from './AdminSession';
+import AdminLoader from './AdminLoader';
 import { api, ApiError, errorMessage } from "../lib/api";
 import type { AudienceFilter, StatusFilter, WaitlistStatus, WaitlistEntry, WaitlistResponse, InviteResponse } from "../lib/waitlist-types";
 
@@ -67,7 +68,7 @@ export default function WaitlistAdmin({ loginOnly = false, embedded = false }: {
   const eligible = data?.entries.filter(inviteEligible).map((entry) => entry.id) ?? [];
   const allSelected = eligible.length > 0 && eligible.every((id) => selected.includes(id));
 
-  if (!loginOnly && !data) return <p role="status">{message || 'Loading waitlist…'}</p>;
+  if (!loginOnly && !data) return <AdminLoader error={message} onRetry={() => void run(() => load(token))} />;
   return (
     <div className="min-h-screen bg-[#faf7f5]">
       {!data ? (

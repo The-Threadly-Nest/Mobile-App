@@ -2,7 +2,8 @@ import { ConflictException, Controller, Get, Header, Inject, Injectable, Post, U
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { SessionGuard, PlatformAdminGuard } from "../../core/auth/access.guards";
+import { SessionGuard, PlatformAdminGuard, RolesGuard, AllowedRoles } from "../../core/auth/access.guards";
+import { getOwnFashionHouseId } from "../../core/auth/account-identity";
 import { DatabaseService } from "../../core/database/database.service";
 import { RequestInput, type EndpointContext, type ValidatedInput } from "../../core/http/endpoint-input";
 import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guard";
@@ -52,18 +53,59 @@ export class PayoutReviewsService {
     const base = Number.isSafeInteger(subtotal) && subtotal > 0 ? moneyUnits(`${subtotal}.00`) : 0n;
     const commission = (base * 1000n + 5000n) / 10000n;
     const net = fees === null ? null : base - commission - fees;
+    const requests = await tx.$queryRaw<Array<{mode:string;createdAt:Date}>>`SELECT mode,"createdAt" FROM seller_withdrawal_requests WHERE "orderId"=${orderId} AND "houseId"=${order.fashionHouse.id}`;
+    const identity = await this.verification(tx, order.fashionHouse.id);
     const blockers: string[] = [];
+    if (!identity) blockers.push("Seller identity verification is required.");
+    if (!requests.length || requests[0].mode !== process.env.BACHS_PAYMENTS_MODE) blockers.push("Seller must submit a withdrawal request.");
     if (!order.customerCollectedAt || !["completed", "delivered"].includes(order.status)) blockers.push("Customer must confirm collection.");
     if (order.cancellationRequestedAt) blockers.push("Cancellation requires review.");
     if (total === null || !Number.isSafeInteger(total) || total <= 0 || received !== moneyUnits(`${total}.00`) || payments.some(p => p.currency !== currency || p.state !== "collected")) blockers.push("Full payment must be verified with no unresolved attempts.");
     if (!feesKnown) blockers.push("Actual processing fees are missing; estimates cannot authorize payouts.");
     if (net === null || net <= 0n) blockers.push("Seller earnings cannot yet be approved.");
     const snapshot = { orderId, houseId: order.fashionHouse.id, shopName: order.fashionHouse.shopName, currency, mode: process.env.BACHS_PAYMENTS_MODE || "disabled", subtotal: decimalMoney(base), commission: decimalMoney(commission), processingFees: fees === null ? null : decimalMoney(fees), sellerEarnings: net !== null && net > 0n ? decimalMoney(net) : null, status: order.status, customerConfirmedAt: order.customerCollectedAt?.toISOString() ?? null, cancellationRequestedAt: order.cancellationRequestedAt?.toISOString() ?? null, payments };
-    return { snapshot, fingerprint: hash(JSON.stringify(snapshot)), blockers };
+    return { snapshot, fingerprint: hash(JSON.stringify({...snapshot, request:requests[0] ?? null, identity})), blockers };
+  }
+
+  private async verification(tx: Db, houseId: string) {
+    const mode = process.env.DOJAH_MODE;
+    if (!['sandbox','live'].includes(mode || '') || mode !== process.env.BACHS_PAYMENTS_MODE || !process.env.DOJAH_WIDGET_ID) return false;
+    const rows = await tx.$queryRaw<Array<{state:string}>>`SELECT state FROM seller_kyc_sessions WHERE "houseId"=${houseId} AND mode=${mode!} AND "widgetId"=${process.env.DOJAH_WIDGET_ID} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
+    return rows[0]?.state === 'verified';
+  }
+
+  async sellerList(input: EndpointContext) {
+    const houseId = getOwnFashionHouseId(input);
+    const verified = await this.verification(this.database.identityClient, houseId);
+    const orders = await this.database.identityClient.order.findMany({where:{fashionHouseId:houseId},orderBy:{updatedAt:'desc'},take:100,select:{id:true,itemName:true}});
+    const rows = [];
+    for (const order of orders) {
+      const item = await this.snapshot(this.database.identityClient, order.id);
+      if (!item.snapshot.payments.length) continue;
+      const request = await this.database.identityClient.$queryRaw<Array<{mode:string}>>`SELECT mode FROM seller_withdrawal_requests WHERE "orderId"=${order.id}`;
+      const review = await this.database.identityClient.$queryRaw<Array<{state:string;fingerprint:string}>>`SELECT state,fingerprint FROM payout_reviews WHERE "orderId"=${order.id}`;
+      rows.push({orderId:order.id,itemName:order.itemName,currency:item.snapshot.currency,amount:item.snapshot.sellerEarnings,requested:request[0]?.mode===process.env.BACHS_PAYMENTS_MODE,state:review[0]?.fingerprint===item.fingerprint?review[0].state:'pending_review',blockers:item.blockers.filter(reason=>reason!=="Seller must submit a withdrawal request.")});
+    }
+    return {verified,sandbox:process.env.DOJAH_MODE==='sandbox',releaseEnabled:false,rows};
+  }
+
+  async sellerRequest(input: EndpointContext) {
+    const houseId = getOwnFashionHouseId(input);
+    await this.database.identityClient.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`payout:${input.params.orderId}`},0))::text`;
+      const order = await tx.order.findFirst({where:{id:input.params.orderId,fashionHouseId:houseId},select:{id:true}});
+      if (!order) throw new ConflictException('Order unavailable.');
+      const item = await this.snapshot(tx,order.id);
+      const blockers=item.blockers.filter(reason=>reason!=="Seller must submit a withdrawal request.");
+      if(blockers.length) throw new ConflictException(blockers[0]);
+      await tx.$executeRaw`INSERT INTO seller_withdrawal_requests ("orderId","houseId","requestedBy",mode) VALUES (${order.id},${houseId},${input.authUserId!},${process.env.BACHS_PAYMENTS_MODE!}) ON CONFLICT ("orderId") DO NOTHING`;
+    });
+    return {message:'Withdrawal requested. Awaiting platform admin review; no funds have moved.'};
   }
 
   async list() {
-    const ids = await this.database.identityClient.order.findMany({ orderBy: [{ updatedAt: "desc" }, { id: "asc" }], take: 100, select: { id: true } });
+    const requested = await this.database.identityClient.$queryRaw<Array<{orderId:string}>>`SELECT "orderId" FROM seller_withdrawal_requests WHERE mode=${process.env.BACHS_PAYMENTS_MODE || 'disabled'} ORDER BY "createdAt" DESC LIMIT 100`;
+    const ids = requested.map(row=>({id:row.orderId}));
     const reviews = ids.length ? await this.database.identityClient.$queryRaw<Array<{ orderId: string; fingerprint: string; state: string; approvedAt: Date | null }>>`SELECT "orderId",fingerprint,state,"approvedAt" FROM payout_reviews WHERE "orderId" IN (${Prisma.join(ids.map(o => o.id))})` : [];
     const rows = [];
     for (const { id } of ids) {
@@ -145,4 +187,15 @@ export class PayoutReviewsController {
   request(@RequestInput(requestSchema) input: ValidatedInput<typeof requestSchema>) { return this.service.request(input); }
   @Post(":orderId/confirm") @Header("Cache-Control", "no-store") @RateLimit("payout-confirm", 10, 900000, true)
   confirm(@RequestInput(confirmSchema) input: ValidatedInput<typeof confirmSchema>) { return this.service.confirm(input); }
+}
+
+@Controller('api/seller/withdrawals')
+@UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
+@AllowedRoles('admin')
+export class SellerWithdrawalsController {
+  constructor(@Inject(PayoutReviewsService) private readonly service:PayoutReviewsService) {}
+  @Get() @Header('Cache-Control','no-store') @RateLimit('withdrawal-list',20,60000,true)
+  list(@RequestInput({}) input:EndpointContext){return this.service.sellerList(input);}
+  @Post(':orderId') @Header('Cache-Control','no-store') @RateLimit('withdrawal-request',5,60000,true)
+  request(@RequestInput({params:z.object({orderId:z.string().uuid()}),body:z.object({}).strict()}) input:EndpointContext){return this.service.sellerRequest(input);}
 }
