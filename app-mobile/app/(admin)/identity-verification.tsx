@@ -97,7 +97,7 @@ export default function IdentityVerificationScreen() {
         if (permissions.some(permission => granted[permission] !== PermissionsAndroid.RESULTS.GRANTED)) throw new Error("Allow camera access to complete verification. Microphone access is needed for video checks.");
       }
       if (!sameSession()) return;
-      const session = await apiFetch<{ url: string }>("/api/verification/dojah/session", { method: "POST", silent: true,
+      const session = await apiFetch<{ url: string }>(resumable ? "/api/verification/dojah/resume" : "/api/verification/dojah/session", { method: "POST", silent: true,
         body: JSON.stringify(resumable ? { resume: true } : { firstName: firstName.trim(), lastName: lastName.trim(), dob: dob.trim(), consent: true }) });
       const parsed = new URL(session.url);
       if (parsed.protocol !== "https:" || parsed.hostname !== "identity.dojah.io") throw new Error("The verification link could not be validated.");
@@ -138,7 +138,7 @@ export default function IdentityVerificationScreen() {
         startInLoadingState renderLoading={() => <ActivityIndicator color={colors.secondary} />} onError={() => setError("Verification couldn't load. Check your connection, then close and try again.")} style={{ flex: 1, backgroundColor: colors.background }} />
     </> : <ScrollView
       style={styles.formViewport}
-      contentContainerStyle={[styles.content, (done || resumable) && styles.completedContent]}
+      contentContainerStyle={[styles.content, done && styles.completedContent, resumable && styles.resumeContent]}
       onLayout={event => setViewportHeight(event.nativeEvent.layout.height)}
       onContentSizeChange={(_, height) => setContentHeight(height)}
       scrollEnabled={contentHeight > viewportHeight + 1}
@@ -212,6 +212,7 @@ export default function IdentityVerificationScreen() {
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
+  resumeContent:{flexGrow:1,paddingTop:64},
   statusLink:{...textStyles.bodyLMedium,color:colors.secondary,textDecorationLine:'underline'},
   completedContent:{flexGrow:1,justifyContent:'center'},
   completedState:{alignItems:'center',gap:16},

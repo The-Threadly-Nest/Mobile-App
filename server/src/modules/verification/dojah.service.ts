@@ -6,13 +6,14 @@ import { getOwnFashionHouseId } from "../../core/auth/account-identity";
 import type { EndpointContext } from "../../core/http/endpoint-input";
 import { dojahDecision, identityDigest, validDojahSignature } from "./dojah-proof";
 
+export const dojahResumeSchema = z.object({ resume: z.literal(true) }).strict();
 export const dojahStartSchema = z.object({
   firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date < new Date();
   }, "Enter a valid date of birth as YYYY-MM-DD."), consent: z.literal(true),
-}).strict().or(z.object({ resume: z.literal(true) }).strict());
+}).strict().or(dojahResumeSchema);
 type Session = { reference: string; houseId: string; userId: string; widgetId: string; mode: string; identityHash: string; state: string; reason: string | null; expiresAt: Date; updatedAt: Date };
 
 @Injectable()

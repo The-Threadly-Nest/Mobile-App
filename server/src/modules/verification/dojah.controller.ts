@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { AllowedRoles, RolesGuard, SessionGuard } from "../../core/auth/access.guards";
 import { RequestInput, type EndpointContext } from "../../core/http/endpoint-input";
 import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guard";
-import { DojahService, dojahStartSchema } from "./dojah.service";
+import { DojahService, dojahStartSchema, dojahResumeSchema } from "./dojah.service";
 import type { z } from "zod";
 
 @Controller("api/verification/dojah")
@@ -23,6 +23,14 @@ export class DojahController {
   @AllowedRoles("admin")
   @RateLimit("seller-kyc-start", 5, 3600000, true, { max: 2, windowMs: 10000 })
   start(@RequestInput({ body: dojahStartSchema }) input: EndpointContext<z.infer<typeof dojahStartSchema>>) { return this.service.start(input); }
+
+  @Post("resume")
+  @HttpCode(200)
+  @Header("Cache-Control", "no-store")
+  @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
+  @AllowedRoles("admin")
+  @RateLimit("seller-kyc-resume", 20, 60000, true, { max: 2, windowMs: 10000 })
+  resume(@RequestInput({ body: dojahResumeSchema }) input: EndpointContext<z.infer<typeof dojahResumeSchema>>) { return this.service.start(input); }
 
   @Post("webhook")
   @HttpCode(200)
