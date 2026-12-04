@@ -365,7 +365,7 @@ export default function StaffDashboard() {
                     { opacity: pressed ? 0.85 : 1 },
                   ]}
                 >
-                  <Text style={[styles.actionBtnText, { color: "#000000" }]}>{getActionButtonLabel(order.status)}</Text>
+                  <Text style={[[styles.actionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>{getActionButtonLabel(order.status)}</Text>
                   <ArrowRight size={18} color="#FFFDF9" style={{ marginLeft: 8 }} />
                 </Pressable>
               </View>

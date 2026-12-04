@@ -119,7 +119,7 @@ export default function CustomerOrdersScreen() {
             <Text
               className={`font-body-medium text-[13px] ${activeTab === "active" ? "text-white" : "text-[#4A403B]"
                 }`}
-             style={{ color: "#000000" }}>
+             style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>
               Active ({activeOrders.length})
             </Text>
           </Pressable>
@@ -133,7 +133,7 @@ export default function CustomerOrdersScreen() {
             <Text
               className={`font-body-medium text-[13px] ${activeTab === "completed" ? "text-white" : "text-[#4A403B]"
                 }`}
-             style={{ color: "#000000" }}>
+             style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>
               Completed ({completedOrders.length})
             </Text>
           </Pressable>
@@ -148,7 +148,7 @@ export default function CustomerOrdersScreen() {
               <Text
                 className={`font-body-medium text-[13px] ${activeTab === "declined" ? "text-white" : "text-[#4A403B]"
                   }`}
-               style={{ color: "#000000" }}>
+               style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>
                 Declined ({declinedOrders.length})
               </Text>
             </Pressable>

@@ -410,7 +410,7 @@ export default function AdminOnboardingScreen() {
                 onPress={handleNext}
                 style={[styles.nextBtn, isLandscape && { height: 44, borderRadius: 22 }]}
               >
-                <Text style={[styles.nextBtnText, { color: "#000000" }]}>Continue</Text>
+                <Text style={[[styles.nextBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue</Text>
               </Pressable>
             ) : (
               <Pressable
@@ -425,7 +425,7 @@ export default function AdminOnboardingScreen() {
                 {loading ? (
                   <ActivityIndicator color="#FFFDF9" />
                 ) : (
-                  <Text style={[styles.nextBtnText, { color: "#000000" }]}>Complete Setup</Text>
+                  <Text style={[[styles.nextBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Complete Setup</Text>
                 )}
               </Pressable>
             )}

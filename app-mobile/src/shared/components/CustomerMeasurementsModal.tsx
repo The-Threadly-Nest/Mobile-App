@@ -56,7 +56,7 @@ export default function CustomerMeasurementsModal({ visible, onClose, rows, load
             <View style={styles.empty}>
               <Text accessibilityRole="alert" style={styles.text}>{error}</Text>
               <Pressable accessibilityRole="button" onPress={onRetry} disabled={loading} style={styles.retry}>
-                <Text style={[styles.buttonText, { color: "#000000" }]}>Try again</Text>
+                <Text style={[[styles.buttonText, { color: "#000000" }], { color: "#FFFFFF" }]}>Try again</Text>
               </Pressable>
             </View>
           ) : null}
@@ -116,7 +116,7 @@ export default function CustomerMeasurementsModal({ visible, onClose, rows, load
           ) : null}
 
           <Pressable accessibilityRole="button" onPress={onClose} style={({ pressed }) => [styles.done, pressed && { opacity: 0.8 }]}>
-            <Text style={[styles.buttonText, { color: "#000000" }]}>Done</Text>
+            <Text style={[[styles.buttonText, { color: "#000000" }], { color: "#FFFFFF" }]}>Done</Text>
           </Pressable>
         </View>
       </View>

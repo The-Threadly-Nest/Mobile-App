@@ -251,7 +251,7 @@ export default function PersonalizeScreen() {
             {loading ? (
               <ActivityIndicator color="#FFFDF9" />
             ) : (
-              <Text style={[styles.continueBtnText, { color: "#000000" }]}>Continue</Text>
+              <Text style={[[styles.continueBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue</Text>
             )}
           </Pressable>
 

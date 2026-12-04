@@ -119,7 +119,7 @@ export default function AppAlert() {
                 disabled={Boolean(payload.inputLabel) && input.trim().length < 3}
                 onPress={() => close(payload.onInputConfirm ? () => payload.onInputConfirm!(input.trim()) : payload.onConfirm)}
               >
-                <Text style={[styles.confirmText, { color: "#000000" }]}>{payload.confirmLabel ?? "OK"}</Text>
+                <Text style={[[styles.confirmText, { color: "#000000" }], { color: "#FFFFFF" }]}>{payload.confirmLabel ?? "OK"}</Text>
               </Pressable>
             </View>
           </View>

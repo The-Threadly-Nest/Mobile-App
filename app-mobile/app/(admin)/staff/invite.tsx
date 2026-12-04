@@ -143,7 +143,7 @@ export default function InviteStaffScreen() {
               {loading ? (
                 <ActivityIndicator color="#FFFDF9" />
               ) : (
-                <Text style={[styles.sendBtnText, { color: "#000000" }]}>Send Invite</Text>
+                <Text style={[[styles.sendBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Send Invite</Text>
               )}
             </Pressable>
           </View>

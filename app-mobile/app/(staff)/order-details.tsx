@@ -215,7 +215,7 @@ export default function StaffOrderDetailScreen() {
           }
           style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.85 : 1 }]}
         >
-          <Text style={[styles.actionBtnText, { color: "#000000" }]}>Update Order Progress</Text>
+          <Text style={[[styles.actionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Update Order Progress</Text>
           <ArrowRight size={18} color="#FFFDF9" style={{ marginLeft: 8 }} />
         </Pressable> : null}
       </ScrollView>

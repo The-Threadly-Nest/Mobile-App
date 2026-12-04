@@ -196,7 +196,7 @@ export default function CatalogItemDetailScreen() {
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 }}>
         {error ? <>
           <Text style={{ fontFamily: "InstrumentSans-Regular", fontSize: 16, color: "#404040", textAlign: "center" }}>{error}</Text>
-          <Pressable accessibilityRole="button" onPress={() => setReload(value => value + 1)} style={{ paddingHorizontal: 24, paddingVertical: 14, borderRadius: 36, backgroundColor: "#F96951" }}><Text style={{ fontFamily: "InstrumentSans-SemiBold", color: "#000000" }}>Try again</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setReload(value => value + 1)} style={{ paddingHorizontal: 24, paddingVertical: 14, borderRadius: 36, backgroundColor: "#F96951" }}><Text style={[{ fontFamily: "InstrumentSans-SemiBold", color: "#000000" }, { color: "#FFFFFF" }]}>Try again</Text></Pressable>
         </> : <ActivityIndicator accessibilityLabel="Loading dress details" color="#453332" />}
       </View>
     </View>;
@@ -373,12 +373,12 @@ export default function CatalogItemDetailScreen() {
           {/* Purchase actions follow size and colour choices. */}
           <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             {isCustomFit ? <View style={styles.customFitActions}>
-              {hasSavedMeasurements ? <Pressable disabled={placingSavedOrder} style={styles.addToCartBtn} onPress={handleUseSavedMeasurements}><Text style={[styles.addToCartText, { color: "#000000" }]}>{placingSavedOrder ? "Placing order…" : "Order with saved measurements"}</Text></Pressable> : null}
-              <Pressable disabled={!garmentData || loading || Boolean(error) || placingSavedOrder} style={styles.addToCartBtn} onPress={handleBookMeasurement}><Text style={[styles.addToCartText, { color: "#000000" }]}>{hasSavedMeasurements ? "Book new measurement" : "Book measurement"}</Text></Pressable>
+              {hasSavedMeasurements ? <Pressable disabled={placingSavedOrder} style={styles.addToCartBtn} onPress={handleUseSavedMeasurements}><Text style={[[styles.addToCartText, { color: "#000000" }], { color: "#FFFFFF" }]}>{placingSavedOrder ? "Placing order…" : "Order with saved measurements"}</Text></Pressable> : null}
+              <Pressable disabled={!garmentData || loading || Boolean(error) || placingSavedOrder} style={styles.addToCartBtn} onPress={handleBookMeasurement}><Text style={[[styles.addToCartText, { color: "#000000" }], { color: "#FFFFFF" }]}>{hasSavedMeasurements ? "Book new measurement" : "Book measurement"}</Text></Pressable>
             </View>
               : <View onLayout={event => setPurchaseRowWidth(event.nativeEvent.layout.width)} style={{ flexDirection: "row", gap: 10, width: "100%" }}>
                 <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error)} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#FFFFFF", opacity: pressed ? 0.7 : 1 }]} onPress={() => handleAddToCart()}><Text style={styles.purchaseButtonText}>Add to cart</Text></Pressable>
-                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error) || buyNowPreparing} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#F96951", opacity: pressed ? 0.7 : 1 }]} onPress={() => void handleBuyNow()}><Text style={styles.purchaseButtonText}>{buyNowPreparing ? "Preparing…" : "Buy now"}</Text></Pressable>
+                <Pressable accessibilityRole="button" disabled={!garmentData || loading || Boolean(error) || buyNowPreparing} style={({ pressed }) => [styles.purchaseButton, { width: purchaseRowWidth > 10 ? (purchaseRowWidth - 10) / 2 : "48%", backgroundColor: "#F96951", opacity: pressed ? 0.7 : 1 }]} onPress={() => void handleBuyNow()}><Text style={[styles.purchaseButtonText, { color: "#FFFFFF" }]}>{buyNowPreparing ? "Preparing…" : "Buy now"}</Text></Pressable>
               </View>}
           </View>
         </View>

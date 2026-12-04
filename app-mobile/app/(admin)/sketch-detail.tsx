@@ -148,7 +148,7 @@ export default function AdminSketchDetailScreen() {
               { opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={[styles.promoteBtnText, { color: "#000000" }]}>Promote to Public Catalog</Text>
+            <Text style={[[styles.promoteBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Promote to Public Catalog</Text>
           </Pressable>
         )}
       </ScrollView>

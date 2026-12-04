@@ -41,6 +41,7 @@
       ]
     },
     "plugins": [
+      "./plugins/withTransparentAutofill",
       "expo-router",
       "expo-web-browser",
       [

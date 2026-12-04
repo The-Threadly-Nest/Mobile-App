@@ -210,7 +210,7 @@ export default function VerifyEmailScreen() {
               style={({ pressed }) => [styles.continueBtn, isLandscape && { paddingVertical: 14 }, { opacity: pressed ? 0.85 : 1 }]}
               onPress={handleContinueExperience}
             >
-              <Text style={[styles.continueBtnText, { color: "#000000" }]}>Continue your experience</Text>
+              <Text style={[[styles.continueBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue your experience</Text>
             </Pressable>
           </View>
         </ScrollView>

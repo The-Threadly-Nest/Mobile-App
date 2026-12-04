@@ -337,7 +337,7 @@ export default function CustomerOrderDetailScreen() {
             ]}
           >
             <MessageCircle size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-            <Text style={[[styles.pillBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Message</Text>
+            <Text style={[[[styles.pillBtnText, { color: "#000000" }], { color: "#FFFFFF" }], { color: "#FFFFFF" }]}>Message</Text>
           </Pressable>
 
           {!isEnded && !completed && (readyToWear ? activeStageIdx === 0 : activeStageIdx < 3) && (
@@ -354,7 +354,7 @@ export default function CustomerOrderDetailScreen() {
               ) : (
                 <>
                   <XCircle size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-                  <Text style={[styles.pillBtnText, { color: "#000000" }]}>Cancel Order</Text>
+                  <Text style={[[styles.pillBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Cancel Order</Text>
                 </>
               )}
             </Pressable>

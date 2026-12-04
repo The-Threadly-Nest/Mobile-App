@@ -68,7 +68,7 @@ export default function MeasurementBookingScreen() {
       </> : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <Pressable disabled={saving || loading} onPress={() => { void load(); }} style={styles.back}><Text style={styles.optionText}>Refresh available times</Text></Pressable>
-      <Pressable accessibilityRole="button" disabled={!selectedSlot || saving || loading} onPress={() => { void book(); }} style={[styles.primary, (!selectedSlot || saving || loading) && { opacity: 0.5 }]}><Text style={[styles.white, { color: "#000000" }]}>{saving ? "Booking..." : "Book measurement"}</Text></Pressable>
+      <Pressable accessibilityRole="button" disabled={!selectedSlot || saving || loading} onPress={() => { void book(); }} style={[styles.primary, (!selectedSlot || saving || loading) && { opacity: 0.5 }]}><Text style={[[styles.white, { color: "#000000" }], { color: "#FFFFFF" }]}>{saving ? "Booking..." : "Book measurement"}</Text></Pressable>
       <Text style={styles.hint}>This reserves a measurement appointment, not a garment purchase. Pricing and production are confirmed with the designer.</Text>
     </KeyboardAwareScrollView>
   </SafeAreaView>;

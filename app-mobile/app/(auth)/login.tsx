@@ -224,7 +224,7 @@ export default function LoginScreen() {
               {loading ? (
                 <ActivityIndicator color="#FFFDF9" />
               ) : (
-                <Text style={[styles.logInBtnText, { color: "#000000" }]}>Log In</Text>
+                <Text style={[[styles.logInBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Log In</Text>
               )}
             </Pressable>
 

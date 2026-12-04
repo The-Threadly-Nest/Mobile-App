@@ -534,7 +534,7 @@ export default function NewMeasurementScreen() {
             {saving ? (
               <ActivityIndicator color="#FFFDF9" />
             ) : (
-              <Text style={[styles.saveBtnText, { color: "#000000" }]}>Save to Customer Profile</Text>
+              <Text style={[[styles.saveBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Save to Customer Profile</Text>
             )}
           </Pressable>
         </View>

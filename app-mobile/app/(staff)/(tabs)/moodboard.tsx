@@ -191,7 +191,7 @@ export default function StaffMoodBoardScreen() {
               style={({ pressed }) => [styles.drawBtn, { opacity: pressed ? 0.85 : 1 }]}
             >
               <Paintbrush size={14} color="#FFFDF9" />
-              <Text style={[styles.drawBtnText, { color: "#000000" }]}>Draw</Text>
+              <Text style={[[styles.drawBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Draw</Text>
             </Pressable>
 
             <Pressable

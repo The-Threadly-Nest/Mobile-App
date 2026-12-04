@@ -107,7 +107,7 @@ function VideoWelcomeScreen() {
             onPress={handleGetStarted}
             style={({ pressed }) => [styles.getStartedBtn, { opacity: pressed ? 0.9 : 1 }]}
           >
-            <Text style={styles.getStartedText}>Get Started</Text>
+            <Text style={[styles.getStartedText, { color: "#FFFFFF" }]}>Get Started</Text>
           </Pressable>
 
           <View style={styles.loginRow}>

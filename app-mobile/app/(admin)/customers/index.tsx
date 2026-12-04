@@ -124,7 +124,7 @@ export default function CustomersScreen() {
             <BackArrowIcon size={24} color="#453332" />
           </Pressable>
           <Text style={[styles.headerTitle, navigationTitleLayout]}>Customers</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Add customer and measurements" onPress={() => router.push({ pathname: "/(admin)/measurements/new", params: { standalone: "true" } } as any)} style={{ marginLeft: "auto", minHeight: 44, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "#F96951", flexDirection: "row", alignItems: "center", gap: 6 }}><Plus size={18} color="#FFFFFF" /><Text style={[{ fontFamily: "InstrumentSans-SemiBold", color: "#FFFFFF", fontSize: 13 }, { color: "#000000" }]}>Add customer</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add customer and measurements" onPress={() => router.push({ pathname: "/(admin)/measurements/new", params: { standalone: "true" } } as any)} style={{ marginLeft: "auto", minHeight: 44, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "#F96951", flexDirection: "row", alignItems: "center", gap: 6 }}><Plus size={18} color="#FFFFFF" /><Text style={[[{ fontFamily: "InstrumentSans-SemiBold", color: "#FFFFFF", fontSize: 13 }, { color: "#000000" }], { color: "#FFFFFF" }]}>Add customer</Text></Pressable>
         </View>
 
         {/* Search Bar matching mockup */}
@@ -273,7 +273,7 @@ export default function CustomersScreen() {
               ]}
             >
               <MessageSquare size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-              <Text style={[styles.measActionBtnText, { color: "#000000" }]}>Chat with {selectedCustomer?.name || "Customer"}</Text>
+              <Text style={[[styles.measActionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Chat with {selectedCustomer?.name || "Customer"}</Text>
             </Pressable>
 
             <Pressable
@@ -284,7 +284,7 @@ export default function CustomersScreen() {
               ]}
             >
               <Ruler size={18} color="#FFFDF9" style={{ marginRight: 8 }} />
-              <Text style={[styles.measActionBtnText, { color: "#000000" }]}>Take / Edit Measurements</Text>
+              <Text style={[[styles.measActionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Take / Edit Measurements</Text>
             </Pressable>
 
             {selectedCustomer && (
@@ -311,7 +311,7 @@ export default function CustomersScreen() {
                   { backgroundColor: selectedCustomer.status === "inactive" ? "#F96951" : "#F96951", opacity: pressed ? 0.85 : 1 },
                 ]}
               >
-                <Text style={[styles.measActionBtnText, { color: "#000000" }]}>
+                <Text style={[[styles.measActionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>
                   {selectedCustomer.status === "inactive" ? "Set Account to Active" : "Mark Account as Inactive"}
                 </Text>
               </Pressable>

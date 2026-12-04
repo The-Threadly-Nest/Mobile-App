@@ -144,7 +144,7 @@ export default function AdminCatalogListScreen() {
               style={styles.emptyActionBtn}
             >
               <Plus size={18} color="#FFFDF9" style={{ marginRight: 6 }} />
-              <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>Upload First Garment</Text>
+              <Text style={[[styles.emptyActionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Upload First Garment</Text>
             </Pressable>
           </View>
         ) : (
@@ -200,7 +200,7 @@ export default function AdminCatalogListScreen() {
                 {loadingMore ? (
                   <ActivityIndicator size="small" color="#FFFDF9" />
                 ) : (
-                  <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>Load more</Text>
+                  <Text style={[[styles.emptyActionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Load more</Text>
                 )}
               </Pressable>
             ) : null}

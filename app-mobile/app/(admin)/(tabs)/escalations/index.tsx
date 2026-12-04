@@ -430,7 +430,7 @@ export default function BookingsScreen() {
                         {checkingBookingId === item.id ? (
                           <ActivityIndicator size="small" color="#FFFDF9" />
                         ) : (
-                          <Text style={[styles.assignBtnText, { color: "#000000" }]}>{item.readyToWear && item.orderId ? "Accept order" : "Assign"}</Text>
+                          <Text style={[[styles.assignBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>{item.readyToWear && item.orderId ? "Accept order" : "Assign"}</Text>
                         )}
                       </Pressable>
 

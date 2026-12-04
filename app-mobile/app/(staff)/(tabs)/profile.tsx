@@ -97,7 +97,7 @@ export default function StaffProfileScreen() {
           ]}
         >
           <LogOut size={18} color="#FFFFFF" />
-          <Text style={[styles.logoutBtnText, { color: "#000000" }]}>Log Out</Text>
+          <Text style={[[styles.logoutBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Log Out</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

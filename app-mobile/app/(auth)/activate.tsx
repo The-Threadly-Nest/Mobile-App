@@ -128,7 +128,7 @@ export default function ActivateAccountScreen() {
               style={styles.continueBtn}
               onPress={handleContinueExperience}
             >
-              <Text style={[styles.continueBtnText, { color: "#000000" }]}>Continue your experience</Text>
+              <Text style={[[styles.continueBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue your experience</Text>
             </Pressable>
           </View>
         </View>
@@ -211,7 +211,7 @@ export default function ActivateAccountScreen() {
             </Pressable>
           </View>
           <Text style={styles.passwordHint}>Set a password with 8+ characters, an uppercase letter and a number. Leave blank to keep the password your admin provided.</Text>
-          <Pressable onPress={() => void google.promptAsync()} disabled={google.loading} style={styles.submitBtn}><Text style={[styles.submitBtnText, { color: "#000000" }]}>{google.loading ? "Connecting…" : "Activate with Google"}</Text></Pressable>
+          <Pressable onPress={() => void google.promptAsync()} disabled={google.loading} style={styles.submitBtn}><Text style={[[styles.submitBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>{google.loading ? "Connecting…" : "Activate with Google"}</Text></Pressable>
           <Text style={styles.passwordHint}>Use the exact email address that received the invitation.</Text>
           {google.error ? <Text style={styles.errorText}>{google.error}</Text> : null}
 
@@ -234,7 +234,7 @@ export default function ActivateAccountScreen() {
               onPress={handleActivate}
               disabled={code.join("").length < 4 || loading}
             >
-              <Text style={[styles.submitBtnText, { color: "#000000" }]}>{loading ? "Activating..." : "Activate Account"}</Text>
+              <Text style={[[styles.submitBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>{loading ? "Activating..." : "Activate Account"}</Text>
             </Pressable>
           </View>
         </ScrollView>

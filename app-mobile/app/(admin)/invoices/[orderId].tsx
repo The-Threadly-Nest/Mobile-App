@@ -814,7 +814,7 @@ export default function InvoiceDetailScreen() {
                   { opacity: pressed ? 0.75 : isPaid ? 0.5 : 1 },
                 ]}
               >
-                <Text style={[styles.primaryBtnText, { color: "#000000" }]}>{isGenerating ? "Generating…" : "Generate invoice"}</Text>
+                <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>{isGenerating ? "Generating…" : "Generate invoice"}</Text>
               </Pressable>
             </View>
           </View>

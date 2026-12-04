@@ -331,7 +331,7 @@ export default function AdminFittingSlotsScreen() {
               {savingSchedule ? (
                 <ActivityIndicator color="#FFFDF9" />
               ) : (
-                <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Save & Generate Slots</Text>
+                <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Save & Generate Slots</Text>
               )}
             </Pressable>
           ) : (
@@ -339,7 +339,7 @@ export default function AdminFittingSlotsScreen() {
               onPress={() => setIsEditingSchedule(true)}
               style={({ pressed }) => [styles.primaryBtn, { opacity: pressed ? 0.85 : 1 }]}
             >
-              <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Edit & Generate</Text>
+              <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Edit & Generate</Text>
             </Pressable>
           )}
         </View>

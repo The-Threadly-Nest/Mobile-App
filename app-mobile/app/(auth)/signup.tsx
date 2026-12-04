@@ -295,7 +295,7 @@ export default function SignupScreen() {
               {loading ? (
                 <ActivityIndicator color="#FFFDF9" />
               ) : (
-                <Text style={[styles.createAccountText, { color: "#000000" }]}>Create Account</Text>
+                <Text style={[[styles.createAccountText, { color: "#000000" }], { color: "#FFFFFF" }]}>Create Account</Text>
               )}
             </Pressable>
 

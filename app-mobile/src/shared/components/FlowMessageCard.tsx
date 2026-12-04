@@ -81,7 +81,7 @@ export default function FlowMessageCard({
 
           {primaryButtonLabel && (
             <Pressable onPress={onPrimaryPress} style={styles.primaryBtn}>
-              <Text style={[styles.primaryBtnText, { color: "#000000" }]}>{primaryButtonLabel}</Text>
+              <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>{primaryButtonLabel}</Text>
               <ChevronRight size={13} color="#FFFDF9" />
             </Pressable>
           )}

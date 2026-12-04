@@ -229,7 +229,7 @@ export default function AssignStaffScreen() {
               { opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={[styles.confirmBtnText, { color: "#000000" }]}>{saving ? "Assigning…" : "Confirm Assignment"}</Text>
+            <Text style={[[styles.confirmBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>{saving ? "Assigning…" : "Confirm Assignment"}</Text>
           </Pressable>
         </View>
       </View>

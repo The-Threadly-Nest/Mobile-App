@@ -24,7 +24,7 @@ export function BookingScheduleForm({ value, onChange, timezone, onTimezoneChang
   if (!value) return <View style={styles.group}>
     <Text style={styles.label}>Weekly availability</Text>
     <Text style={styles.hint}>Your existing slots stay unchanged until you save a weekly schedule.</Text>
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={() => onChange({ ...DEFAULT_BOOKING_SCHEDULE, days: [...DEFAULT_BOOKING_SCHEDULE.days], blockedDates: [] })} style={styles.primary}><Text style={[styles.primaryText, { color: "#000000" }]}>Choose working days</Text></Pressable>
+    <Pressable accessibilityRole="button" disabled={disabled} onPress={() => onChange({ ...DEFAULT_BOOKING_SCHEDULE, days: [...DEFAULT_BOOKING_SCHEDULE.days], blockedDates: [] })} style={styles.primary}><Text style={[[styles.primaryText, { color: "#000000" }], { color: "#FFFFFF" }]}>Choose working days</Text></Pressable>
   </View>;
   const update = (patch: Partial<WeeklyBookingSchedule>) => onChange({ ...value, ...patch });
   function blockDate() {

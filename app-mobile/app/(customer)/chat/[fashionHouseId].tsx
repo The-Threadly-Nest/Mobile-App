@@ -524,7 +524,7 @@ export default function BookingChatScreen() {
             <Text accessibilityRole="header" style={{ fontFamily: "InstrumentSans-Medium", fontSize: 20, color: "#000000" }}>Order placed</Text>
             <Text style={{ fontSize: 14, lineHeight: 22, color: "#000000" }}>Your measurement booking has been saved. The fashion house will confirm your appointment.</Text>
             <Pressable accessibilityRole="button" onPress={finishBooking} style={{ minHeight: 48, borderRadius: 999, backgroundColor: "#F96951", alignItems: "center", justifyContent: "center" }}>
-              <Text style={[{ fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#FFFFFF" }, { color: "#000000" }]}>OK</Text>
+              <Text style={[[{ fontFamily: "InstrumentSans-SemiBold", fontSize: 15, color: "#FFFFFF" }, { color: "#000000" }], { color: "#FFFFFF" }]}>OK</Text>
             </Pressable>
           </View>
         </View>
@@ -748,7 +748,7 @@ export default function BookingChatScreen() {
                   onPress={() => router.setParams({ startNew: String(Date.now()) })}
                   className="bg-tomato rounded-full items-center justify-center py-4 px-6"
                 >
-                  <Text className="font-body-semibold text-[14px] text-white" style={{ color: "#000000" }}>Start a new booking</Text>
+                  <Text className="font-body-semibold text-[14px] text-white" style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>Start a new booking</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => router.push({

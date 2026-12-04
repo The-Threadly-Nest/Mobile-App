@@ -18,7 +18,7 @@ export default function CatalogFilters({ visible, onClose, type, onTypeChange, s
       <View style={styles.header}><Text style={styles.title}>Filters</Text><Pressable onPress={onClose} style={styles.close} accessibilityLabel="Close filters"><X color="#453332" /></Pressable></View>
       <Text style={styles.label}>Offering</Text><View style={styles.wrap}>{[["", "All"], ["ready_to_wear", "Ready to wear"], ["custom_fit", "Custom fit"]].map(([value, label]) => <Pressable accessibilityRole="button" accessibilityState={{ selected: draftType === value }} key={value} onPress={() => setDraftType(value)} style={[styles.chip, draftType === value && styles.selected]}><Text style={[[styles.text, draftType === value && styles.white], { color: "#000000" }]}>{label}</Text></Pressable>)}</View>
       <Text style={styles.label}>Sort</Text><View style={styles.wrap}>{[["newest", "Newest"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"]].map(([value, label]) => <Pressable accessibilityRole="button" accessibilityState={{ selected: draftSort === value }} key={value} onPress={() => setDraftSort(value)} style={[styles.chip, draftSort === value && styles.selected]}><Text style={[[styles.text, draftSort === value && styles.white], { color: "#000000" }]}>{label}</Text></Pressable>)}</View>
-      <Pressable accessibilityRole="button" onPress={apply} style={styles.done}><Text style={[styles.white, { color: "#000000" }]}>Show results</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={apply} style={styles.done}><Text style={[[styles.white, { color: "#000000" }], { color: "#FFFFFF" }]}>Show results</Text></Pressable>
     </View></View>
   </Modal>;
 }

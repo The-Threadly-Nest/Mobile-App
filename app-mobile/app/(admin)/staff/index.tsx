@@ -262,7 +262,7 @@ export default function StaffScreen() {
                       { opacity: pressed ? 0.85 : 1 },
                     ]}
                   >
-                    <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>Clear Search</Text>
+                    <Text style={[[styles.emptyActionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Clear Search</Text>
                   </Pressable>
                 ) : (
                   <Pressable
@@ -272,7 +272,7 @@ export default function StaffScreen() {
                       { opacity: pressed ? 0.85 : 1 },
                     ]}
                   >
-                    <Text style={[styles.emptyActionBtnText, { color: "#000000" }]}>+ Invite Staff Member</Text>
+                    <Text style={[[styles.emptyActionBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>+ Invite Staff Member</Text>
                   </Pressable>
                 )}
               </View>

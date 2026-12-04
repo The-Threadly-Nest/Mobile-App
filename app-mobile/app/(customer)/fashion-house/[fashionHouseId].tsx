@@ -177,7 +177,7 @@ export default function FashionHouseScreen() {
       <SafeAreaView style={[styles.container, { justifyContent: "center", alignItems: "center", padding: 24 }]} edges={["top"]}>
         <Text style={styles.emptyCatalogTitle}>{loadError}</Text>
         <Pressable style={[styles.bookingBtn, { marginTop: 20 }]} onPress={() => router.back()}>
-          <Text style={[styles.bookingBtnText, { color: "#000000" }]}>Go back</Text>
+          <Text style={[[styles.bookingBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Go back</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -387,7 +387,7 @@ export default function FashionHouseScreen() {
                 params: { fashionHouseId: targetId, fashionHouseName: displayName, startNew: String(Date.now()) },
               })}
             >
-              <Text style={[styles.bookingBtnText, { color: "#000000" }]}>Book an appointment</Text>
+              <Text style={[[styles.bookingBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Book an appointment</Text>
             </Pressable>
           </View>
         </View>

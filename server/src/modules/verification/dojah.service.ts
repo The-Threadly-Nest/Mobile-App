@@ -12,7 +12,7 @@ export const dojahStartSchema = z.object({
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date < new Date();
   }, "Enter a valid date of birth as YYYY-MM-DD."), consent: z.literal(true),
-}).strict();
+}).strict().or(z.object({ resume: z.literal(true) }).strict());
 type Session = { reference: string; houseId: string; userId: string; widgetId: string; mode: string; identityHash: string; state: string; reason: string | null; expiresAt: Date; updatedAt: Date };
 
 @Injectable()
@@ -43,12 +43,17 @@ export class DojahService {
   async start(input: EndpointContext<z.infer<typeof dojahStartSchema>>) {
     const houseId = getOwnFashionHouseId(input), config = this.config();
     if (!config.enabled) throw new ServiceUnavailableException("Identity verification is not configured yet. Please contact Owuja support.");
-    const hash = identityDigest(input.body.firstName, input.body.lastName, input.body.dob, config.identitySecret);
+    const resume = 'resume' in input.body;
+    const hash = 'resume' in input.body ? null : identityDigest(input.body.firstName, input.body.lastName, input.body.dob, config.identitySecret);
     const session = await this.database.identityClient.$transaction(async tx => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`kyc:${houseId}`},0))::text AS locked`;
       const previous = await tx.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE "houseId"=${houseId} AND mode=${config.mode} AND "widgetId"=${config.widgetId} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
       const old = previous[0];
       if (old?.state === "verified") throw new ConflictException("This identity check is already complete.");
+      if (resume) {
+        if (!old || old.expiresAt <= new Date() || old.state !== 'started') throw new ConflictException('This verification cannot be resumed. Please check its current status.');
+        return old;
+      }
       if (old && old.expiresAt > new Date() && old.state !== "failed") {
         if (old.identityHash !== hash) throw new ConflictException("An identity check is already in progress with different owner details. Contact Owuja support before changing them.");
         return old;

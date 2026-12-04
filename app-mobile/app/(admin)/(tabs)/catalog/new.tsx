@@ -282,7 +282,7 @@ export default function AdminNewGarmentScreen() {
             {saving ? (
               <ActivityIndicator color="#FFFDF9" />
             ) : (
-              <Text style={[styles.submitBtnText, { color: "#000000" }]}>Save Changes</Text>
+              <Text style={[[styles.submitBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Save Changes</Text>
             )}
           </Pressable>
         </View>

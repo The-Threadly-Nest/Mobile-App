@@ -60,7 +60,7 @@ export default function WelcomeScreen() {
                 { opacity: pressed ? 0.85 : 1 },
               ]}
             >
-              <Text style={[styles.createAccountText, { color: "#000000" }]}>Create Account</Text>
+              <Text style={[[styles.createAccountText, { color: "#000000" }], { color: "#FFFFFF" }]}>Create Account</Text>
             </Pressable>
 
             {/* Log In - Outlined Oxblood */}

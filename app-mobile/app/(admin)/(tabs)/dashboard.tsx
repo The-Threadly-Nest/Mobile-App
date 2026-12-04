@@ -622,7 +622,7 @@ export default function AdminDashboard() {
                       {assignLoadingId === item.id ? (
                         <ActivityIndicator size="small" color="#FFFDF9" />
                       ) : (
-                        <Text style={{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#FFFFFF" }}>{item.orderId && isReadyToWear(item) ? "Accept order" : "Assign"}</Text>
+                        <Text style={[{ fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#FFFFFF" }, { color: "#FFFFFF" }]}>{item.orderId && isReadyToWear(item) ? "Accept order" : "Assign"}</Text>
                       )}
                     </Pressable>
 

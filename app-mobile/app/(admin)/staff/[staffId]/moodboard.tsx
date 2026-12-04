@@ -172,7 +172,7 @@ export default function AdminStaffMoodBoardScreen() {
                     className="bg-tomato py-1.5 px-2 rounded-lg flex-row items-center justify-center gap-1"
                   >
                     <Sparkles size={12} color="#453332" />
-                    <Text className="font-body-semibold text-white text-[10px]" style={{ color: "#000000" }}>Promote</Text>
+                    <Text className="font-body-semibold text-white text-[10px]" style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>Promote</Text>
                   </Pressable>
                 )}
               </View>

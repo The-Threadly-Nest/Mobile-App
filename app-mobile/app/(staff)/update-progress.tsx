@@ -230,7 +230,7 @@ export default function UpdateProgressScreen() {
             <ActivityIndicator color="#FFFDF9" size="small" />
           ) : (
             <>
-              <Text style={[styles.submitBtnText, { color: "#000000" }]}>Update Status</Text>
+              <Text style={[[styles.submitBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Update Status</Text>
               <ArrowRight size={18} color="#FFFDF9" style={{ marginLeft: 8 }} />
             </>
           )}

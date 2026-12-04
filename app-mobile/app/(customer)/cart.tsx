@@ -126,7 +126,7 @@ export default function CartScreen() {
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
           <Text style={styles.emptyBody}>Choose ready-for-pickup clothes from the marketplace.</Text>
           <TouchableOpacity style={styles.browseButton} onPress={() => router.replace("/(customer)/(tabs)/browse")} activeOpacity={0.85}>
-            <Text style={[styles.browseButtonText, { color: "#000000" }]}>Browse styles</Text>
+            <Text style={[[styles.browseButtonText, { color: "#000000" }], { color: "#FFFFFF" }]}>Browse styles</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -174,7 +174,7 @@ export default function CartScreen() {
                 activeOpacity={0.85}
                 disabled={placingOrderFor !== null}
               >
-                <Text style={[styles.continueButtonText, { color: "#000000" }]}>
+                <Text style={[[styles.continueButtonText, { color: "#000000" }], { color: "#FFFFFF" }]}>
                   {placingOrderFor === group.fashionHouseId ? "Preparing checkout…" : "Continue to payment"}
                 </Text>
               </TouchableOpacity>

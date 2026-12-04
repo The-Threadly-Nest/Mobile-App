@@ -63,7 +63,7 @@ export default function BookingConfirmationScreen() {
             className="w-full max-w-[376px] h-[56px] bg-tomato rounded-full items-center justify-center"
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
           >
-            <Text className="font-body-semibold text-[16px] text-white" style={{ color: "#000000" }}>Return to Browse</Text>
+            <Text className="font-body-semibold text-[16px] text-white" style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>Return to Browse</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -192,7 +192,7 @@ export default function BookingConfirmationScreen() {
           className="w-full max-w-[376px] h-[63px] self-center bg-tomato rounded-full items-center justify-center mt-1"
           style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
         >
-          <Text className="font-body-semibold text-[16px] text-white" style={{ color: "#000000" }}>
+          <Text className="font-body-semibold text-[16px] text-white" style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>
             View My Requests
           </Text>
         </Pressable>

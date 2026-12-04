@@ -476,7 +476,7 @@ export default function AdminProfileEditScreen({
               onPress={handleNextStep1}
               style={({ pressed }) => [styles.primaryBtn, { opacity: pressed ? 0.85 : 1 }]}
             >
-              <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Continue to Brand & Craft</Text>
+              <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue to Brand & Craft</Text>
             </Pressable>
           )}
 
@@ -492,7 +492,7 @@ export default function AdminProfileEditScreen({
                 onPress={handleNextStep2}
                 style={({ pressed }) => [styles.primaryBtn, { flex: 1, opacity: pressed ? 0.85 : 1 }]}
               >
-                <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Continue to Payment</Text>
+                <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue to Payment</Text>
               </Pressable>
             </View>
           )}
@@ -516,7 +516,7 @@ export default function AdminProfileEditScreen({
                 {saving ? (
                   <ActivityIndicator color="#FFFDF9" />
                 ) : (
-                  <Text style={[styles.primaryBtnText, { color: "#000000" }]}>Save Changes</Text>
+                  <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Save Changes</Text>
                 )}
               </Pressable>
             </View>

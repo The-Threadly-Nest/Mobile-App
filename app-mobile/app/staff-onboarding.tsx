@@ -104,7 +104,7 @@ export default function StaffOnboardingScreen() {
                     { opacity: pressed ? 0.85 : 1 },
                   ]}
                 >
-                  <Text style={[styles.nextBtnText, { color: "#000000" }]}>Get Started</Text>
+                  <Text style={[[styles.nextBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Get Started</Text>
                 </Pressable>
               ) : (
                 <>
@@ -125,7 +125,7 @@ export default function StaffOnboardingScreen() {
                       { opacity: pressed ? 0.85 : 1 },
                     ]}
                   >
-                    <Text style={[styles.nextBtnText, { color: "#000000" }]}>Next</Text>
+                    <Text style={[[styles.nextBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Next</Text>
                   </Pressable>
                 </>
               )}

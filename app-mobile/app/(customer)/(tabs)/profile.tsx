@@ -408,7 +408,7 @@ export default function CustomerProfileScreen() {
                   className="flex-row items-center bg-tomato px-3.5 py-1.5 rounded-full"
                 >
                   <Check size={13} color="#FFFDF9" style={{ marginRight: 4 }} />
-                  <Text className="font-body text-[12px] text-white font-medium" style={{ color: "#000000" }}>{savingContact ? "Saving..." : "Save"}</Text>
+                  <Text className="font-body text-[12px] text-white font-medium" style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>{savingContact ? "Saving..." : "Save"}</Text>
                 </Pressable>
               )}
             </View>

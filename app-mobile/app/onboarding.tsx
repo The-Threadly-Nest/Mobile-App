@@ -130,12 +130,12 @@ export default function OnboardingScreen() {
                 })}
               >
                 <Text
-                  style={{
+                  style={[{
                     fontFamily: "InstrumentSans-SemiBold",
                     fontSize: 15,
                     color: "#FFFFFF",
                     letterSpacing: 0.2,
-                  }}
+                  }, { color: "#FFFFFF" }]}
                 >
                   Get Started
                 </Text>
@@ -184,12 +184,12 @@ export default function OnboardingScreen() {
                   })}
                 >
                   <Text
-                    style={{
+                    style={[{
                       fontFamily: "InstrumentSans-SemiBold",
                       fontSize: 15,
                       color: "#FFFFFF",
                       letterSpacing: 0.2,
-                    }}
+                    }, { color: "#FFFFFF" }]}
                   >
                     Next
                   </Text>
@@ -306,12 +306,12 @@ export default function OnboardingScreen() {
             })}
           >
             <Text
-              style={{
+              style={[{
                 fontFamily: "InstrumentSans-SemiBold",
                 fontSize: 16,
                 color: "#FFFFFF",
                 letterSpacing: 0.2,
-              }}
+              }, { color: "#FFFFFF" }]}
             >
               Get Started
             </Text>
@@ -358,12 +358,12 @@ export default function OnboardingScreen() {
               })}
             >
               <Text
-                style={{
+                style={[{
                   fontFamily: "InstrumentSans-SemiBold",
                   fontSize: 16,
                   color: "#FFFFFF",
                   letterSpacing: 0.2,
-                }}
+                }, { color: "#FFFFFF" }]}
               >
                 Next
               </Text>

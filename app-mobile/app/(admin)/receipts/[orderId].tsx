@@ -74,7 +74,7 @@ export default function ReceiptScreen() {
         </View>
         <View style={styles.row}>
           <Pressable disabled={exporting} style={[styles.button, styles.outline]} onPress={() => void exportReceipt(true)}><Share2 size={18} color="#453332" /><Text style={styles.value}>Share</Text></Pressable>
-          <Pressable disabled={exporting} style={[styles.button, { backgroundColor: "#F96951" }]} onPress={() => void exportReceipt(false)}><Download size={18} color="#000000" /><Text style={[styles.value, { color: "#000000" }]}>{exporting ? "Preparing…" : "Save / Print"}</Text></Pressable>
+          <Pressable disabled={exporting} style={[styles.button, { backgroundColor: "#F96951" }]} onPress={() => void exportReceipt(false)}><Download size={18} color="#000000" /><Text style={[[styles.value, { color: "#000000" }], { color: "#FFFFFF" }]}>{exporting ? "Preparing…" : "Save / Print"}</Text></Pressable>
         </View>
       </>}
     </ScrollView>
