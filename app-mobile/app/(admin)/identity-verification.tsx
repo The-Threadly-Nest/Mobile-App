@@ -6,7 +6,6 @@ import { Check, ShieldCheck } from "lucide-react-native";
 import type { WebViewProps } from "react-native-webview";
 import { Text } from "@/shared/components/Typography";
 import { Button } from "@/shared/components/Button";
-import BirthDatePicker,{validBirthDate} from '@/shared/components/BirthDatePicker';
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import { apiFetch } from "@/shared/utils/apiClient";
 import { alertEmitter } from "@/shared/utils/alertEmitter";
@@ -30,12 +29,12 @@ export default function IdentityVerificationScreen() {
     alertEmitter.emit({ title: 'Identity verification', message: error, confirmLabel: 'OK' });
     setError('');
   }, [error]);
-  const [firstName, setFirstName] = useState(""), [lastName, setLastName] = useState(""), [dob, setDob] = useState("");
-  const [consent, setConsent] = useState(false);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
   const successShown = useRef(false);
+  const failureShown = useRef<string | null>(null);
+  const manualCheck = useRef(false);
   const [viewportHeight, setViewportHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
   const active = useRef(false), submitting = useRef(false), request = useRef<AbortController | null>(null);
@@ -47,6 +46,13 @@ export default function IdentityVerificationScreen() {
       if (!controller.signal.aborted && active.current && useAuthStore.getState().token === token) {
         setStatus(next); setError("");
         if (["verified", "failed"].includes(next.state)) setUrl(null);
+        if (next.state === 'failed' && !manualCheck.current) {
+          const message = next.reason || 'Verification was not completed. Please try again.';
+          if (failureShown.current !== message) {
+            failureShown.current = message;
+            alertEmitter.emit({title:'Action required',message,confirmLabel:'OK'});
+          }
+        } else if (next.state !== 'failed') { failureShown.current = null; }
         // Only the authenticated server result may confirm verification, not a WebView message.
         if (next.state === 'verified') {
           Keyboard.dismiss();
@@ -63,11 +69,13 @@ export default function IdentityVerificationScreen() {
     } finally { if (!controller.signal.aborted && active.current) setLoading(false); }
   }, [token]);
   const checkStatus = async () => {
-    if (checkingStatus) return;
+    if (manualCheck.current) return;
+    manualCheck.current = true;
     setCheckingStatus(true);
     try {
       const next = await refresh();
       if (!next || next.state === 'verified') return;
+      if (next.state === 'failed') failureShown.current = next.reason || 'Verification was not completed. Please try again.';
       alertEmitter.emit({
         title: 'Verification status',
         message: next.reason || (next.state === 'review'
@@ -78,16 +86,17 @@ export default function IdentityVerificationScreen() {
             : !next.enabled ? 'Identity verification is currently unavailable.' : 'Your identity verification has not started yet.'),
         confirmLabel: 'OK',
       });
-    } finally { setCheckingStatus(false); }
+    } finally { manualCheck.current = false; setCheckingStatus(false); }
   };
   useFocusEffect(useCallback(() => {
     active.current = true; setLoading(true); void refresh();
-    const timer = setInterval(() => { if (AppState.currentState === "active") void refresh(); }, 15000);
-    const listener = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
+    const timer = setInterval(() => { if (AppState.currentState === "active" && !manualCheck.current) void refresh(); }, 15000);
+    const listener = AppState.addEventListener("change", state => { if (state === "active" && !manualCheck.current) void refresh(); });
     return () => { active.current = false; request.current?.abort(); clearInterval(timer); listener.remove(); };
   }, [refresh]));
-  const start = async () => {
-    if (submitting.current || (!consent && !resumable) || !status?.enabled) return;
+  const start = async (agreed = false) => {
+    if (submitting.current || !status?.enabled) return;
+    if (!resumable && !agreed) { setNoticeOpen(true); return; }
     if (!VerificationWebView) { setError("Install the latest Owuja APK to verify your identity inside the app."); return; }
     submitting.current = true; setBusy(true); setError("");
     try {
@@ -98,7 +107,7 @@ export default function IdentityVerificationScreen() {
       }
       if (!sameSession()) return;
       const session = await apiFetch<{ url: string }>(resumable ? "/api/verification/dojah/resume" : "/api/verification/dojah/session", { method: "POST", silent: true,
-        body: JSON.stringify(resumable ? { resume: true } : { firstName: firstName.trim(), lastName: lastName.trim(), dob: dob.trim(), consent: true }) });
+        body: JSON.stringify(resumable ? { resume: true } : { consent: true }) });
       const parsed = new URL(session.url);
       if (parsed.protocol !== "https:" || parsed.hostname !== "identity.dojah.io") throw new Error("The verification link could not be validated.");
       if (sameSession()) { setUrl(session.url); void refresh(); }
@@ -120,7 +129,7 @@ export default function IdentityVerificationScreen() {
   };
   const done = status?.state === "verified";
   const resumable = status?.state === 'started' && status.canStart === false;
-  const canSubmit = resumable || (consent && Boolean(firstName.trim()) && Boolean(lastName.trim()) && validBirthDate(dob));
+  const canSubmit = Boolean(status?.enabled);
   const inputAppearance = { selectionColor: colors.grey, cursorColor: colors.secondary, underlineColorAndroid: 'transparent', importantForAutofill: 'no' as const, autoComplete: 'off' as const, textContentType: 'none' as const };
   const title = done ? status.sandbox ? "Test verification passed" : "Identity verified" : status?.state === "review" ? "Under review" : status?.state === "failed" ? "Action required" : "Verify your identity";
   return <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
@@ -138,7 +147,7 @@ export default function IdentityVerificationScreen() {
         startInLoadingState renderLoading={() => <ActivityIndicator color={colors.secondary} />} onError={() => setError("Verification couldn't load. Check your connection, then close and try again.")} style={{ flex: 1, backgroundColor: colors.background }} />
     </> : <ScrollView
       style={styles.formViewport}
-      contentContainerStyle={[styles.content, done && styles.completedContent, resumable && styles.resumeContent]}
+      contentContainerStyle={[styles.content, styles.fillContent, done && styles.completedContent, resumable && styles.resumeContent]}
       onLayout={event => setViewportHeight(event.nativeEvent.layout.height)}
       onContentSizeChange={(_, height) => setContentHeight(height)}
       scrollEnabled={contentHeight > viewportHeight + 1}
@@ -155,30 +164,19 @@ export default function IdentityVerificationScreen() {
         <Text style={[styles.title, styles.centeredText]}>{title}</Text>
         <Text style={[styles.body, styles.centeredText]}>{status.sandbox ? 'Your test identity check is complete.' : 'Your identity has been verified.'}</Text>
       </View> : null}
-      {status && !done && (['review', 'failed'].includes(status.state) || status.reason) ? <View style={styles.summary}>
-        {status && ['verified', 'review', 'failed'].includes(status.state) ? <Text style={styles.title}>{title}</Text> : null}
-        {status?.reason || done ? <Text style={styles.body}>{status?.reason || "Your identity check is complete."}</Text> : null}
+      {status && !done && !resumable ? <View style={[styles.completedState, styles.identityIntro]}>
+        <View style={styles.successIcon}><ShieldCheck size={42} color={colors.background} strokeWidth={2}/></View>
+        <Text style={[styles.title, styles.centeredText]}>Complete your verification</Text>
+        {status.state === 'review' ? <Text style={styles.verificationHint}>Your verification is under review.</Text> : null}
       </View> : null}
       {status && !status.enabled ? <Text style={styles.body}>Identity verification is not available yet. Please contact Owuja support.</Text> : null}
-      {status?.enabled && !done && (status.state !== "review" || status.canStart) ? <View style={styles.form}>
+      {status?.enabled && !done && (status.state !== "review" || status.canStart) ? <View style={[styles.form, resumable && styles.resumeForm]}>
         {resumable ? <View style={styles.completedState}>
           <View style={styles.successIcon}><ShieldCheck size={42} color={colors.background} strokeWidth={2}/></View>
           <Text style={[styles.title, styles.centeredText]}>Verification in progress</Text>
-        </View> : <>
-        <Text style={styles.label}>Legal first name</Text>
-        <TextInput {...inputAppearance} accessibilityLabel="Owner's legal first name" value={firstName} onChangeText={setFirstName} style={styles.input} autoCapitalize="words" maxLength={80} />
-        <Text style={styles.label}>Legal last name</Text>
-        <TextInput {...inputAppearance} accessibilityLabel="Owner's legal last name" value={lastName} onChangeText={setLastName} style={styles.input} autoCapitalize="words" maxLength={80} />
-        <Text style={styles.label}>Date of birth</Text>
-        <BirthDatePicker value={dob} onChange={setDob}/>
-        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(value => !value)} style={styles.consentRow}>
-          <View style={[styles.checkbox, consent && { backgroundColor: colors.secondary }]}>{consent ? <Check size={16} color={colors.background} /> : null}</View>
-          <Text style={[styles.body, { flex: 1 }]}>I agree to identity verification and the privacy notice.</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityState={{ expanded: noticeOpen }} onPress={() => setNoticeOpen(true)} style={{minHeight:44,justifyContent:'center'}}><Text style={[styles.body, { color:colors.secondary, textDecorationLine: "underline" }]}>Verification privacy notice</Text></Pressable>
-        </>}
-        <Pressable accessibilityRole="button" accessibilityState={{disabled:!canSubmit||busy,busy}} disabled={!canSubmit||busy} onPress={()=>void start()} style={{minHeight:56,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:canSubmit?colors.primary:colors.grey}}>
-          {busy?<ActivityIndicator color={colors.background}/>:<Text style={{...textStyles.bodyLSemibold,color:canSubmit?colors.background:colors.additionalText}}>{status.state==='started'?'Resume verification':'Start verification'}</Text>}
+        </View> : null}
+        <Pressable accessibilityRole="button" accessibilityState={{disabled:!canSubmit||busy,busy}} disabled={!canSubmit||busy} onPress={()=>void start()} style={{marginTop:resumable?'auto':0,minHeight:56,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:canSubmit?colors.primary:colors.grey}}>
+          {busy?<ActivityIndicator color={colors.background}/>:<Text style={{...textStyles.bodyLSemibold,color:canSubmit?colors.background:colors.additionalText}}>{resumable?'Resume verification':'Start verification'}</Text>}
         </Pressable>
       </View> : null}
       {!loading && !done ? <Pressable accessibilityRole="button" disabled={checkingStatus} accessibilityState={{busy:checkingStatus,disabled:checkingStatus}} onPress={() => void checkStatus()} style={{minHeight:44,alignItems:'center',justifyContent:'center'}}>
@@ -202,16 +200,22 @@ export default function IdentityVerificationScreen() {
           <Text accessibilityRole="header" style={styles.title}>Your verification privacy</Text>
           <ScrollView style={{maxHeight:320}} contentContainerStyle={{gap:16}}>
             <Text style={styles.noticeBody}>Dojah checks your identity details to help Owuja verify sellers and prevent fraud.</Text>
-            <Text style={styles.noticeBody}>Owuja keeps your verification result, session reference, consent record and a protected match of your name and date of birth.</Text>
+            <Text style={styles.noticeBody}>Owuja keeps your verification result, session reference and consent record. Existing checks may also retain a protected identity match.</Text>
             <Text style={styles.noticeBody}>Your NIN or BVN, selfie and identity documents are processed by Dojah. Owuja does not store them through this verification flow.</Text>
           </ScrollView>
-          <Button label="Close" variant="primary" onPress={()=>setNoticeOpen(false)} style={{backgroundColor:colors.primary}}/>
+          <Text style={styles.body}>By continuing, you authorise Owuja and Dojah to verify your identity and agree to this privacy notice.</Text>
+          <Button label="Agree and continue" variant="primary" onPress={()=>{setNoticeOpen(false);void start(true);}}/>
+          <Button label="Not now" variant="soft" onPress={()=>setNoticeOpen(false)}/>
         </View>
       </View>
     </Modal>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
+  fillContent:{flexGrow:1},
+  identityIntro:{flexGrow:1,justifyContent:'center'},
+  verificationHint:{...textStyles.bodyL,color:colors.additionalText,textAlign:'center'},
+  resumeForm:{flexGrow:1,gap:32},
   resumeContent:{flexGrow:1,paddingTop:64},
   statusLink:{...textStyles.bodyLMedium,color:colors.secondary,textDecorationLine:'underline'},
   completedContent:{flexGrow:1,justifyContent:'center'},
@@ -228,5 +232,5 @@ const styles = StyleSheet.create({
   title: { ...textStyles.titleSemibold, color: colors.secondary }, body: { ...textStyles.bodyM, color: colors.additionalText },
   form: { gap: 12 }, label: { ...textStyles.bodyM, color: colors.body },
   input: { ...textStyles.bodyLMedium, color: colors.body, backgroundColor: colors.background, minHeight: 52, borderWidth: 1, borderColor: colors.grey, borderRadius: 36, paddingHorizontal: 18, paddingVertical: 12 },
-  consentRow: { flexDirection: "row", gap: 12, alignItems: "flex-start", paddingVertical: 12 }, checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 1, borderColor: colors.secondary, alignItems: "center", justifyContent: "center" },
+  consentRow: { flexDirection: "row", gap: 12, alignItems: "flex-start", minHeight:44, paddingVertical: 12 }, checkbox: { width: 20, height: 20, borderRadius: 4, borderWidth: 1, borderColor: colors.secondary, alignItems: "center", justifyContent: "center" },
 });

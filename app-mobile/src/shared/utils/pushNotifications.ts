@@ -77,7 +77,8 @@ export async function initNotifications() {
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: "#F96951",
-        sound: "default",
+        // Omit sound to use Android's system default. A string is treated
+        // as a bundled custom filename by this Expo SDK's channel API.
       });
     }
 
