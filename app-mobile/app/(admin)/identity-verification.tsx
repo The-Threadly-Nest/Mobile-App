@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Keyboard, Modal, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, TextInput, TurboModuleRegistry, View } from "react-native";
+import { ActivityIndicator, AppState, Keyboard, Linking, Modal, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, TextInput, TurboModuleRegistry, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { Check, ShieldCheck } from "lucide-react-native";
@@ -97,20 +97,18 @@ export default function IdentityVerificationScreen() {
   const start = async (agreed = false) => {
     if (submitting.current || !status?.enabled) return;
     if (!resumable && !agreed) { setNoticeOpen(true); return; }
-    if (!VerificationWebView) { setError("Install the latest Owuja APK to verify your identity inside the app."); return; }
     submitting.current = true; setBusy(true); setError("");
     try {
-      if (Platform.OS === "android") {
-        const permissions = [PermissionsAndroid.PERMISSIONS.CAMERA, ...(status.requiresSelfie ? [PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] : [])];
-        const granted = await PermissionsAndroid.requestMultiple(permissions);
-        if (permissions.some(permission => granted[permission] !== PermissionsAndroid.RESULTS.GRANTED)) throw new Error("Allow camera access to complete verification. Microphone access is needed for video checks.");
-      }
       if (!sameSession()) return;
       const session = await apiFetch<{ url: string }>(resumable ? "/api/verification/dojah/resume" : "/api/verification/dojah/session", { method: "POST", silent: true,
         body: JSON.stringify(resumable ? { resume: true } : { consent: true }) });
       const parsed = new URL(session.url);
-      if (parsed.protocol !== "https:" || parsed.hostname !== "identity.dojah.io") throw new Error("The verification link could not be validated.");
-      if (sameSession()) { setUrl(session.url); void refresh(); }
+      if (parsed.protocol !== "https:" || parsed.origin !== new URL(API_BASE_URL).origin || parsed.pathname !== '/api/verification/dojah/browser') throw new Error("The verification link could not be validated.");
+      if (sameSession()) {
+        // Browser owns camera permissions. Never load the session in WebView.
+        await Linking.openURL(session.url);
+        void refresh();
+      }
     } catch (cause) {
       if (sameSession()) {
         setError(cause instanceof Error ? cause.message : "Couldn't start verification.");
@@ -120,6 +118,24 @@ export default function IdentityVerificationScreen() {
     finally { submitting.current = false; if (sameSession()) setBusy(false); }
   };
   const close = () => { setUrl(null); void refresh(); };
+  const browserOpening = useRef(false);
+  const openInBrowser = async () => {
+    if (!url || browserOpening.current) return;
+    const sessionUrl = url;
+    browserOpening.current = true;
+    try {
+      const target = new URL(sessionUrl);
+      if (target.protocol !== 'https:' || target.hostname !== 'identity.dojah.io') throw new Error('The verification link could not be validated.');
+      // Release the embedded camera before handing this same session to the browser.
+      setUrl(null);
+      await Linking.openURL(sessionUrl);
+    } catch {
+      if (sameSession()) {
+        setUrl(sessionUrl);
+        setError('Could not open your browser. Please try again.');
+      }
+    } finally { browserOpening.current = false; }
+  };
   const navigate = (address: string, topFrame = true) => {
     try {
       const next = new URL(address), origin = new URL(API_BASE_URL);
@@ -138,6 +154,9 @@ export default function IdentityVerificationScreen() {
       <Text style={[styles.headerTitle, navigationTitleLayout]}>Identity verification</Text>
     </View>
     {url && VerificationWebView ? <>
+      <View style={styles.browserAction}>
+        <Button label="Open in browser" variant="accent" onPress={()=>void openInBrowser()}/>
+      </View>
       <VerificationWebView source={{ uri: url }} originWhitelist={["*"]} onShouldStartLoadWithRequest={event => navigate(event.url, event.isTopFrame !== false)}
         onNavigationStateChange={event => { try { const target = new URL(event.url); if (target.origin === new URL(API_BASE_URL).origin && target.pathname === "/api/verification/dojah/return") close(); } catch {} }}
         javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
@@ -147,7 +166,7 @@ export default function IdentityVerificationScreen() {
         startInLoadingState renderLoading={() => <ActivityIndicator color={colors.secondary} />} onError={() => setError("Verification couldn't load. Check your connection, then close and try again.")} style={{ flex: 1, backgroundColor: colors.background }} />
     </> : <ScrollView
       style={styles.formViewport}
-      contentContainerStyle={[styles.content, styles.fillContent, done && styles.completedContent, resumable && styles.resumeContent]}
+      contentContainerStyle={[styles.content, styles.fillContent, done && styles.completedContent]}
       onLayout={event => setViewportHeight(event.nativeEvent.layout.height)}
       onContentSizeChange={(_, height) => setContentHeight(height)}
       scrollEnabled={contentHeight > viewportHeight + 1}
@@ -164,18 +183,14 @@ export default function IdentityVerificationScreen() {
         <Text style={[styles.title, styles.centeredText]}>{title}</Text>
         <Text style={[styles.body, styles.centeredText]}>{status.sandbox ? 'Your test identity check is complete.' : 'Your identity has been verified.'}</Text>
       </View> : null}
-      {status && !done && !resumable ? <View style={[styles.completedState, styles.identityIntro]}>
+      {status && !done ? <View style={[styles.completedState, styles.identityIntro]}>
         <View style={styles.successIcon}><ShieldCheck size={42} color={colors.background} strokeWidth={2}/></View>
-        <Text style={[styles.title, styles.centeredText]}>Complete your verification</Text>
+        <Text style={[styles.title, styles.centeredText]}>{resumable ? 'Verification in progress' : 'Complete your verification'}</Text>
         {status.state === 'review' ? <Text style={styles.verificationHint}>Your verification is under review.</Text> : null}
       </View> : null}
       {status && !status.enabled ? <Text style={styles.body}>Identity verification is not available yet. Please contact Owuja support.</Text> : null}
-      {status?.enabled && !done && (status.state !== "review" || status.canStart) ? <View style={[styles.form, resumable && styles.resumeForm]}>
-        {resumable ? <View style={styles.completedState}>
-          <View style={styles.successIcon}><ShieldCheck size={42} color={colors.background} strokeWidth={2}/></View>
-          <Text style={[styles.title, styles.centeredText]}>Verification in progress</Text>
-        </View> : null}
-        <Pressable accessibilityRole="button" accessibilityState={{disabled:!canSubmit||busy,busy}} disabled={!canSubmit||busy} onPress={()=>void start()} style={{marginTop:resumable?'auto':0,minHeight:56,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:canSubmit?colors.primary:colors.grey}}>
+      {status?.enabled && !done && (status.state !== "review" || status.canStart) ? <View style={styles.form}>
+        <Pressable accessibilityRole="button" accessibilityState={{disabled:!canSubmit||busy,busy}} disabled={!canSubmit||busy} onPress={()=>void start()} style={{minHeight:56,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:canSubmit?colors.primary:colors.grey}}>
           {busy?<ActivityIndicator color={colors.background}/>:<Text style={{...textStyles.bodyLSemibold,color:canSubmit?colors.background:colors.additionalText}}>{resumable?'Resume verification':'Start verification'}</Text>}
         </Pressable>
       </View> : null}
@@ -212,6 +227,7 @@ export default function IdentityVerificationScreen() {
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
+  browserAction:{paddingHorizontal:24,paddingTop:8,paddingBottom:12},
   fillContent:{flexGrow:1},
   identityIntro:{flexGrow:1,justifyContent:'center'},
   verificationHint:{...textStyles.bodyL,color:colors.additionalText,textAlign:'center'},

@@ -61,7 +61,15 @@ export class EndpointRateGuard implements CanActivate {
     response.setHeader("RateLimit-Reset", resetSeconds);
     if (bucket.count > policy.max) {
       response.setHeader("Retry-After", resetSeconds);
-      throw new HttpException({ error: policy.name === "chat" ? "Too many messages. Please wait a moment before continuing." : "Too many requests. Please try again later." }, 429);
+      const minutes = Math.ceil(resetSeconds / 60);
+      const wait = resetSeconds < 60
+        ? `${resetSeconds} second${resetSeconds === 1 ? '' : 's'}`
+        : minutes < 60 ? `${minutes} minute${minutes === 1 ? '' : 's'}`
+        : `${Math.ceil(minutes / 60)} hour${Math.ceil(minutes / 60) === 1 ? '' : 's'}`;
+      throw new HttpException({
+        error: `${policy.name === 'chat' ? 'Too many messages' : 'Too many requests'}. Try again in ${wait}.`,
+        code: 'RATE_LIMITED', retryAfterSeconds: resetSeconds,
+      }, 429);
     }
     return;
   }

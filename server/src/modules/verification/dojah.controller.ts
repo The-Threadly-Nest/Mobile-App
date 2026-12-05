@@ -5,10 +5,23 @@ import { RequestInput, type EndpointContext } from "../../core/http/endpoint-inp
 import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guard";
 import { DojahService, dojahStartSchema, dojahResumeSchema } from "./dojah.service";
 import type { z } from "zod";
+import { randomBytes } from 'node:crypto';
 
 @Controller("api/verification/dojah")
 export class DojahController {
   constructor(@Inject(DojahService) private readonly service: DojahService) {}
+  @Get('browser')
+  async browser(@Req() request: Request, @Res() response: Response) {
+    const {reference, expires, signature} = request.query;
+    if (typeof reference !== 'string' || typeof expires !== 'string' || typeof signature !== 'string') throw new BadRequestException('Invalid verification link.');
+    const options = await this.service.browser(reference, expires, signature);
+    const nonce = randomBytes(24).toString('base64');
+    const json = JSON.stringify(options).replace(/</g, '\\u003c');
+    response.setHeader('Cache-Control','no-store');
+    response.setHeader('Referrer-Policy','no-referrer');
+    response.setHeader('Content-Security-Policy',`default-src 'none'; script-src 'nonce-${nonce}' https://widget.dojah.io; frame-src https://*.dojah.io; connect-src https://*.dojah.io; img-src https://*.dojah.io data:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'`);
+    response.type('html').send(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owuja verification</title><style>body{margin:0;background:#fff;color:#453332;font:16px/1.5 system-ui}main{padding:24px;text-align:center}button,a{display:inline-block;padding:16px 24px;border:0;border-radius:36px;background:#F96951;color:#fff;font:600 16px system-ui;text-decoration:none}#embed-container{min-height:80vh}</style></head><body><main><p id="status">Continue your identity verification.</p><button id="start">Continue verification</button> <a href="owuja://identity-verification">Return to Owuja</a></main><div id="embed-container"></div><script nonce="${nonce}" src="https://widget.dojah.io/widget.js"></script><script nonce="${nonce}">const options=${json};options.embed=true;options.container='#embed-container';options.onSuccess=()=>{document.getElementById('status').textContent='Verification submitted. Return to Owuja to check the confirmed result.';window.location.href='owuja://identity-verification';};options.onError=()=>{document.getElementById('status').textContent='Verification could not continue. Return to Owuja and try again.';};options.onClose=()=>{window.location.href='owuja://identity-verification';};document.getElementById('start').onclick=()=>{try{const widget=new Connect(options);widget.setup();widget.open();}catch(e){document.getElementById('status').textContent='Could not load verification. Check your connection and resume from Owuja.';}};</script></body></html>`);
+  }
   @Get("status")
   @Header("Cache-Control", "no-store")
   @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
@@ -43,6 +56,6 @@ export class DojahController {
   returnToApp(@Res() response: Response) {
     response.setHeader("Cache-Control", "no-store"); response.setHeader("Referrer-Policy", "no-referrer");
     response.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
-    response.type("html").send("<!doctype html><title>Owuja verification</title><h1>Return to Owuja</h1><p>Close this page and check your identity verification status in the app.</p>");
+    response.type("html").send("<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Return to Owuja</title></head><body><main><h1>Return to Owuja</h1><p>Return to the app to check your verification result.</p><a href='owuja://identity-verification'>Open Owuja</a><p>If the app does not open, switch back to Owuja manually.</p></main></body></html>");
   }
 }

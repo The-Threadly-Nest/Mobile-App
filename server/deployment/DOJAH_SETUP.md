@@ -23,6 +23,9 @@ Bachs payouts, verify business registration, or impose a new checkout gate.
 ```dotenv
 DOJAH_MODE=sandbox
 DOJAH_WIDGET_ID=<published sandbox widget ID>
+DOJAH_APP_ID=<Dojah app ID for this widget>
+DOJAH_PUBLIC_KEY=<Dojah public key, never the secret API key>
+DOJAH_BROWSER_ORIGIN=https://api.owuja.com
 DOJAH_WEBHOOK_SECRET=<subscription signing secret>
 DOJAH_IDENTITY_HASH_SECRET=<independent random secret of at least 32 characters>
 DOJAH_REQUIRED_STEPS=user_data,government_data,selfie

@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { DatabaseService } from "../../core/database/database.service";
 import { getOwnFashionHouseId } from "../../core/auth/account-identity";
@@ -78,9 +78,25 @@ export class DojahService {
       const rows = await tx.$queryRaw<Session[]>`INSERT INTO seller_kyc_sessions (reference,"houseId","userId","widgetId",mode,"identityHash","consentVersion","expiresAt") VALUES (${reference},${houseId},${input.authUserId!},${config.widgetId},${config.mode},${hash},'2026-11-27-v1',${expiresAt}) RETURNING *`;
       return rows[0];
     });
-    const url = new URL("https://identity.dojah.io/");
-    url.searchParams.set("widget_id", config.widgetId); url.searchParams.set("reference_id", session.reference);
+    if (!process.env.DOJAH_APP_ID || !process.env.DOJAH_PUBLIC_KEY) throw new ServiceUnavailableException('Browser verification requires DOJAH_APP_ID and DOJAH_PUBLIC_KEY on the server.');
+    const url = new URL('/api/verification/dojah/browser', process.env.DOJAH_BROWSER_ORIGIN || 'https://api.owuja.com');
+    if (url.protocol !== 'https:') throw new ServiceUnavailableException('Verification browser origin must use HTTPS.');
+    const expires = String(Date.now() + 15 * 60 * 1000);
+    const signature = createHmac('sha256', config.identitySecret).update(`browser:${session.reference}:${expires}`).digest('hex');
+    url.searchParams.set('reference', session.reference); url.searchParams.set('expires', expires); url.searchParams.set('signature', signature);
     return { reference: session.reference, url: url.toString(), sandbox: config.mode === "sandbox" };
+  }
+  async browser(reference: string, expires: string, signature: string) {
+    const config = this.config();
+    if (!config.enabled || !/^\d{13}$/.test(expires) || Number(expires) <= Date.now() || !/^[a-f0-9]{64}$/.test(signature)) throw new UnauthorizedException('Verification link expired. Resume verification in Owuja.');
+    const expected = createHmac('sha256', config.identitySecret).update(`browser:${reference}:${expires}`).digest();
+    if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) throw new UnauthorizedException('Invalid verification link.');
+    const rows = await this.database.identityClient.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE reference=${reference} AND mode=${config.mode} AND "widgetId"=${config.widgetId}`;
+    const session = rows[0];
+    if (!session || session.expiresAt <= new Date() || session.state !== 'started' || (await this.current(session.houseId, config.mode, config.widgetId))?.reference !== reference) throw new ConflictException('This session is no longer active. Return to Owuja to check its status.');
+    const appId = process.env.DOJAH_APP_ID, publicKey = process.env.DOJAH_PUBLIC_KEY;
+    if (!appId || !publicKey) throw new ServiceUnavailableException('Browser verification is not configured.');
+    return {app_id:appId,p_key:publicKey,type:'custom',config:{widget_id:config.widgetId},reference_id:reference};
   }
   async webhook(raw: Buffer, signature: string) {
     const config = this.config();
