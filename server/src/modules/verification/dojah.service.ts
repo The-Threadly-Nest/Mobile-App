@@ -17,13 +17,14 @@ const legacyDojahStartSchema = z.object({
 const consentSchema = z.object({ consent: z.literal(true) }).strict();
 // Select the request contract before validation so union errors cannot hide
 // the actual rejected field behind a generic "check your details" message.
-export const dojahStartSchema = z.any().transform((body, context) => {
+type DojahStartBody = z.infer<typeof legacyDojahStartSchema> | z.infer<typeof consentSchema> | z.infer<typeof dojahResumeSchema>;
+export const dojahStartSchema = z.any().transform((body, context): DojahStartBody => {
   const value = body && typeof body === 'object' ? body : {};
   const schema = 'resume' in value ? dojahResumeSchema :
     ['firstName', 'lastName', 'dob'].some(key => key in value) ? legacyDojahStartSchema : consentSchema;
   const result = schema.safeParse(body);
   if (!result.success) {
-    for (const issue of result.error.issues) context.addIssue(issue);
+    for (const issue of result.error.issues) context.addIssue({ ...issue });
     return z.NEVER;
   }
   return result.data;
