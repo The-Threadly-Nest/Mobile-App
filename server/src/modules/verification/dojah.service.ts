@@ -7,13 +7,27 @@ import type { EndpointContext } from "../../core/http/endpoint-input";
 import { dojahDecision, identityDigest, validDojahSignature } from "./dojah-proof";
 
 export const dojahResumeSchema = z.object({ resume: z.literal(true) }).strict();
-export const dojahStartSchema = z.object({
+const legacyDojahStartSchema = z.object({
   firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date < new Date();
   }, "Enter a valid date of birth as YYYY-MM-DD."), consent: z.literal(true),
-}).strict().or(dojahResumeSchema);
+}).strict();
+const consentSchema = z.object({ consent: z.literal(true) }).strict();
+// Select the request contract before validation so union errors cannot hide
+// the actual rejected field behind a generic "check your details" message.
+export const dojahStartSchema = z.any().transform((body, context) => {
+  const value = body && typeof body === 'object' ? body : {};
+  const schema = 'resume' in value ? dojahResumeSchema :
+    ['firstName', 'lastName', 'dob'].some(key => key in value) ? legacyDojahStartSchema : consentSchema;
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    for (const issue of result.error.issues) context.addIssue(issue);
+    return z.NEVER;
+  }
+  return result.data;
+});
 type Session = { reference: string; houseId: string; userId: string; widgetId: string; mode: string; identityHash: string; state: string; reason: string | null; expiresAt: Date; updatedAt: Date };
 
 @Injectable()
@@ -45,7 +59,7 @@ export class DojahService {
     const houseId = getOwnFashionHouseId(input), config = this.config();
     if (!config.enabled) throw new ServiceUnavailableException("Identity verification is not configured yet. Please contact Owuja support.");
     const resume = 'resume' in input.body;
-    const hash = 'resume' in input.body ? null : identityDigest(input.body.firstName, input.body.lastName, input.body.dob, config.identitySecret);
+    const hash = 'firstName' in input.body ? identityDigest(input.body.firstName, input.body.lastName, input.body.dob, config.identitySecret) : 'provider-collected-v1';
     const session = await this.database.identityClient.$transaction(async tx => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`kyc:${houseId}`},0))::text AS locked`;
       const previous = await tx.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE "houseId"=${houseId} AND mode=${config.mode} AND "widgetId"=${config.widgetId} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
@@ -56,7 +70,7 @@ export class DojahService {
         return old;
       }
       if (old && old.expiresAt > new Date() && old.state !== "failed") {
-        if (old.identityHash !== hash) throw new ConflictException("An identity check is already in progress with different owner details. Contact Owuja support before changing them.");
+        if ('firstName' in input.body && old.identityHash !== hash) throw new ConflictException("An identity check is already in progress with different owner details. Contact Owuja support before changing them.");
         return old;
       }
       const reference = randomUUID(), expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);

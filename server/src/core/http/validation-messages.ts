@@ -13,6 +13,9 @@ function fieldLabel(path: PropertyKey[]): string {
 
 export function validationMessage(issue: ZodIssue): string {
   const label = fieldLabel(issue.path);
+  if (issue.path.at(-1) === 'consent') return 'Consent was not received. Tap Start verification, then Agree and continue.';
+  if (issue.path.at(-1) === 'resume') return 'The resume request is invalid. Reopen verification and try again.';
+  if (issue.code === 'unrecognized_keys') return 'The app sent unsupported request fields. Update the app and try again.';
   if (issue.code === "custom") return issue.message;
   if (issue.code === "invalid_format") {
     if (issue.format === "email") return "Enter a valid email address.";
