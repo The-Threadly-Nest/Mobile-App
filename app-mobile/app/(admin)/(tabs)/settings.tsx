@@ -120,8 +120,8 @@ export default function AdminSettingsScreen() {
             <Text style={[styles.headerTitle, navigationTitleLayout]}>My Profile</Text>
           </View>
 
-          <Text style={styles.balanceLabel}>{estimatedEarnings ? "Estimated seller earnings" : "Seller earnings"}</Text>
-          <Text accessibilityLiveRegion="polite" style={styles.balanceValue}>{received ?? (earningsLoading ? "Loading earnings…" : "Unavailable")}</Text>
+          <Text style={styles.balanceLabel}>Wallet</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.balanceValue}>{received ?? (earningsLoading ? "—" : "Unavailable")}</Text>
 
           <Pressable
             disabled={!withdrawVerified}
@@ -132,7 +132,6 @@ export default function AdminSettingsScreen() {
           >
             <Text style={[styles.withdrawBtnText, { color: "#FFFFFF" }]}>Request withdrawal</Text>
           </Pressable>
-          {!withdrawVerified&&<Text style={{color:'#FFFFFF',fontSize:14,marginTop:8}}>Complete identity verification to request a withdrawal.</Text>}
         </View>
 
         {/* ─── Menu Groups Styled in Tomato like Profile Page ─── */}

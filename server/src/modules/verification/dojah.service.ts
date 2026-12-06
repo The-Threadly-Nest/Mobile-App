@@ -68,11 +68,15 @@ export class DojahService {
       if (old?.state === "verified") throw new ConflictException("This identity check is already complete.");
       if (resume) {
         if (!old || old.expiresAt <= new Date() || old.state !== 'started') throw new ConflictException('This verification cannot be resumed. Please check its current status.');
-        return old;
-      }
-      if (old && old.expiresAt > new Date() && old.state !== "failed") {
-        if ('firstName' in input.body && old.identityHash !== hash) throw new ConflictException("An identity check is already in progress with different owner details. Contact Owuja support before changing them.");
-        return old;
+        // Dojah widget sessions expire on Dojah's side once closed/interrupted; issue a fresh reference instead of reusing an expired session.
+        await tx.$executeRaw`UPDATE seller_kyc_sessions SET state='failed',reason='Verification restarted.',"updatedAt"=now() WHERE reference=${old.reference}`;
+      } else if (old && old.expiresAt > new Date() && old.state !== "failed") {
+        if (old.state === 'started') {
+          await tx.$executeRaw`UPDATE seller_kyc_sessions SET state='failed',reason='Verification restarted.',"updatedAt"=now() WHERE reference=${old.reference}`;
+        } else {
+          if ('firstName' in input.body && old.identityHash !== hash) throw new ConflictException("An identity check is already in progress with different owner details. Contact Owuja support before changing them.");
+          return old;
+        }
       }
       const reference = randomUUID(), expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
       const rows = await tx.$queryRaw<Session[]>`INSERT INTO seller_kyc_sessions (reference,"houseId","userId","widgetId",mode,"identityHash","consentVersion","expiresAt") VALUES (${reference},${houseId},${input.authUserId!},${config.widgetId},${config.mode},${hash},'2026-11-27-v1',${expiresAt}) RETURNING *`;

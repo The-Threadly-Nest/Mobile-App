@@ -3,6 +3,7 @@ import { ActivityIndicator, AppState, Keyboard, Linking, Modal, PermissionsAndro
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { Check, ShieldCheck } from "lucide-react-native";
+import * as WebBrowser from "expo-web-browser";
 import type { WebViewProps } from "react-native-webview";
 import { Text } from "@/shared/components/Typography";
 import { Button } from "@/shared/components/Button";
@@ -78,9 +79,9 @@ export default function IdentityVerificationScreen() {
       if (next.state === 'failed') failureShown.current = next.reason || 'Verification was not completed. Please try again.';
       alertEmitter.emit({
         title: 'Verification status',
-        message: next.reason || (next.state === 'review'
+        message: next.state === 'review'
           ? 'Your verification is under review. We’ll update this page when the result is ready.'
-          : next.state === 'started'
+          : next.reason || (next.state === 'started'
             ? 'Verification is still in progress. No completed result has been received yet.'
             : next.state === 'failed' ? 'Verification was unsuccessful. Please try again.'
             : !next.enabled ? 'Identity verification is currently unavailable.' : 'Your identity verification has not started yet.'),
@@ -105,8 +106,8 @@ export default function IdentityVerificationScreen() {
       const parsed = new URL(session.url);
       if (parsed.protocol !== "https:" || parsed.origin !== new URL(API_BASE_URL).origin || parsed.pathname !== '/api/verification/dojah/browser') throw new Error("The verification link could not be validated.");
       if (sameSession()) {
-        // Browser owns camera permissions. Never load the session in WebView.
-        await Linking.openURL(session.url);
+        // In-app auth browser session (Chrome Custom Tabs / ASWebAuthenticationSession) owns camera permissions and auto-closes on redirect.
+        await WebBrowser.openAuthSessionAsync(session.url, "owuja://identity-verification");
         void refresh();
       }
     } catch (cause) {
@@ -138,8 +139,10 @@ export default function IdentityVerificationScreen() {
   };
   const navigate = (address: string, topFrame = true) => {
     try {
+      if (address.startsWith("owuja://identity-verification")) { close(); return false; }
       const next = new URL(address), origin = new URL(API_BASE_URL);
       if (topFrame && next.origin === origin.origin && next.pathname === "/api/verification/dojah/return") { close(); return false; }
+      if (next.origin === origin.origin && next.pathname === "/api/verification/dojah/browser") return true;
       return next.protocol === "https:" && (next.hostname === "dojah.io" || next.hostname.endsWith(".dojah.io"));
     } catch { return false; }
   };
@@ -154,13 +157,10 @@ export default function IdentityVerificationScreen() {
       <Text style={[styles.headerTitle, navigationTitleLayout]}>Identity verification</Text>
     </View>
     {url && VerificationWebView ? <>
-      <View style={styles.browserAction}>
-        <Button label="Open in browser" variant="accent" onPress={()=>void openInBrowser()}/>
-      </View>
       <VerificationWebView source={{ uri: url }} originWhitelist={["*"]} onShouldStartLoadWithRequest={event => navigate(event.url, event.isTopFrame !== false)}
-        onNavigationStateChange={event => { try { const target = new URL(event.url); if (target.origin === new URL(API_BASE_URL).origin && target.pathname === "/api/verification/dojah/return") close(); } catch {} }}
+        onNavigationStateChange={event => { if (event.url.startsWith("owuja://identity-verification")) { close(); return; } try { const target = new URL(event.url); if (target.origin === new URL(API_BASE_URL).origin && target.pathname === "/api/verification/dojah/return") close(); } catch {} }}
         javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
-        mediaCapturePermissionGrantType="grantIfSameHostElsePrompt" javaScriptCanOpenWindowsAutomatically={false} setSupportMultipleWindows
+        mediaCapturePermissionGrantType="grant" javaScriptCanOpenWindowsAutomatically={false} setSupportMultipleWindows
         onOpenWindow={() => setError("A separate browser window was blocked. Please close verification and contact support if this step cannot continue.")}
         sharedCookiesEnabled={false} cacheEnabled={false} mixedContentMode="never" allowFileAccess={false} allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false}
         startInLoadingState renderLoading={() => <ActivityIndicator color={colors.secondary} />} onError={() => setError("Verification couldn't load. Check your connection, then close and try again.")} style={{ flex: 1, backgroundColor: colors.background }} />
@@ -185,7 +185,7 @@ export default function IdentityVerificationScreen() {
       </View> : null}
       {status && !done ? <View style={[styles.completedState, styles.identityIntro]}>
         <View style={styles.successIcon}><ShieldCheck size={42} color={colors.background} strokeWidth={2}/></View>
-        <Text style={[styles.title, styles.centeredText]}>{resumable ? 'Verification in progress' : 'Complete your verification'}</Text>
+        <Text style={[styles.title, styles.centeredText]}>{status.state === 'review' ? 'Under review' : resumable ? 'Verification in progress' : 'Complete your verification'}</Text>
         {status.state === 'review' ? <Text style={styles.verificationHint}>Your verification is under review.</Text> : null}
       </View> : null}
       {status && !status.enabled ? <Text style={styles.body}>Identity verification is not available yet. Please contact Owuja support.</Text> : null}
