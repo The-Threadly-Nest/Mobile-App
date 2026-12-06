@@ -26,14 +26,15 @@ export function dojahDecision(payload: Record<string, unknown>, expectedIdentity
     const first = text(person.first_name || person.firstname);
     const last = text(person.last_name || person.surname);
     const rawDob = text(person.date_of_birth || person.birthdate || person.dateOfBirth);
-    const dob = /^\d{4}-\d{2}-\d{2}$/.test(rawDob) ? rawDob : /^(\d{2})-(\d{2})-(\d{4})$/.test(rawDob) ? rawDob.replace(/^(\d{2})-(\d{2})-(\d{4})$/, "$3-$2-$1") : "";
+    const normalizedDob = rawDob.replaceAll("/", "-");
+    const dob = /^\d{4}-\d{2}-\d{2}$/.test(normalizedDob) ? normalizedDob : /^(\d{2})-(\d{2})-(\d{4})$/.test(normalizedDob) ? normalizedDob.replace(/^(\d{2})-(\d{2})-(\d{4})$/, "$3-$2-$1") : "";
     // New sessions collect identity directly with the provider. Legacy sessions
     // still require their original owner match. This runs only after signature,
     // session-reference, widget and required-check validation on the server.
     // Nothing from the mobile callback or an uploaded text field is proof.
     const date = new Date(`${dob}T00:00:00Z`);
     const validDob = Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === dob && date < new Date();
-    if (first && last && validDob && (expectedIdentity === 'provider-collected-v1' || identityDigest(first, last, dob, secret) === expectedIdentity)) return { state: "verified", reason: null };
+    if (first && last && (expectedIdentity === 'provider-collected-v1' || (validDob && identityDigest(first, last, dob, secret) === expectedIdentity))) return { state: "verified", reason: null };
   }
-  return { state: "review", reason: "The verified identity could not be matched to the submitted owner details." };
+  return { state: "review", reason: expectedIdentity === 'provider-collected-v1' ? "Your verification is under review." : "The verified identity could not be matched to the submitted owner details." };
 }
