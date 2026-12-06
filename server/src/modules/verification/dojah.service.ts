@@ -86,14 +86,16 @@ export class DojahService {
     url.searchParams.set('reference', session.reference); url.searchParams.set('expires', expires); url.searchParams.set('signature', signature);
     return { reference: session.reference, url: url.toString(), sandbox: config.mode === "sandbox" };
   }
-  async browser(reference: string, expires: string, signature: string) {
+  async browser(reference: string, expires: string, signature: string, statusOnly = false) {
     const config = this.config();
     if (!config.enabled || !/^\d{13}$/.test(expires) || Number(expires) <= Date.now() || !/^[a-f0-9]{64}$/.test(signature)) throw new UnauthorizedException('Verification link expired. Resume verification in Owuja.');
     const expected = createHmac('sha256', config.identitySecret).update(`browser:${reference}:${expires}`).digest();
     if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) throw new UnauthorizedException('Invalid verification link.');
     const rows = await this.database.identityClient.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE reference=${reference} AND mode=${config.mode} AND "widgetId"=${config.widgetId}`;
     const session = rows[0];
-    if (!session || session.expiresAt <= new Date() || session.state !== 'started' || (await this.current(session.houseId, config.mode, config.widgetId))?.reference !== reference) throw new ConflictException('This session is no longer active. Return to Owuja to check its status.');
+    if (!session || session.expiresAt <= new Date() || (await this.current(session.houseId, config.mode, config.widgetId))?.reference !== reference) throw new ConflictException('This session is no longer active. Return to Owuja to check its status.');
+    if (statusOnly) return {state:session.state,sandbox:config.mode === 'sandbox'};
+    if (session.state !== 'started') throw new ConflictException('Return to Owuja to check your verification result.');
     const appId = process.env.DOJAH_APP_ID, publicKey = process.env.DOJAH_PUBLIC_KEY;
     if (!appId || !publicKey) throw new ServiceUnavailableException('Browser verification is not configured.');
     const binding = createHmac('sha256', config.identitySecret).update(`widget:${config.mode}:${config.widgetId}:${reference}`).digest('hex');
