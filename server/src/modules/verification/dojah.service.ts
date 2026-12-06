@@ -96,7 +96,9 @@ export class DojahService {
     if (!session || session.expiresAt <= new Date() || session.state !== 'started' || (await this.current(session.houseId, config.mode, config.widgetId))?.reference !== reference) throw new ConflictException('This session is no longer active. Return to Owuja to check its status.');
     const appId = process.env.DOJAH_APP_ID, publicKey = process.env.DOJAH_PUBLIC_KEY;
     if (!appId || !publicKey) throw new ServiceUnavailableException('Browser verification is not configured.');
-    return {app_id:appId,p_key:publicKey,type:'custom',config:{widget_id:config.widgetId},reference_id:reference};
+    const binding = createHmac('sha256', config.identitySecret).update(`widget:${config.mode}:${config.widgetId}:${reference}`).digest('hex');
+    return {app_id:appId,p_key:publicKey,type:'custom',config:{widget_id:config.widgetId},reference_id:reference,
+      metadata:{owuja_reference:reference,owuja_binding:binding}};
   }
   async webhook(raw: Buffer, signature: string) {
     const config = this.config();
@@ -106,9 +108,18 @@ export class DojahService {
     try { parsed = JSON.parse(raw.toString("utf8")); } catch { throw new BadRequestException("Invalid verification event."); }
     const event = z.object({ reference_id: z.string().uuid(), widget_id: z.literal(config.widgetId), verification_status: z.string() }).passthrough().safeParse(parsed);
     if (!event.success) throw new BadRequestException("Unsupported verification event.");
+    // Some provider deliveries use their own reference. Only server-issued,
+    // signed metadata may associate such a delivery with an Owuja session.
+    let sessionReference = event.data.reference_id;
+    const metadata = z.object({owuja_reference:z.string().uuid(),owuja_binding:z.string().regex(/^[a-f0-9]{64}$/)}).passthrough().safeParse(event.data.metadata);
+    if (metadata.success) {
+      const expected = createHmac('sha256',config.identitySecret).update(`widget:${config.mode}:${config.widgetId}:${metadata.data.owuja_reference}`).digest();
+      if (!timingSafeEqual(expected,Buffer.from(metadata.data.owuja_binding,'hex'))) throw new UnauthorizedException('Invalid verification session binding.');
+      sessionReference = metadata.data.owuja_reference;
+    }
     const payloadHash = createHash("sha256").update(raw).digest("hex");
     return this.database.identityClient.$transaction(async tx => {
-      const sessions = await tx.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE reference=${event.data.reference_id} AND mode=${config.mode} AND "widgetId"=${config.widgetId} FOR UPDATE`;
+      const sessions = await tx.$queryRaw<Session[]>`SELECT * FROM seller_kyc_sessions WHERE reference=${sessionReference} AND mode=${config.mode} AND "widgetId"=${config.widgetId} FOR UPDATE`;
       const session = sessions[0];
       // Another app's event or an unknown reference must never create a seller.
       if (!session) throw new BadRequestException("Unknown verification reference.");
