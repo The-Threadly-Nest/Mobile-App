@@ -2,7 +2,7 @@ import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { DatabaseService } from "../../core/database/database.service";
 import { isReadyOrder } from "../../lib/order-fulfillment";
-import { decimalMoney, moneyUnits } from "./payment-policy";
+import { decimalMoney, moneyUnits, paymentSchedule } from "./payment-policy";
 import { BachsSandboxClient } from "./bachs-client";
 import { verifyCollectedSession, verifyPaymentFeeEvidence } from "./payment-verification";
 import { appLogger } from "../../core/logging";
@@ -26,6 +26,13 @@ export class PaymentJournal {
       // The lock function returns PostgreSQL void, unsupported by Prisma's pg
       // adapter. Cast only the result; preserve the transaction-scoped lock.
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.customerId}, 0))::text AS locked`;
+      // Serialize checkout with seller discounts and reject a stale quoted amount.
+      const current = await tx.$queryRaw<Array<{price:number;items:unknown}>>`SELECT price,items FROM orders WHERE id=${input.orderId} FOR UPDATE`;
+      if(!current[0]) throw new ConflictException('Order no longer exists.');
+      const total=current[0].price+Math.round(current[0].price*0.075);
+      const schedule=paymentSchedule(`${total}.00`,!isReadyOrder(current[0].items));
+      const expected=input.phase==='full'?`${total}.00`:input.phase==='balance'?schedule.balance:schedule.deposit;
+      if(moneyUnits(input.amount)!==moneyUnits(expected)) throw new ConflictException('The order price changed. Refresh the order before paying.');
       const keys = await tx.$queryRaw<Array<{ fingerprint: string }>>`SELECT fingerprint FROM payment_request_keys WHERE "customerId"=${input.customerId} AND key=${input.key}`;
       if (keys[0] && keys[0].fingerprint !== input.fingerprint) throw new ConflictException("This payment key was already used for a different request.");
       const id = randomUUID();

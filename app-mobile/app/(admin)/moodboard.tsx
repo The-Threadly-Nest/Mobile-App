@@ -242,11 +242,14 @@ export default function AdminMoodBoardRedesignScreen() {
                         { opacity: pressed ? 0.85 : 1 },
                       ]}
                     >
+                      <View style={styles.sketchPreview}>
                       {typeof sketch.image === "object" && sketch.image?.uri && sketch.image.uri.includes(".svg") ? (
                         <SvgUri uri={sketch.image.uri} width="100%" height="100%" />
                       ) : (
                         <CachedImage source={sketch.image} style={styles.sketchImage} contentFit="contain" />
                       )}
+                      </View>
+                      <Text style={styles.sketchTitle} numberOfLines={2}>{sketch.title}</Text>
                       {sketch.promotedToCatalog && (
                         <View style={styles.promotedBadge}>
                           <CheckCircle2 size={12} color="#FFFDF9" />
@@ -407,7 +410,6 @@ const styles = StyleSheet.create({
   },
   sketchCard: {
     width: "31.2%",
-    aspectRatio: 0.95,
     borderRadius: 18,
     overflow: "hidden",
     backgroundColor: "#FFFFFF",
@@ -419,6 +421,8 @@ const styles = StyleSheet.create({
     height: "100%",
     resizeMode: "contain",
   },
+  sketchPreview:{width:'100%',aspectRatio:1},
+  sketchTitle:{fontFamily:'InstrumentSans-Medium',fontSize:14,lineHeight:20,color:'#453332',textAlign:'center',marginTop:8,minHeight:40},
   promotedBadge: {
     position: "absolute",
     top: 6,

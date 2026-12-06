@@ -27,6 +27,7 @@ import { formatCurrency, formatShortDate } from "@/shared/utils/formatters";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import { isReadyToWear, readyTrackingStages } from "@/shared/utils/orderFulfillment";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
+import OrderDiscount from '@/shared/components/OrderDiscount';
 
 const STATUS_CONFIG: Record<
   string,
@@ -248,6 +249,7 @@ export default function OrderDetailScreen() {
 
           {readyToWear && nextReadyStatus ? <Text style={{ color: "#000000", fontSize: 13, marginBottom: 14 }}>Next: {nextReadyStatus.label}</Text> : null}
           {!readyToWear ? <Text style={{ color: "#000000", fontSize: 13, lineHeight: 20, marginBottom: 14 }}>The assigned staff member updates custom-fit progress.</Text> : null}
+          {order && !order.isBooking && typeof price === 'number' && !['completed','delivered','cancelled','declined'].includes(currentStatus) ? <View style={{marginBottom:16}}><OrderDiscount orderId={String(order.id || orderId)} subtotal={price} onSaved={()=>void fetchOrderDetail()}/></View>:null}
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Pressable accessibilityRole="button" onPress={advanceReadyOrder} disabled={!readyToWear || !nextReadyStatus || updatingStatus} style={{ flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#453332", alignItems: "center", justifyContent: "center", opacity: !readyToWear || !nextReadyStatus || updatingStatus ? 0.5 : 1 }}>
               <Text style={[{ color: "#FFFFFF", fontFamily: "InstrumentSans-SemiBold", fontSize: 14 }, { color: "#FFFFFF" }]}>{updatingStatus ? "Updating..." : "Update"}</Text>

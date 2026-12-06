@@ -18,6 +18,7 @@ interface StaffMember {
   name: string;
   email: string;
   active: boolean;
+  inactive?: boolean;
   activeOrders: number;
   unreadCount?: number;
 }
@@ -102,6 +103,7 @@ export default function StaffScreen() {
             name: rawName || fallbackName,
             email: st.email,
             active: st.active ?? true,
+            inactive: st.inactive === true,
             activeOrders: typeof st.activeOrders === "number" ? st.activeOrders : 0,
             unreadCount: typeof st.unreadCount === "number" ? st.unreadCount : 0,
           };
@@ -196,7 +198,7 @@ export default function StaffScreen() {
                   </View>
 
                   {/* Unread Badge or Active Status */}
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <View style={{ width:'100%',marginTop:16,flexDirection: "row", flexWrap:'wrap',alignItems: "center", gap: 8 }}>
                     {item.unreadCount && item.unreadCount > 0 ? (
                       <View
                         style={{
@@ -217,10 +219,19 @@ export default function StaffScreen() {
 
                     <View style={[styles.badge, item.active ? styles.badgeActive : styles.badgePending]}>
                       <Text style={[styles.badgeText, item.active ? styles.badgeTextActive : styles.badgeTextPending]}>
-                        {item.active ? "Active" : "Pending"}
+                        {item.active ? "Active" : item.inactive ? "Inactive" : "Pending"}
                       </Text>
                     </View>
-                    {!item.active && <Pressable accessibilityRole="button" accessibilityLabel={`Resend invitation to ${item.name}`} disabled={resending !== null} onPress={event => { event.stopPropagation(); void resendInvitation(item); }} style={{ borderRadius: 999, backgroundColor: "#453332", paddingHorizontal: 12, paddingVertical: 9 }}><Text style={[{ color: "#FFFFFF", fontSize: 12 }, { color: "#FFFFFF" }]}>{resending === item.id ? "Sending…" : "Resend"}</Text></Pressable>}
+                    {(item.active || item.inactive) && <Pressable accessibilityRole="button" disabled={removing !== null} onPress={event=>{
+                      event.stopPropagation();
+                      showConfirm(item.active?'Make staff inactive?':'Reactivate staff?',item.active?'This removes app access without deleting history. Reassign unfinished orders first.':'Restore this staff member’s app access.',{confirmLabel:item.active?'Make inactive':'Reactivate',onConfirm:()=>{void(async()=>{
+                        setRemoving(item.id);
+                        try{await apiFetch(`/api/staff/${item.id}/active`,{method:'PATCH',body:JSON.stringify({active:!item.active}),silent:true});await fetchStaff();}
+                        catch(error){showAlert('Could not update staff',error instanceof Error?error.message:'Please try again.');}
+                        finally{setRemoving(null);}
+                      })();}});
+                    }} style={{minHeight:44,paddingHorizontal:16,justifyContent:'center',borderRadius:36,borderWidth:1,borderColor:'#453332',backgroundColor:'#FFFFFF'}}><Text style={{fontFamily:'InstrumentSans-SemiBold',fontSize:14,lineHeight:20,color:'#453332'}}>{item.active?'Make inactive':'Reactivate'}</Text></Pressable>}
+                    {!item.active && !item.inactive && <Pressable accessibilityRole="button" accessibilityLabel={`Resend invitation to ${item.name}`} disabled={resending !== null} onPress={event => { event.stopPropagation(); void resendInvitation(item); }} style={{ borderRadius: 999, backgroundColor: "#453332", paddingHorizontal: 12, paddingVertical: 9 }}><Text style={[{ color: "#FFFFFF", fontSize: 12 }, { color: "#FFFFFF" }]}>{resending === item.id ? "Sending…" : "Resend"}</Text></Pressable>}
                     <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.name}`} disabled={removing !== null} hitSlop={8} onPress={event => {
                       event.stopPropagation();
                       showConfirm("Remove staff member?", `${item.name} will lose access to your fashion house. Completed order history stays saved. Reassign unfinished orders first.`, {
@@ -360,6 +371,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     marginBottom: 16,
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "flex-start",
     justifyContent: "space-between",
     shadowColor: "#2B2B2B",

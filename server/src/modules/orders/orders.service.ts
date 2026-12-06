@@ -111,6 +111,26 @@ function snapshotImage(snapshot: unknown): string {
 
 @Injectable()
 export class OrdersService {
+  async discount(input: OrdersInput<'discount'>) {
+    const houseId=getOwnFashionHouseId(input), orderId=routeParam(input,'id');
+    return this.database.identityClient.$transaction(async tx=>{
+      const rows=await tx.$queryRaw<Array<{id:string;price:number;status:string}>>`SELECT id,price,status FROM orders WHERE id=${orderId} AND "fashionHouseId"=${houseId} FOR UPDATE`;
+      const order=rows[0];
+      if(!order) return rejectRequest({error:'Order not found.'},404);
+      if(['completed','delivered','cancelled','declined'].includes(order.status)) return rejectRequest({error:'This order can no longer be discounted.'},409);
+      const attempts=await tx.$queryRaw<Array<{id:string}>>`SELECT id FROM payment_attempts WHERE "orderId"=${orderId} LIMIT 1`;
+      const invoice=await tx.invoice.findUnique({where:{orderId}});
+      if(attempts.length || (invoice && invoice.paymentStatus !== 'unpaid')) return rejectRequest({error:'A checkout or payment already exists. Its agreed price cannot be changed.'},409);
+      const prior=await tx.$queryRaw<Array<{amount:number}>>`SELECT amount FROM order_discounts WHERE "orderId"=${orderId}`;
+      if(prior.length) return rejectRequest({error:'A negotiated discount is already saved for this order.'},409);
+      if(input.body.amount>=order.price) return rejectRequest({error:'Discount must be less than the order subtotal.'},400);
+      const price=order.price-input.body.amount, taxAmount=Math.round(price*0.075);
+      await tx.$executeRaw`INSERT INTO order_discounts ("orderId","originalPrice",amount,reason,"appliedBy") VALUES (${orderId},${order.price},${input.body.amount},${input.body.reason},${input.authUserId!})`;
+      await tx.order.update({where:{id:orderId},data:{price}});
+      if(invoice) await tx.invoice.update({where:{orderId},data:{subtotal:price,taxRate:0.075,taxAmount,total:price+taxAmount}});
+      return {originalPrice:order.price,discount:input.body.amount,subtotal:price,taxAmount,total:price+taxAmount};
+    });
+  }
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
 
   async postExistingMeasurements(input: OrdersInput<"postExistingMeasurements">) {

@@ -254,7 +254,7 @@ export default function StaffMoodBoardScreen() {
 
                 {/* Card Title Footer */}
                 <View style={styles.cardFooter}>
-                  <Text style={styles.cardTitle} numberOfLines={1}>
+                  <Text style={styles.cardTitle} numberOfLines={2}>
                     {item.title}
                   </Text>
                 </View>
@@ -383,7 +383,6 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    aspectRatio: 0.95,
     borderRadius: 20,
     backgroundColor: "#FFFFFF",
     overflow: "hidden",
@@ -398,7 +397,7 @@ const styles = StyleSheet.create({
   },
   sketchImage: {
     width: "100%",
-    height: "78%",
+    aspectRatio: 1,
     resizeMode: "cover",
   },
   promotedBadge: {
@@ -430,14 +429,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   cardFooter: {
-    height: "22%",
+    minHeight: 56,
+    paddingVertical: 8,
     backgroundColor: "#FFFFFF",
     justifyContent: "center",
     paddingHorizontal: 10,
   },
   cardTitle: {
     fontFamily: "InstrumentSans-Medium",
-    fontSize: 13,
+    fontSize: 14,
+    lineHeight: 20,
     color: "#453332",
     textAlign: "center",
   },

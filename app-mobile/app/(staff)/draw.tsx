@@ -10,6 +10,7 @@ import { Undo2, RotateCcw, Check, User, Grid, Eraser, Pen, HelpCircle } from "lu
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import { Input } from "@/shared/components/Input";
 import { Button } from "@/shared/components/Button";
+import DrawingColourPicker from '@/shared/components/DrawingColourPicker';
 import FlowMessageCard from "@/shared/components/FlowMessageCard";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { uploadFile } from "@/shared/utils/upload";
@@ -403,6 +404,7 @@ export default function StaffDrawScreen() {
 
         {activePanel === "color" && (
           <View style={[styles.floatPanel, { left: panelLeft }]}>
+            <DrawingColourPicker value={selectedColor} onChange={colour => {setSelectedColor(colour);setActivePanel(null);}}/>
             <View style={styles.floatPanelCol}>
               {COLORS.map((c) => {
                 const isEraser = c === "#FFFDF9";
@@ -706,6 +708,7 @@ export default function StaffDrawScreen() {
           </View>
         </View>
 
+        <DrawingColourPicker value={selectedColor} onChange={setSelectedColor}/>
         <View style={styles.colorPaletteRow}>
           {COLORS.map((c) => {
             const isEraser = c === "#FFFDF9";

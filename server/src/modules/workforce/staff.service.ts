@@ -12,6 +12,19 @@ import { sendStaffInviteEmail } from "../../lib/mailer";
 @Injectable()
 export class StaffService {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) { }
+  async setActive(input: StaffInput<'setActive'>) {
+    const house = await this.getOwnFashionHouse(input.authUserId!);
+    return this.database.identityClient.$transaction(async tx => {
+      const rows = await tx.$queryRaw<Array<{id:string;active:boolean;resetTokenPurpose:string|null}>>`SELECT id,active,"resetTokenPurpose" FROM users WHERE id=${routeParam(input,'staffId')} AND "fashionHouseId"=${house.id} AND role='staff' FOR UPDATE`;
+      const member = rows[0];
+      if (!member) return rejectRequest({error:'Staff member not found.'},404);
+      if (input.body.active && member.resetTokenPurpose !== 'staff_inactive') return rejectRequest({error:'Only inactive staff can be reactivated here. Pending staff must complete their invitation.'},409);
+      if (!input.body.active && !member.active) return rejectRequest({error:'This staff member is already inactive or awaiting activation.'},409);
+      if (!input.body.active && await tx.order.count({where:{staffId:member.id,status:{notIn:['completed','delivered','declined','cancelled']}}})) return rejectRequest({error:'Reassign unfinished orders before making this staff member inactive.'},409);
+      await tx.user.update({where:{id:member.id},data:{active:input.body.active,resetTokenPurpose:input.body.active?null:'staff_inactive',resetTokenHash:null,resetTokenExpiresAt:null,pushToken:null}});
+      return {success:true};
+    });
+  }
 
   async deleteByStaffId(input: StaffInput<"deleteByStaffId">) {
     const house = await this.getOwnFashionHouse(input.authUserId!);
@@ -126,6 +139,7 @@ export class StaffService {
         email: true,
         active: true,
         createdAt: true,
+        resetTokenPurpose: true,
         updatedAt: true,
         _count: {
           select: {
@@ -169,6 +183,7 @@ export class StaffService {
         name: displayName || "Staff Member",
         email: st.email,
         active: st.active,
+        inactive: st.resetTokenPurpose === 'staff_inactive',
         activeOrders: st._count?.delegatedOrders ?? 0,
         createdAt: st.createdAt,
         lastSeenAt: st.updatedAt,
@@ -198,12 +213,12 @@ export class StaffService {
   async postByStaffIdResendActivation(input: StaffInput<"postByStaffIdResendActivation">) {
 
     const fh = await this.getOwnFashionHouse(input.authUserId!);
-    const staffUser = await this.database.client.user.findFirst({ where: { id: routeParam(input, "staffId"), fashionHouseId: fh.id, role: "staff", active: false } });
+    const staffUser = await this.database.client.user.findFirst({ where: { id: routeParam(input, "staffId"), fashionHouseId: fh.id, role: "staff", active: false, resetTokenPurpose: 'staff_temporary_password' } });
     if (!staffUser) return rejectRequest({ error: "Pending staff invitation not found." }, 404);
 
     const temporaryPassword = `Ow9!${randomBytes(18).toString("base64url")}`;
     const resetTokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const updated = await this.database.identityClient.user.updateMany({ where: { id: staffUser.id, fashionHouseId: fh.id, role: "staff", active: false },
+    const updated = await this.database.identityClient.user.updateMany({ where: { id: staffUser.id, fashionHouseId: fh.id, role: "staff", active: false, resetTokenPurpose: 'staff_temporary_password' },
       data: { passwordHash: await hashPassword(temporaryPassword), resetTokenHash: null, resetTokenExpiresAt, resetTokenPurpose: "staff_temporary_password", resetTokenAttempts: 0, resetTokenSentAt: new Date() } });
     if (!updated.count) return rejectRequest({ error: "This staff account has already been activated." }, 409);
 

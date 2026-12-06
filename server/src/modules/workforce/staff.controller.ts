@@ -1,4 +1,4 @@
-import { Controller, HttpCode, Inject, UseGuards, Get, Post, Delete } from "@nestjs/common";
+import { Controller, HttpCode, Inject, UseGuards, Get, Post, Delete, Patch } from "@nestjs/common";
 import { StaffService } from "./staff.service";
 import { RequestInput } from "../../core/http/endpoint-input";
 import { staffInputs, type StaffInput } from "./staff.dto";
@@ -9,6 +9,11 @@ import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guar
 @Controller("api/staff")
 export class StaffController {
   constructor(@Inject(StaffService) private readonly service: StaffService) { }
+  @Patch(':staffId/active')
+  @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
+  @AllowedRoles('admin')
+  @RateLimit('staff-active',20,60000,true)
+  setActive(@RequestInput(staffInputs.setActive) input: StaffInput<'setActive'>) { return this.service.setActive(input); }
 
   @Delete(":staffId")
   @UseGuards(SessionGuard, RolesGuard)

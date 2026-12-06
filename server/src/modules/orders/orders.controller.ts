@@ -9,6 +9,11 @@ import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guar
 @Controller("api/orders")
 export class OrdersController {
   constructor(@Inject(OrdersService) private readonly service: OrdersService) { }
+  @Post(':id/discount')
+  @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
+  @AllowedRoles('admin')
+  @RateLimit('order-discount',10,60000,true)
+  discount(@RequestInput(ordersInputs.discount) input: OrdersInput<'discount'>) { return this.service.discount(input); }
 
   @Post("existing-measurements")
   @UseGuards(SessionGuard, RolesGuard, EndpointRateGuard)
