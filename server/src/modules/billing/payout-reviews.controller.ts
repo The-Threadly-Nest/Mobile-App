@@ -10,7 +10,7 @@ import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guar
 import { Prisma } from "../../generated/prisma/client";
 import { sendPayoutApprovalEmail } from "../../lib/mailer";
 import { isReadyOrder } from "../../lib/order-fulfillment";
-import { decimalMoney, moneyUnits } from "./payment-policy";
+import { decimalMoney, moneyUnits, commissionUnits } from "./payment-policy";
 
 const requestSchema = { params: z.object({ orderId: z.string().uuid() }), body: z.object({ password: z.string().min(1).max(128) }).strict() };
 const confirmSchema = { params: z.object({ orderId: z.string().uuid() }), body: z.object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{6}$/) }).strict() };
@@ -51,7 +51,7 @@ export class PayoutReviewsService {
     const feesKnown = collected.length > 0 && collected.every(p => p.processingFee !== null && p.paymentId !== null);
     const fees = feesKnown ? collected.reduce((sum, p) => sum + moneyUnits(p.processingFee!), 0n) : null;
     const base = Number.isSafeInteger(subtotal) && subtotal > 0 ? moneyUnits(`${subtotal}.00`) : 0n;
-    const commission = (base * 1000n + 5000n) / 10000n;
+    const commission = commissionUnits(base);
     const net = fees === null ? null : base - commission - fees;
     const requests = await tx.$queryRaw<Array<{mode:string;createdAt:Date}>>`SELECT mode,"createdAt" FROM seller_withdrawal_requests WHERE "orderId"=${orderId} AND "houseId"=${order.fashionHouse.id}`;
     const identity = await this.verification(tx, order.fashionHouse.id);

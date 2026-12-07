@@ -411,7 +411,6 @@ export default function AdminProfileEditScreen({
 
                 <View style={styles.paymentSummary}>
                   <Text style={styles.paymentHeading}>How payments work</Text>
-                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Owuja commission</Text><Text style={styles.paymentValue}>10%</Text></View>
                   <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Processing fees</Text><Text style={styles.paymentValue}>Deducted from seller earnings</Text></View>
                   <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Ready-to-wear</Text><Text style={styles.paymentValue}>Full payment</Text></View>
                   <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Custom fit</Text><Text style={styles.paymentValue}>50% deposit; balance at production</Text></View>

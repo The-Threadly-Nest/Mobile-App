@@ -22,14 +22,14 @@ export default function Withdrawals() {
   return <SafeAreaView style={{flex:1,backgroundColor:colors.background}} edges={['top','bottom']}>
     <View style={[navigationHeaderLayout,{paddingHorizontal:20,paddingTop:SCREEN_TOP_SPACING,paddingBottom:8}]}>
       <Pressable accessibilityRole="button" onPress={()=>router.back()} accessibilityLabel="Back" style={navigationBackLayout(20)}><BackArrowIcon color={colors.secondary}/></Pressable>
-      <Text style={[textStyles.titleSemibold,navigationTitleLayout,{color:colors.secondary}]}>Withdrawals</Text>
+      <Text style={[textStyles.titleSemibold,navigationTitleLayout,{color:colors.body}]}>Withdrawals</Text>
     </View>
     <ScrollView contentContainerStyle={{flexGrow:1,paddingHorizontal:24,paddingTop:8,paddingBottom:24,gap:16}} bounces={false} overScrollMode="never" showsVerticalScrollIndicator={false}>
     {!!message&&<Text accessibilityRole="alert" style={{...textStyles.bodyM,color:colors.additionalText}}>{message}</Text>}
     {!data&&!!message&&<Button label="Try again" onPress={()=>setRefreshKey(value=>value+1)}/>}
     {!data&&!message&&<View style={{flexGrow:1,justifyContent:'center'}}><ActivityIndicator color={colors.secondary}/></View>}
-    {data&&!data.verified&&<View style={{gap:12,flexDirection:'row',alignItems:'center',paddingVertical:12,borderBottomWidth:1,borderBottomColor:colors.grey}}><ShieldCheck size={24} color={colors.secondary}/><Text style={{...textStyles.bodyM,color:colors.additionalText,flex:1}}>Verify your identity to request a withdrawal.</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/(admin)/identity-verification')} style={{minHeight:44,justifyContent:'center'}}><Text style={{...textStyles.bodyLSemibold,color:colors.secondary,textDecorationLine:'underline'}}>Verify</Text></Pressable></View>}
-    {data?.rows.map(row=><View key={row.orderId} style={{borderBottomWidth:1,borderBottomColor:colors.grey,paddingVertical:20,gap:12}}>
+    {data&&!data.verified&&<View style={{gap:12,flexDirection:'row',alignItems:'center',paddingVertical:12}}><ShieldCheck size={24} color={colors.secondary}/><Text style={{...textStyles.bodyM,color:colors.additionalText,flex:1}}>Verify your identity to request a withdrawal.</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/(admin)/identity-verification')} style={{minHeight:44,justifyContent:'center'}}><Text style={{...textStyles.bodyLSemibold,color:colors.secondary,textDecorationLine:'underline'}}>Verify</Text></Pressable></View>}
+    {data?.rows.map(row=><View key={row.orderId} style={{paddingVertical:20,gap:12}}>
       <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:8}}>
         <Text style={{...textStyles.bodyLSemibold,color:colors.secondary,flexShrink:1}}>{row.itemName}</Text>
         <Text style={{...textStyles.bodyMMedium,color:colors.secondary}}>{row.requested?(row.state==='approved_held'?'Approved · funds held':'Awaiting review'):row.blockers.length||row.amount===null?'Not ready':'Eligible'}</Text>

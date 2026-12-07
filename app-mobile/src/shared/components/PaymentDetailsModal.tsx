@@ -121,7 +121,7 @@ export function PaymentDetailsModal({ visible, onClose }: { visible: boolean; on
               </View>
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} disabled={busy} onPress={() => setConsent(value => !value)} style={styles.consent}>
                 <View style={[styles.checkbox, consent && styles.checkboxSelected]}>{consent ? <Check size={15} color={colors.background}/> : null}</View>
-                <Text style={[styles.note, { flex: 1 }]}>I agree to create a payout account with Bachs.</Text>
+                <Text style={[styles.note, { flex: 1 }]}>I agree to verify my payout details.</Text>
               </Pressable>
               <Button label="Set up account" disabled={!entityType || !consent || busy} loading={busy} onPress={() => void createAccount()}/>
             </> : <>

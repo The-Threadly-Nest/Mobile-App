@@ -152,7 +152,6 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
                   <div style={{ background: "#f8f7f6", borderRadius: 14, padding: "12px 14px", marginBottom: 14 }}>
                     {[
                       ["Merchandise", money(row.currency, row.subtotal) ?? "—"],
-                      ["Owuja 10%", money(row.currency, row.commission) ?? "—"],
                       ["Processing fees", money(row.currency, row.processingFees) ?? "Awaiting actual fees"],
                       ["Seller earnings", money(row.currency, row.sellerEarnings) ?? "Pending"],
                     ].map(([label, value]) => (

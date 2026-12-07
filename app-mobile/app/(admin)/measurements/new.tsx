@@ -12,6 +12,7 @@ import { useAudioRecorder, AudioModule, setAudioModeAsync } from "expo-audio";
 import { VOICE_RECORDING_OPTIONS, voiceAttachment } from "@/shared/utils/voiceRecording";
 import { apiFetch } from "@/shared/utils/apiClient";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
+import { colors, radii, textStyles } from "@/shared/utils/designTokens";
 
 function RecordVoiceIcon({ color = "#453332" }: { color?: string }) {
   return (
@@ -172,9 +173,67 @@ export default function NewMeasurementScreen() {
   };
 
   const audioRecorder = useAudioRecorder(VOICE_RECORDING_OPTIONS);
+  const [voiceUploading, setVoiceUploading] = useState(false);
+  const [retryAudioUri, setRetryAudioUri] = useState<string | null>(null);
+  const audioAction = React.useRef(false);
+  const uploadVoice = async (uri: string) => {
+    setVoiceUploading(true);
+    try {
+        // Build multipart/form-data so the server receives the raw audio buffer
+        const formData = new FormData();
+        const attachment = voiceAttachment("measurement");
+        if (Platform.OS === "web") {
+          const response = await fetch(uri);
+          formData.append("audio", await response.blob(), attachment.filename);
+        } else formData.append("audio", {
+          uri,
+          name: attachment.filename,
+          type: attachment.contentType,
+        } as any);
+
+        let res: { success: boolean; transcript: string; measurements: Record<string, string> } | null = null;
+        let fetchError: unknown = null;
+
+        try {
+          res = await apiFetch<{ success: boolean; transcript: string; measurements: Record<string, string> }>(
+            "/api/measurements/parse-voice",
+            {
+              method: "POST",
+              body: formData,
+              silent: true,
+              timeoutMs: 90_000,
+              retryCount: 0,
+            }
+          );
+        } catch (err) {
+          fetchError = err;
+        }
+
+        if (fetchError) {
+          setRetryAudioUri(uri);
+          showAlert("Upload Failed", (fetchError as any)?.message ?? "Network error — please check your connection.");
+          return;
+        } else if (res && res.measurements && Object.keys(res.measurements).length > 0) {
+          setValues((prev) => ({ ...prev, ...res!.measurements }));
+          const summary = Object.entries(res.measurements)
+            .map(([k, v]) => `${k.charAt(0).toUpperCase() + k.slice(1)}: ${v}`)
+            .join(", ");
+          setVoiceTranscript(summary);
+        } else {
+          setVoiceTranscript("Audio processed — no measurements detected. Fill values below.");
+        }
+
+        setRetryAudioUri(null);
+        setEntryMethod("manual");
+    } catch (error) { setRetryAudioUri(uri); showAlert('Audio processing failed', (error as Error).message || 'Please retry.'); }
+    finally { setVoiceUploading(false); }
+  };
 
   const handleToggleVoiceRecord = async () => {
+    if (audioAction.current || voiceUploading) return;
+    audioAction.current = true;
     try {
+      if (retryAudioUri && !isRecording) { await uploadVoice(retryAudioUri); return; }
       if (!isRecording) {
         const permission = await AudioModule.requestRecordingPermissionsAsync();
         if (!permission.granted) {
@@ -204,58 +263,16 @@ export default function NewMeasurementScreen() {
           return;
         }
 
-        // Build multipart/form-data so the server receives the raw audio buffer
-        const formData = new FormData();
-        const attachment = voiceAttachment("measurement");
-        formData.append("audio", {
-          uri,
-          name: attachment.filename,
-          type: attachment.contentType,
-        } as any);
-
-        console.log("[Voice] Uploading audio to /api/measurements/parse-voice …");
-
-        let res: { success: boolean; transcript: string; measurements: Record<string, string> } | null = null;
-        let fetchError: unknown = null;
-
-        try {
-          res = await apiFetch<{ success: boolean; transcript: string; measurements: Record<string, string> }>(
-            "/api/measurements/parse-voice",
-            {
-              method: "POST",
-              body: formData,
-              silent: true,
-            }
-          );
-          console.log("[Voice] Server response:", JSON.stringify(res));
-        } catch (err) {
-          fetchError = err;
-          console.log("[Voice] Upload error:", err);
-        }
-
-        if (fetchError) {
-          showAlert("Upload Failed", (fetchError as any)?.message ?? "Network error — please check your connection.");
-        } else if (res && res.measurements && Object.keys(res.measurements).length > 0) {
-          setValues((prev) => ({ ...prev, ...res!.measurements }));
-          const summary = Object.entries(res.measurements)
-            .map(([k, v]) => `${k.charAt(0).toUpperCase() + k.slice(1)}: ${v}`)
-            .join(", ");
-          setVoiceTranscript(summary);
-        } else {
-          setVoiceTranscript("Audio processed — no measurements detected. Fill values below.");
-        }
-
-        setEntryMethod("manual");
+        await uploadVoice(uri);
       }
     } catch (err) {
-      console.log("[Voice] Unexpected error:", err);
       showAlert("Recording Error", (err as any)?.message ?? "An unexpected error occurred.");
       setIsRecording(false);
-    }
+    } finally { audioAction.current = false; }
   };
 
   const handleSave = async () => {
-    if (saving || loadingMeasurements || measurementLoadError) return;
+    if (saving || isRecording || voiceUploading || loadingMeasurements || measurementLoadError) return;
     if (!customerName.trim()) {
       showAlert("Missing Name", "Please enter the customer's name before saving.");
       return;
@@ -369,6 +386,8 @@ export default function NewMeasurementScreen() {
             <Text style={styles.sectionLabel}>Entry Method</Text>
             <View style={styles.segmentContainer}>
               <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ checked: entryMethod === "manual" }}
                 onPress={() => setEntryMethod("manual")}
                 style={({ pressed }) => [
                   styles.segmentBtn,
@@ -376,17 +395,22 @@ export default function NewMeasurementScreen() {
                   { opacity: pressed ? 0.85 : 1 },
                 ]}
               >
+                <View style={[styles.segmentRadio, entryMethod === "manual" && styles.segmentRadioActive]}>
+                  {entryMethod === "manual" ? <View style={styles.segmentRadioDot}/> : null}
+                </View>
                 <Text
-                  style={[[
+                  style={[
                     styles.segmentText,
                     entryMethod === "manual" ? styles.segmentTextActive : styles.segmentTextInactive,
-                  ], { color: "#000000" }]}
+                  ]}
                 >
                   Manual
                 </Text>
               </Pressable>
 
               <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ checked: entryMethod === "voice" }}
                 onPress={() => setEntryMethod("voice")}
                 style={({ pressed }) => [
                   styles.segmentBtn,
@@ -394,11 +418,14 @@ export default function NewMeasurementScreen() {
                   { opacity: pressed ? 0.85 : 1 },
                 ]}
               >
+                <View style={[styles.segmentRadio, entryMethod === "voice" && styles.segmentRadioActive]}>
+                  {entryMethod === "voice" ? <View style={styles.segmentRadioDot}/> : null}
+                </View>
                 <Text
-                  style={[[
+                  style={[
                     styles.segmentText,
                     entryMethod === "voice" ? styles.segmentTextActive : styles.segmentTextInactive,
-                  ], { color: "#000000" }]}
+                  ]}
                 >
                   Voice
                 </Text>
@@ -410,6 +437,8 @@ export default function NewMeasurementScreen() {
           {entryMethod === "voice" ? (
             <Pressable
               onPress={handleToggleVoiceRecord}
+              disabled={voiceUploading}
+              accessibilityRole="button"
               style={({ pressed }) => [
                 styles.voiceRecordPill,
                 isRecording && styles.voiceRecordPillActive,
@@ -425,7 +454,7 @@ export default function NewMeasurementScreen() {
                   isRecording && styles.voiceRecordTextActive,
                 ], { color: "#000000" }]}
               >
-                {isRecording ? "Recording... (Tap to stop)" : "Record"}
+                {voiceUploading ? "Processing audio…" : retryAudioUri ? "Retry audio upload" : isRecording ? "Recording... (Tap to stop)" : "Record"}
               </Text>
             </Pressable>
           ) : (
@@ -524,7 +553,7 @@ export default function NewMeasurementScreen() {
         <View style={[styles.saveBtnWrapper, isLandscape && { paddingTop: 6, paddingBottom: 10 }]}>
           <Pressable
             onPress={handleSave}
-            disabled={saving || loadingMeasurements || Boolean(measurementLoadError)}
+            disabled={saving || isRecording || voiceUploading || loadingMeasurements || Boolean(measurementLoadError)}
             style={({ pressed }) => [
               styles.saveBtn,
               isLandscape && { height: 44, borderRadius: 22 },
@@ -599,35 +628,42 @@ const styles = StyleSheet.create({
   },
   segmentContainer: {
     flexDirection: "row",
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: "#FFFFFF",
-    padding: 4,
+    minHeight: 56,
+    gap: 12,
     alignItems: "center",
   },
   segmentBtn: {
     flex: 1,
-    height: "100%",
-    borderRadius: 36,
+    minHeight: 56,
+    borderRadius: radii.button,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
   },
   segmentBtnActive: {
-    backgroundColor: "#F96951",
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   segmentBtnInactive: {
-    backgroundColor: "transparent",
+    backgroundColor: colors.background,
+    borderColor: colors.grey,
   },
   segmentText: {
-    fontFamily: "InstrumentSans-SemiBold",
-    fontSize: 15,
+    ...textStyles.bodyLSemibold,
   },
   segmentTextActive: {
-    color: "#000000",
+    color: colors.background,
   },
   segmentTextInactive: {
-    color: "#000000",
+    color: colors.secondary,
   },
+  segmentRadio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.secondary, alignItems: "center", justifyContent: "center" },
+  segmentRadioActive: { borderColor: colors.background },
+  segmentRadioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.background },
   badgeText: {
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 12,

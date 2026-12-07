@@ -1,14 +1,16 @@
 import React, { useState } from "react";
-import { View, Pressable, ScrollView, useWindowDimensions } from "react-native";
+import { View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import { Text } from "@/shared/components/Typography";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import { KeyboardAwareScrollView } from "@/shared/components/KeyboardAwareScrollView";
-import { Headline, Subtext } from "@/shared/components/Headline";
 import { Button } from "@/shared/components/Button";
 import { Input } from "@/shared/components/Input";
 import { apiFetch } from "@/shared/utils/apiClient";
+import { colors, textStyles } from "@/shared/utils/designTokens";
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
+import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 
 export default function ForgotPasswordScreen() {
   const { width, height } = useWindowDimensions();
@@ -48,31 +50,41 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
       <KeyboardAwareScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
-          { flexGrow: 1, paddingHorizontal: 24, justifyContent: "center", paddingTop: 32, paddingBottom: 32 },
+          styles.content,
           isLandscape && { maxWidth: 620, alignSelf: "center", width: "100%" },
         ]}
       >
-        <Pressable onPress={handleBack} style={[{ marginBottom: 24, width: 44, height: 44, justifyContent: "center" , alignItems: "center", marginRight: 0, }, { width: 24, minWidth: 24, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -1.5, marginRight: 0, padding: 0 }]} hitSlop={10}>
-          <BackArrowIcon size={24} color="#453332" />
-        </Pressable>
+        <View style={[navigationHeaderLayout, styles.header]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={handleBack} style={navigationBackLayout(24)} hitSlop={10}>
+            <BackArrowIcon size={24} color={colors.secondary} />
+          </Pressable>
+          <Text accessibilityRole="header" style={[styles.title, navigationTitleLayout]}>Reset password</Text>
+        </View>
+        <Text style={styles.description}>Enter your email and we'll send you a 4-digit reset PIN.</Text>
 
-        <Headline className="text-2xl mb-2">Reset your password</Headline>
-        <Subtext className="text-sm mb-6">Enter your email and we'll send you a 4-digit reset PIN.</Subtext>
+        <Input variant="outlined" label="Email address" keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} />
 
-        <Input placeholder="Email address" keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} />
+        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
 
-        {error ? <Text className="font-body text-tomato text-xs mb-4">{error}</Text> : null}
-
-        <View style={{ marginTop: 12 }}>
+        <View>
           <Button label="Send Reset PIN" onPress={handleSubmit} loading={loading} disabled={!email} />
         </View>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 32 },
+  header: { marginBottom: 24 },
+  title: { ...textStyles.titleSemibold, color: colors.secondary, flex: 1 },
+  description: { ...textStyles.bodyL, color: colors.additionalText, marginBottom: 24 },
+  error: { ...textStyles.bodyM, color: colors.additionalText, marginBottom: 16 },
+});

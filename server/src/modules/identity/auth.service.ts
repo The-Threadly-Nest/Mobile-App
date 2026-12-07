@@ -174,7 +174,18 @@ export class AuthService {
       data: { resetTokenHash: hashResetToken(code), resetTokenExpiresAt: new Date(now.getTime() + 600_000),
         resetTokenPurpose: "password_reset", resetTokenAttempts: 0, resetTokenSentAt: now },
     });
-    if (sent.count) await sendPasswordResetEmail(email, code).catch((error) => logFailure("The password reset email could not be sent.", error));
+    if (sent.count) {
+      try { await sendPasswordResetEmail(email, code); }
+      catch (error) {
+        logFailure("The password reset email could not be sent. Check Resend delivery logs and sender configuration.", error);
+        // Do not throttle retries for a code that was never delivered, and do not
+        // clear a newer request. Keep the public response account-neutral.
+        await this.database.identityClient.user.updateMany({
+          where: { id: user.id, resetTokenHash: hashResetToken(code) },
+          data: { resetTokenHash: null, resetTokenExpiresAt: null, resetTokenPurpose: null, resetTokenSentAt: null },
+        });
+      }
+    }
     return { message };
   }
 

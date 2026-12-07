@@ -119,7 +119,7 @@ export default function CustomerOrdersScreen() {
             <Text
               className={`font-body-medium text-[13px] ${activeTab === "active" ? "text-white" : "text-[#4A403B]"
                 }`}
-             style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>
+             style={{ color: activeTab === 'active' ? '#FFFFFF' : '#453332' }}>
               Active ({activeOrders.length})
             </Text>
           </Pressable>
@@ -133,12 +133,12 @@ export default function CustomerOrdersScreen() {
             <Text
               className={`font-body-medium text-[13px] ${activeTab === "completed" ? "text-white" : "text-[#4A403B]"
                 }`}
-             style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>
+             style={{ color: activeTab === 'completed' ? '#FFFFFF' : '#453332' }}>
               Completed ({completedOrders.length})
             </Text>
           </Pressable>
 
-          {declinedOrders.length > 0 && (
+          {(
             <Pressable
               onPress={() => setActiveTab("declined")}
               className={`flex-1 h-[44px] rounded-full items-center justify-center ${activeTab === "declined" ? "bg-tomato" : "bg-white"
@@ -148,7 +148,7 @@ export default function CustomerOrdersScreen() {
               <Text
                 className={`font-body-medium text-[13px] ${activeTab === "declined" ? "text-white" : "text-[#4A403B]"
                   }`}
-               style={[{ color: "#000000" }, { color: "#FFFFFF" }]}>
+               style={{ color: activeTab === 'declined' ? '#FFFFFF' : '#453332' }}>
                 Declined ({declinedOrders.length})
               </Text>
             </Pressable>

@@ -117,6 +117,8 @@ export class OrdersService {
       const rows=await tx.$queryRaw<Array<{id:string;price:number;status:string}>>`SELECT id,price,status FROM orders WHERE id=${orderId} AND "fashionHouseId"=${houseId} FOR UPDATE`;
       const order=rows[0];
       if(!order) return rejectRequest({error:'Order not found.'},404);
+      const details = await tx.order.findUnique({where:{id:orderId},select:{items:true}});
+      if(isReadyOrder(details?.items)) return rejectRequest({error:'Negotiated discounts are only available for custom-fit orders.'},400);
       if(['completed','delivered','cancelled','declined'].includes(order.status)) return rejectRequest({error:'This order can no longer be discounted.'},409);
       const attempts=await tx.$queryRaw<Array<{id:string}>>`SELECT id FROM payment_attempts WHERE "orderId"=${orderId} LIMIT 1`;
       const invoice=await tx.invoice.findUnique({where:{orderId}});

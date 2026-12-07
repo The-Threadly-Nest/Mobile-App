@@ -14,6 +14,7 @@ import { apiFetchCollectionPage, getCachedResponse, ApiError } from "../utils/ap
 import { formatCurrency } from "../utils/formatters";
 import { filterCatalogItems } from "../utils/catalogFilters";
 import { getConnectionStatus, subscribeConnectionStatus } from "../services/connectionStatus";
+import { colors, radii, textStyles } from "../utils/designTokens";
 
 type Item = { id: string; name: string; imageUrl?: string; image?: string; brandLogoUrl?: string; location?: string; priceFrom?: number | null; category?: string; fulfillmentType?: string; fashionHouse?: { shopName: string } };
 export default function DiscoveryPage({ kind }: { kind: "marketplace" | "houses" }) {
@@ -55,7 +56,7 @@ export default function DiscoveryPage({ kind }: { kind: "marketplace" | "houses"
   return <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
     <View style={[styles.header, navigationHeaderLayout]}><Pressable accessibilityLabel="Back" accessibilityRole="button" hitSlop={10} onPress={() => router.back()} style={({ pressed }) => [navigationBackLayout(20), { opacity: pressed ? 0.7 : 1 }]}><BackArrowIcon size={24} color="#453332" /></Pressable><Text style={[styles.title, navigationTitleLayout]}>{houses ? "Fashion houses" : "Marketplace"}</Text></View>
     <View style={styles.searchRow}>
-      <TextInput accessibilityLabel={houses ? "Search fashion houses or cities" : "Search clothes or designers"} placeholder={houses ? "Name or city" : "Clothes, style or designer"} value={input} onChangeText={setInput} returnKeyType="search" onSubmitEditing={() => setQuery(input.trim())} style={styles.searchInput} />
+      <TextInput accessibilityLabel={houses ? "Search fashion houses or cities" : "Search clothes or designers"} placeholder={houses ? "Name or city" : "Clothes, style or designer"} placeholderTextColor={houses ? colors.additionalText : undefined} value={input} onChangeText={setInput} returnKeyType="search" onSubmitEditing={() => setQuery(input.trim())} style={[styles.searchInput, houses && styles.houseSearchInput]} />
       <Pressable accessibilityLabel="Search" onPress={() => setQuery(input.trim())} style={styles.primaryIcon}><Search size={20} color="#FFFDF9" /></Pressable>
       {!houses ? <Pressable accessibilityLabel="Filter marketplace" onPress={() => setFilters(true)} style={styles.primaryIcon}><SlidersHorizontal size={20} color="#FFFDF9" /></Pressable> : null}
     </View>
@@ -81,6 +82,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 36, height: 36, alignItems: "flex-start", justifyContent: "center" },
   searchRow: { flexDirection: "row", gap: 8, paddingHorizontal: 20, marginBottom: 18 },
   searchInput: { flex: 1, backgroundColor: "#FFFFFF", borderRadius: 36, paddingHorizontal: 16, color: "#000000", minHeight: 48 },
+  houseSearchInput: { ...textStyles.bodyL, borderWidth: 1, borderColor: colors.grey, borderRadius: radii.search, backgroundColor: colors.background, color: colors.body },
   primaryIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#F96951", justifyContent: "center", alignItems: "center" },
   list: { paddingHorizontal: 16, paddingBottom: 40 }, columns: { justifyContent: "space-between", gap: 14 },
   card: { flex: 1, maxWidth: "48%", marginBottom: 24 },

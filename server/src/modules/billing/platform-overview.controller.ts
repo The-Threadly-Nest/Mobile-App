@@ -4,7 +4,7 @@ import { SessionGuard, PlatformAdminGuard } from "../../core/auth/access.guards"
 import { DatabaseService } from "../../core/database/database.service";
 import { RequestInput, type ValidatedInput } from "../../core/http/endpoint-input";
 import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guard";
-import { decimalMoney, moneyUnits } from "./payment-policy";
+import { decimalMoney, moneyUnits, commissionUnits } from "./payment-policy";
 import { isReadyOrder } from "../../lib/order-fulfillment";
 
 const schema = { query: z.object({ days: z.enum(["30", "90", "180"]).default("30"), orderPage: z.coerce.number().int().min(1).max(100000).default(1) }) };
@@ -43,7 +43,7 @@ export class PlatformOverviewController {
       // Match that quote exactly; do not infer totals for unpriced custom orders.
       const expected = order.total !== null ? moneyUnits(order.total) : isReadyOrder(order.items) ? moneyUnits(`${Number(order.subtotal) + Math.round(Number(order.subtotal) * .075)}.00`) : null;
       if (order.valid && expected !== null && moneyUnits(order.paid) === expected && order.fees !== null) {
-        const subtotal = moneyUnits(order.subtotal), commission = (subtotal * 1000n + 5000n) / 10000n;
+        const subtotal = moneyUnits(order.subtotal), commission = commissionUnits(subtotal);
         const net = subtotal - commission - moneyUnits(order.fees);
         if (net > 0n) { share.commission += commission; share.seller += net; share.calculated++; share.estimated ||= order.estimated; } else share.pending++;
       } else share.pending++;

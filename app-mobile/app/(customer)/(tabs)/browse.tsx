@@ -210,7 +210,7 @@ export default function BrowseScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Notifications, ${activityCount} unread messages`}
-            onPress={() => router.push({ pathname: "/(customer)/messages", params: { tab: "notifications" } })}
+            onPress={() => router.push('/admin-notifications')}
             style={({ pressed }) => [
               styles.bellButton,
               { opacity: pressed ? 0.75 : 1 },

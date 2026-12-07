@@ -1,7 +1,8 @@
 // Money calculations use integer hundredths internally. Bachs receives decimal
 // strings, never minor-unit integers. No live credentials or I/O in this module.
 export type PaymentCurrency = "NGN" | "USD";
-export const OWUJA_COMMISSION_BPS = 1000;
+export const OWUJA_COMMISSION_BPS = 0;
+export const commissionUnits = (subtotal: bigint) => (subtotal * BigInt(OWUJA_COMMISSION_BPS) + 5000n) / 10000n;
 // Published Bachs NGN checkout rates. Estimates only, never payout evidence.
 // Round per collected charge (including VAT), then apply the transfer cap.
 export function estimatedNgnFee(amount: string, method: string): string | null {
@@ -46,7 +47,7 @@ export function releaseBreakdown(input: {
   const fees = moneyUnits(input.actualProcessingFees);
   if (subtotal <= 0n) throw new Error("A positive merchandise subtotal is required.");
   // Commission is on merchandise, not VAT. Tax remains separately accounted for.
-  const commission = (subtotal * BigInt(OWUJA_COMMISSION_BPS) + 5000n) / 10000n;
+  const commission = commissionUnits(subtotal);
   const seller = subtotal - commission - fees;
   if (seller <= 0n) throw new Error("Fees exceed the seller's payable earnings. Manual review required.");
   return { commission: decimalMoney(commission), processingFees: decimalMoney(fees), sellerEarnings: decimalMoney(seller) };

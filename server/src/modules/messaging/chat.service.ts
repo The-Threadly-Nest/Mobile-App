@@ -455,6 +455,8 @@ export class ChatService {
       let providerResponse: EnhancedGenerateContentResponse | undefined;
 
       try {
+        // A slot button is an explicit booking confirmation, not an AI decision.
+        if (!availableSlotId) {
         const model = getModel();
         const chat = model.startChat({
           history: truncatedHistory.map((t: ChatTurn) => ({ role: t.role, parts: [{ text: t.text }] })),
@@ -463,6 +465,7 @@ export class ChatService {
 
         const result = await chat.sendMessage(message);
         providerResponse = result.response;
+        }
       } catch (error) {
         logFailure("The booking assistant could not reach its provider. A fallback response will be used.", error);
         replyText = "The booking assistant is temporarily unavailable. Please try again, or choose Talk to Admin for help.";
@@ -470,9 +473,11 @@ export class ChatService {
 
       // Only provider failures use the fallback. Booking and database failures
       // must reach the exception filter instead of looking like a successful reply.
-      if (providerResponse) {
+      if (providerResponse || availableSlotId) {
         const response = providerResponse;
-        const functionCall = response.functionCalls()?.[0];
+        const functionCall = availableSlotId
+          ? {name:"create_booking",args:{styleNotes:targetGarment || "Measurement appointment",isFirstTime:true}}
+          : response?.functionCalls()?.[0];
 
         if (functionCall?.name === "create_booking") {
           const args = functionCall.args as { styleNotes: string; preferredDate: string; preferredTime: string; isFirstTime?: boolean };
@@ -611,7 +616,7 @@ export class ChatService {
           return { type: "escalated", conversationState: escalation.status, escalationId: escalation.id, reason: args.reason, reply: escReply };
         }
 
-        replyText = response.text() || "";
+        replyText = response?.text() || "";
       }
 
       // Clean up response formatting

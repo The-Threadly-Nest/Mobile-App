@@ -72,7 +72,7 @@ export class PaymentsService {
     return {
       orderId: order.id, status: order.status, currency: invoice.currency, total: `${invoice.total}.00`,
       ...paymentSchedule(`${invoice.total}.00`, customFit), customFit,
-      commissionPercent: 10, processingFeesPaidBy: "seller",
+      commissionPercent: 0, processingFeesPaidBy: "seller",
       // Informational only. Do not enable a Pay button from this quote, or infer
       // remaining payable from the legacy invoice's unpaid/paid flag.
       checkoutEnabled: false, releaseEnabled: false,

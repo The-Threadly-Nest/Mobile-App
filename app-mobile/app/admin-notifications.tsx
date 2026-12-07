@@ -8,6 +8,7 @@ import { Text } from "@/shared/components/Typography";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import { apiFetch } from "@/shared/utils/apiClient";
+import { useAuthStore } from '@/stores/useAuthStore';
 
 type MessageThread = {
   customerId: string;
@@ -15,18 +16,23 @@ type MessageThread = {
   latestMessage?: string;
   latestAt?: string | null;
   unreadCount: number;
+  fashionHouseId?: string;
+  fashionHouseName?: string;
 };
 
 export default function AdminNotificationsScreen() {
+  const role = useAuthStore(state => state.role);
+  const token = useAuthStore(state => state.token);
+  const customer = role === 'customer';
   const [tab, setTab] = useState<"notifications" | "messages">("notifications");
   const [threads, setThreads] = useState<MessageThread[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (tab !== "messages") return;
     let active = true;
     setLoading(true);
-    apiFetch<MessageThread[]>("/api/direct-messages/threads", { silent: true })
+    setThreads([]);
+    apiFetch<MessageThread[]>(customer ? '/api/direct-messages/my-threads' : '/api/direct-messages/threads', { silent: true })
       .then((data) => {
         if (active && Array.isArray(data)) setThreads(data);
       })
@@ -39,7 +45,13 @@ export default function AdminNotificationsScreen() {
     return () => {
       active = false;
     };
-  }, [tab]);
+  }, [tab, customer, token]);
+
+  const openChat = (item: MessageThread) => {
+    if (customer && item.fashionHouseId) router.push({pathname:'/(customer)/direct-chat/[fashionHouseId]',params:{fashionHouseId:item.fashionHouseId,fashionHouseName:item.fashionHouseName || 'Fashion house'}});
+    else if (!customer && item.customerId) router.push({pathname:'/admin-messages',params:{customerId:item.customerId,customerName:item.customerName,openChat:String(Date.now())}});
+  };
+  const visibleThreads = tab === 'notifications' ? threads.filter(item => item.unreadCount > 0) : threads;
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
@@ -49,7 +61,7 @@ export default function AdminNotificationsScreen() {
           accessibilityLabel="Back"
           hitSlop={10}
           style={({ pressed }) => [navigationBackLayout(22), { opacity: pressed ? 0.7 : 1 }]}
-          onPress={() => router.canGoBack() ? router.back() : router.replace("/(admin)/dashboard")}
+          onPress={() => router.canGoBack() ? router.back() : router.replace(customer ? '/(customer)/(tabs)/browse' : '/(admin)/dashboard')}
         >
           <BackArrowIcon />
         </Pressable>
@@ -72,7 +84,7 @@ export default function AdminNotificationsScreen() {
         </Pressable>
       </View>
 
-      {tab === "notifications" ? (
+      {tab === "notifications" && !loading && visibleThreads.length === 0 ? (
         <View style={styles.empty}>
           <Bell size={32} color="#2B2B2B" strokeWidth={2} />
           <Text style={styles.emptyTitle}>You're all caught up</Text>
@@ -82,20 +94,20 @@ export default function AdminNotificationsScreen() {
         <View style={styles.empty}><ActivityIndicator color="#453332" /></View>
       ) : (
         <FlatList
-          data={threads}
-          keyExtractor={(item) => item.customerId}
+          data={visibleThreads}
+          keyExtractor={(item) => customer ? item.fashionHouseId! : item.customerId}
           contentContainerStyle={[styles.messageList, threads.length === 0 && styles.emptyList]}
           renderItem={({ item }) => (
-            <View style={styles.messageRow}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Open chat with ${customer ? item.fashionHouseName : item.customerName}`} onPress={() => openChat(item)} style={styles.messageRow}>
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{item.customerName?.charAt(0).toUpperCase() || "C"}</Text>
+                <Text style={styles.avatarText}>{(customer ? item.fashionHouseName : item.customerName)?.charAt(0).toUpperCase() || 'C'}</Text>
               </View>
               <View style={styles.messageContent}>
-                <Text style={styles.messageName}>{item.customerName || "Customer"}</Text>
+                <Text style={styles.messageName}>{customer ? item.fashionHouseName || 'Fashion house' : item.customerName || 'Customer'}</Text>
                 <Text style={styles.messagePreview} numberOfLines={1}>{item.latestMessage || "No messages yet"}</Text>
               </View>
               {item.unreadCount > 0 ? <View style={styles.badge}><Text style={styles.badgeText}>{item.unreadCount}</Text></View> : null}
-            </View>
+            </Pressable>
           )}
           ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>No messages yet</Text><Text style={styles.emptyText}>Messages from customers appear here.</Text></View>}
         />

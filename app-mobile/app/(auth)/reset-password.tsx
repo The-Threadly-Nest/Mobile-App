@@ -1,14 +1,17 @@
 import React, { useState } from "react";
-import { View, Pressable } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/shared/components/Typography";
 import { router, useLocalSearchParams } from "expo-router";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import { KeyboardAwareScrollView } from "@/shared/components/KeyboardAwareScrollView";
-import { Headline, Subtext } from "@/shared/components/Headline";
 import { Button } from "@/shared/components/Button";
 import { Input } from "@/shared/components/Input";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { apiFetch } from "@/shared/utils/apiClient";
+import { colors, textStyles } from "@/shared/utils/designTokens";
+import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
+import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 
 export default function ResetPasswordScreen() {
   const { token, email, firstTimeStaff } = useLocalSearchParams<{ token: string; email: string; firstTimeStaff?: string }>();
@@ -84,28 +87,30 @@ export default function ResetPasswordScreen() {
 
   if (success) {
     return (
-      <View className="flex-1 bg-white items-center justify-center px-8">
-        <Headline className="text-xl mb-2 text-center">Password updated</Headline>
-        <Subtext className="text-center mb-8">You can now log in with your new password.</Subtext>
+      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <View style={styles.success}>
+        <Text accessibilityRole="header" style={[styles.title, styles.centered]}>Password updated</Text>
+        <Text style={[styles.description, styles.centered]}>You can now log in with your new password.</Text>
         <Button label="Go to Login" onPress={() => router.replace("/(auth)/login")} />
       </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <KeyboardAwareScrollView style={{ flex: 1, backgroundColor: "#FFFFFF" }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingVertical: 80, justifyContent: "center" }}>
-      <Pressable onPress={handleBack} className="absolute top-14 left-6 w-11 h-11 mr-0" hitSlop={10}>
-        <BackArrowIcon size={24} color="#453332" />
-      </Pressable>
-
-      <Headline className="text-2xl mb-1">
-        {isFirstTimeStaff ? "Set your password" : "Set a new password"}
-      </Headline>
-      <Subtext className="text-sm mb-6">
+    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+    <KeyboardAwareScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
+      <View style={[navigationHeaderLayout, styles.header]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={handleBack} style={navigationBackLayout(24)} hitSlop={10}>
+          <BackArrowIcon size={24} color={colors.secondary} />
+        </Pressable>
+        <Text accessibilityRole="header" style={[styles.title, navigationTitleLayout]}>{isFirstTimeStaff ? "Set your password" : "Set a new password"}</Text>
+      </View>
+      <Text style={styles.description}>
         {isFirstTimeStaff
           ? "Enter your current temporary password and choose a new password."
           : "Enter your email, the 4-digit PIN sent to you, and your new password."}
-      </Subtext>
+      </Text>
 
       <Input
         variant="outlined"
@@ -138,9 +143,9 @@ export default function ResetPasswordScreen() {
 
       <Input variant="outlined" placeholder="New password" secureTextEntry value={newPassword} onChangeText={setNewPassword} />
       <Input variant="outlined" placeholder="Confirm new password" secureTextEntry value={confirmPassword} onChangeText={setConfirmPassword} />
-      <Text className="font-body text-black text-xs mb-4">At least 8 characters, one uppercase letter, one number</Text>
+      <Text style={styles.hint}>At least 8 characters, one uppercase letter, one number</Text>
 
-      {error ? <Text className="font-body text-tomato text-xs mb-4">{error}</Text> : null}
+      {error ? <Text accessibilityRole="alert" style={styles.hint}>{error}</Text> : null}
 
       <Button
         label={isFirstTimeStaff ? "Save Password & Continue" : "Reset Password"}
@@ -149,5 +154,17 @@ export default function ResetPasswordScreen() {
         disabled={!formComplete}
       />
     </KeyboardAwareScrollView>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 32 },
+  header: { marginBottom: 24 },
+  title: { ...textStyles.titleSemibold, color: colors.secondary, flexShrink: 1 },
+  description: { ...textStyles.bodyL, color: colors.additionalText, marginBottom: 24 },
+  hint: { ...textStyles.bodyM, color: colors.additionalText, marginBottom: 16 },
+  success: { flex: 1, justifyContent: "center", padding: 24, gap: 16 },
+  centered: { textAlign: "center" },
+});

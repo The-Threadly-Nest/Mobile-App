@@ -2,7 +2,7 @@ import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { DatabaseService } from "../../core/database/database.service";
 import { isReadyOrder } from "../../lib/order-fulfillment";
-import { decimalMoney, moneyUnits, paymentSchedule } from "./payment-policy";
+import { decimalMoney, moneyUnits, paymentSchedule, commissionUnits } from "./payment-policy";
 import { BachsSandboxClient } from "./bachs-client";
 import { verifyCollectedSession, verifyPaymentFeeEvidence } from "./payment-verification";
 import { appLogger } from "../../core/logging";
@@ -135,7 +135,7 @@ export class PaymentJournal {
       }
       const subtotal = moneyUnits(`${row.subtotal}.00`);
       const fees = row.fees === null ? 0n : moneyUnits(row.fees);
-      const net = subtotal - (subtotal * 1000n + 5000n) / 10000n - fees;
+      const net = subtotal - commissionUnits(subtotal) - fees;
       if (row.missing > 0 || moneyUnits(row.collected) !== moneyUnits(`${row.total}.00`) || ["cancelled", "declined"].includes(row.status) || net < 0n) current.pending = true;
       else current.units += net;
       totals.set(row.currency, current);

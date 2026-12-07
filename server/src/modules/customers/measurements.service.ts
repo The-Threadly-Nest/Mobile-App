@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { routeParam } from "../../core/http/route-param";
 import type { MeasurementsInput } from "./measurements.dto";
 import { result, rejectRequest } from "../../core/http/endpoint-result";
@@ -175,9 +175,10 @@ export class MeasurementsService {
 
     assertAudioContent(input.file);
 
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
+    if (!process.env.GEMINI_API_KEY) throw new ServiceUnavailableException('Voice measurements are not configured. Ask the administrator to configure the voice service.');
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const model = genAI.getGenerativeModel({
-      model: "gemini-3.6-flash",
+      model: process.env.GEMINI_VOICE_MODEL || "gemini-3.6-flash",
       generationConfig: { temperature: 0, maxOutputTokens: 512 },
     });
 
