@@ -44,7 +44,6 @@ export default function SellerPaymentCard({ orderId }: { orderId?: string }) {
   return <View style={styles.card}>
     <View style={styles.header}>
       <Text style={styles.title}>{orderId ? "Online payment" : "Online payments · all time"}</Text>
-      {data?.sandbox && <View style={styles.badge}><Text style={styles.badgeText}>Test</Text></View>}
     </View>
     {error && <Text accessibilityLiveRegion="polite" style={styles.body}>Couldn't refresh payments. Any figures below may be out of date.</Text>}
     {data && orderId ? <>
@@ -60,7 +59,7 @@ export default function SellerPaymentCard({ orderId }: { orderId?: string }) {
       <Text style={styles.amount}>{amount(item.currency, item.collected)}</Text>
       <Text style={styles.body}>{item.orders} order{item.orders === 1 ? "" : "s"} with verified payment</Text>
     </View>) : <Text style={styles.body}>No verified test payments yet. They will appear here after Bachs confirms payment.</Text> : null}
-    {data && <Text style={styles.caption}>Test collections recorded with Owuja, before processing fees. Seller release is not enabled; these are not withdrawable earnings.</Text>}
+    {data && <Text style={styles.caption}>Collections recorded with Owuja. This is not an available withdrawal balance.</Text>}
     <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.refresh}><Text style={styles.refreshText}>Refresh payments</Text></Pressable>
   </View>;
 }

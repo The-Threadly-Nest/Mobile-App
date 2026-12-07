@@ -18,15 +18,21 @@ import {
   WalletCards,
 } from "lucide-react-native";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { adminApi, apiFetch } from "@/shared/utils/apiClient";
+import { adminApi, apiFetch, getCachedResponse, ApiError } from "@/shared/utils/apiClient";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { ProfileDesignIcon, ProfileMenuGroups } from "@/shared/components/ProfileDesign";
 import { formatCurrency } from "@/shared/utils/formatters";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
 import { ActivityBadge, useActivityBadges } from "@/shared/components/ActivityBadges";
+import { PaymentDetailsModal } from "@/shared/components/PaymentDetailsModal";
 
 const TOMATO = "#F96951";
+const WALLET_ENDPOINT = '/api/payments/seller/summary';
+type WalletSummary = { enabled: boolean; earnings?: Array<{ currency: string; sellerEarnings: string | null; pending: boolean; estimated?: boolean }> };
+const walletAmount = (summary: WalletSummary | undefined): string | null => !summary?.enabled ? null
+  : summary.earnings === undefined ? 'Earnings pending'
+  : summary.earnings.map(item => item.pending || item.sellerEarnings === null ? `${item.currency} · earnings pending` : `${item.currency} ${Number(item.sellerEarnings).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join('\n') || '0.00';
 
 export default function AdminSettingsScreen() {
   const { messages, requests } = useActivityBadges();
@@ -39,14 +45,21 @@ export default function AdminSettingsScreen() {
   const token = useAuthStore((s) => s.token);
 
   const [businessName, setBusinessName] = useState(storedShopName || name || "");
-  const [received, setReceived] = useState<string | null>(null);
-  const [earningsLoading, setEarningsLoading] = useState(true);
+  const [received, setReceived] = useState<string | null>(() => walletAmount(getCachedResponse<WalletSummary>(WALLET_ENDPOINT)));
+  const [walletToken, setWalletToken] = useState(token);
+  const [earningsLoading, setEarningsLoading] = useState(() => !getCachedResponse<WalletSummary>(WALLET_ENDPOINT));
+  const [walletStale, setWalletStale] = useState(false);
   const [estimatedEarnings, setEstimatedEarnings] = useState(false);
   const [withdrawVerified,setWithdrawVerified]=useState(false);
+  const [paymentDetailsOpen, setPaymentDetailsOpen] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      const cachedWallet = getCachedResponse<WalletSummary>(WALLET_ENDPOINT);
+      setWalletToken(token);
+      if (cachedWallet) setReceived(walletAmount(cachedWallet));
+      else if (walletToken !== token) setReceived(null);
       setWithdrawVerified(false);
       apiFetch<{verified:boolean}>('/api/seller/withdrawals',{silent:true,cache:'no-store'}).then(result=>{if(active)setWithdrawVerified(result.verified);}).catch(()=>{if(active)setWithdrawVerified(false);});
       async function loadData() {
@@ -55,13 +68,15 @@ export default function AdminSettingsScreen() {
         try {
           const [profileRes, paymentsRes] = await Promise.allSettled([
             adminApi.getProfile(),
-            apiFetch<{ enabled: boolean; earnings?: Array<{ currency: string; sellerEarnings: string | null; pending: boolean; estimated?: boolean }> }>("/api/payments/seller/summary", { silent: true, cache: "no-store" }),
+            apiFetch<WalletSummary>(WALLET_ENDPOINT, { silent: true, cache: "reload" }),
           ]);
           if (active && paymentsRes.status === "fulfilled" && paymentsRes.value.enabled) {
             setEstimatedEarnings(Boolean(paymentsRes.value.earnings?.some(item => item.estimated)));
-            setReceived(paymentsRes.value.earnings === undefined ? "Earnings pending" : paymentsRes.value.earnings.map(item => item.pending || item.sellerEarnings === null ? `${item.currency} · earnings pending` : `${item.currency} ${Number(item.sellerEarnings).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join("\n") || "0.00");
+            setReceived(walletAmount(paymentsRes.value));
+            setWalletStale(false);
           } else if (active) {
-            setReceived(null);
+            if (paymentsRes.status === 'fulfilled' || (paymentsRes.reason instanceof ApiError && [401, 403].includes(paymentsRes.reason.details.status))) setReceived(null);
+            setWalletStale(paymentsRes.status === 'rejected');
           }
 
           if (active && profileRes.status === "fulfilled" && profileRes.value?.fashionHouse) {
@@ -72,7 +87,7 @@ export default function AdminSettingsScreen() {
           }
 
         } catch {
-          if (active) setReceived(null);
+          if (active) setWalletStale(true);
         } finally {
           if (active) setEarningsLoading(false);
         }
@@ -121,7 +136,8 @@ export default function AdminSettingsScreen() {
           </View>
 
           <Text style={styles.balanceLabel}>Wallet</Text>
-          <Text accessibilityLiveRegion="polite" style={styles.balanceValue}>{received ?? (earningsLoading ? "—" : "Unavailable")}</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.balanceValue}>{walletToken === token ? received ?? (earningsLoading ? "—" : "Unavailable") : '—'}</Text>
+          {walletStale && walletToken === token && received !== null ? <Text style={styles.balanceLabel}>Last loaded balance · Unable to refresh</Text> : null}
 
           <Pressable
             disabled={!withdrawVerified}
@@ -151,7 +167,7 @@ export default function AdminSettingsScreen() {
 
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push({ pathname: "/(admin)/profile-edit", params: { section: "payment" } })}
+              onPress={() => setPaymentDetailsOpen(true)}
               style={({ pressed }) => [styles.menuRow, { opacity: pressed ? 0.75 : 1 }]}
             >
               <View style={styles.iconCircle}><WalletCards size={22} color={TOMATO} strokeWidth={1.8} /></View>
@@ -256,6 +272,7 @@ export default function AdminSettingsScreen() {
           </ProfileMenuGroups>
         </View>
       </ScrollView>
+      <PaymentDetailsModal visible={paymentDetailsOpen} onClose={() => setPaymentDetailsOpen(false)}/>
     </SafeAreaView>
   );
 }

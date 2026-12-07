@@ -1,4 +1,15 @@
 /* Full-screen workspace; shared rows stretch without fixed-height clipping. */
+.ow-payout-destination{margin:12px 0 20px;padding:16px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF}
+.ow-payout-destination h3{font-size:16px;font-weight:600;margin:0 0 8px;color:#453332}
+.ow-payout-destination p{font-size:16px;line-height:24px;color:#404040;margin:4px 0;overflow-wrap:anywhere}
+.ow-payout-dialog{max-width:560px}
+.ow-payout-dialog form{display:grid;gap:20px}
+.ow-payout-dialog form h2{font-size:24px!important;line-height:32px}
+.ow-payout-dialog form p,.ow-payout-dialog form label{font-size:16px!important;line-height:24px;color:#404040!important}
+.ow-payout-dialog form label{display:grid;gap:8px!important}
+.ow-payout-dialog form input{box-sizing:border-box;width:100%;min-height:56px;font:inherit;font-size:16px!important;color:#453332;border:1px solid #DFDFDF!important;border-radius:36px!important;padding:14px 18px!important}
+.ow-payout-dialog form input:focus-visible{outline:2px solid #453332;outline-offset:3px}
+.ow-payout-dialog .ow-button{min-height:56px!important;font-size:16px!important;padding:14px 24px!important}
 .ow-workspace .ow-house-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
 .ow-workspace .ow-house-card{background:#fff;border:1px solid #DFDFDF;border-radius:24px;padding:28px;min-height:300px;text-align:left;color:#453332;box-shadow:0 4px 16px #45333208}
 .ow-workspace .ow-house-card:hover{border-color:#453332}

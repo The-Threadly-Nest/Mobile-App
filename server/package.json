@@ -11,6 +11,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "bachs:check-connect": "node deployment/check-bachs-connect.cjs",
     "db:provision": "node deployment/provision-runtime.mjs",
     "seed:dev": "node deployment/dev-seed.cjs",
     "seed:platform-admin": "node deployment/seed-platform-admin.cjs",

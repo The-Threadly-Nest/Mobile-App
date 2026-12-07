@@ -155,7 +155,6 @@ export default function OrderPaymentPanel({ orderId, showUnavailable = false, em
     {status.canCheckout
       ? <Button label={autoStart ? "Continue payment" : status.phase === "deposit" ? "Pay 50% deposit" : status.phase === "balance" ? "Pay balance" : "Pay in full"} onPress={() => void pay()} />
       : <Button label="Check payment status" variant="secondary" onPress={() => void refresh()} />}
-    {status.sandbox && <Text style={[styles.body, { fontSize: 12 }]}>Test payment</Text>}
   </View>;
 }
 

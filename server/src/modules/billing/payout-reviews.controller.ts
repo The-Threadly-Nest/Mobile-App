@@ -40,7 +40,7 @@ export class PayoutReviewsService {
     await tx.$executeRaw`INSERT INTO payout_audit (id,"orderId","adminId",event) VALUES (${randomUUID()},${orderId},${admin},${event})`;
   }
   private async snapshot(tx: Db, orderId: string) {
-    const order = await tx.order.findUnique({ where: { id: orderId }, include: { invoice: true, fashionHouse: { select: { id: true, shopName: true, currency: true } } } });
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { invoice: true, fashionHouse: { select: { id: true, shopName: true, currency: true, bankName: true, accountName: true, accountNumber: true } } } });
     if (!order) throw new ConflictException("This order is no longer available.");
     const payments = await tx.$queryRaw<Array<{ id: string; state: string; amount: string; currency: string; processingFee: string | null; paymentId: string | null }>>`SELECT id,state,amount::text,currency,"processingFee"::text,"paymentId" FROM payment_attempts WHERE "orderId"=${orderId} ORDER BY id`;
     const currency = order.invoice?.currency || order.fashionHouse.currency;
@@ -55,6 +55,13 @@ export class PayoutReviewsService {
     const net = fees === null ? null : base - commission - fees;
     const requests = await tx.$queryRaw<Array<{mode:string;createdAt:Date}>>`SELECT mode,"createdAt" FROM seller_withdrawal_requests WHERE "orderId"=${orderId} AND "houseId"=${order.fashionHouse.id}`;
     const identity = await this.verification(tx, order.fashionHouse.id);
+    const bank = order.fashionHouse;
+    const destination = bank.bankName && bank.accountName && bank.accountNumber
+      ? { bankName: bank.bankName, accountName: bank.accountName, accountLast4: bank.accountNumber.slice(-4), verified: false as const }
+      : null;
+    // A bank edit must revoke the old approval even if the last four digits match.
+    // These invoice fields are display information, not provider verification.
+    const destinationFingerprint = hash(JSON.stringify([bank.bankName, bank.accountName, bank.accountNumber]));
     const blockers: string[] = [];
     if (!identity) blockers.push("Seller identity verification is required.");
     if (!requests.length || requests[0].mode !== process.env.BACHS_PAYMENTS_MODE) blockers.push("Seller must submit a withdrawal request.");
@@ -64,7 +71,7 @@ export class PayoutReviewsService {
     if (!feesKnown) blockers.push("Actual processing fees are missing; estimates cannot authorize payouts.");
     if (net === null || net <= 0n) blockers.push("Seller earnings cannot yet be approved.");
     const snapshot = { orderId, houseId: order.fashionHouse.id, shopName: order.fashionHouse.shopName, currency, mode: process.env.BACHS_PAYMENTS_MODE || "disabled", subtotal: decimalMoney(base), commission: decimalMoney(commission), processingFees: fees === null ? null : decimalMoney(fees), sellerEarnings: net !== null && net > 0n ? decimalMoney(net) : null, status: order.status, customerConfirmedAt: order.customerCollectedAt?.toISOString() ?? null, cancellationRequestedAt: order.cancellationRequestedAt?.toISOString() ?? null, payments };
-    return { snapshot, fingerprint: hash(JSON.stringify({...snapshot, request:requests[0] ?? null, identity})), blockers };
+    return { snapshot: { ...snapshot, destination }, fingerprint: hash(JSON.stringify({...snapshot, destinationFingerprint, request:requests[0] ?? null, identity})), blockers };
   }
 
   private async verification(tx: Db, houseId: string) {
@@ -116,7 +123,7 @@ export class PayoutReviewsService {
       rows.push({ ...publicSnapshot, blockers: item.blockers, reviewState: review?.fingerprint === item.fingerprint ? review.state : review ? "changed" : "not_reviewed", approvedAt: review?.fingerprint === item.fingerprint ? review.approvedAt : null });
     }
     const audit = await this.database.identityClient.$queryRaw<Array<{ orderId: string; event: string; createdAt: Date }>>`SELECT "orderId",event,"createdAt" FROM payout_audit ORDER BY "createdAt" DESC LIMIT 50`;
-    return { releaseEnabled: false, externalBlocks, rows, audit, limit: 100 };
+    return { releaseEnabled: false, externalBlocks, rows, audit, limit: 100, payoutFeeBearer: 'seller' };
   }
 
   async request(input: ValidatedInput<typeof requestSchema>) {

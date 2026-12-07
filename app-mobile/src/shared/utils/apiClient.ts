@@ -59,7 +59,7 @@ function syncCacheIdentity() {
 }
 const cacheableRead = (endpoint: string, options: RequestOptions) =>
   (options.method || "GET").toUpperCase() === "GET" && !options.signal && !options.headers &&
-  /^\/api\/(orders|catalog|fashion-houses|admin\/(profile|dashboard-summary)|staff|customers|measurements|preferences|escalations)(\/|\?|$)/.test(endpoint) &&
+  (endpoint === '/api/payments/seller/summary' || /^\/api\/(orders|catalog|fashion-houses|admin\/(profile|dashboard-summary)|staff|customers|measurements|preferences|escalations)(\/|\?|$)/.test(endpoint)) &&
   !/slots|availability|presign/.test(endpoint);
 
 export function getCachedResponse<T>(endpoint: string): T | undefined {
@@ -78,7 +78,8 @@ export async function apiFetch<T>(endpoint: string, options: RequestOptions = {}
   const version = cacheVersion;
   const token = cacheToken;
   const session = useAuthStore.getState();
-  const owner = session.token && session.role && session.email ? createPageCacheOwner(session.role, session.email) : null;
+  // Financial display cache is session-only: never persist wallet amounts to disk.
+  const owner = endpoint !== '/api/payments/seller/summary' && session.token && session.role && session.email ? createPageCacheOwner(session.role, session.email) : null;
   const restoreOffline = async () => {
     if (!owner) return undefined;
     const saved = await readPageCache<CachedResponse>(owner, `api:${endpoint}`);

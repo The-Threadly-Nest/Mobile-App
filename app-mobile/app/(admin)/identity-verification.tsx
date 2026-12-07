@@ -104,11 +104,23 @@ export default function IdentityVerificationScreen() {
       const session = await apiFetch<{ url: string }>(resumable ? "/api/verification/dojah/resume" : "/api/verification/dojah/session", { method: "POST", silent: true,
         body: JSON.stringify(resumable ? { resume: true } : { consent: true }) });
       const parsed = new URL(session.url);
-      if (parsed.protocol !== "https:" || parsed.origin !== new URL(API_BASE_URL).origin || parsed.pathname !== '/api/verification/dojah/browser') throw new Error("The verification link could not be validated.");
+      if (parsed.protocol !== "https:" || parsed.origin !== new URL(API_BASE_URL).origin || parsed.username || parsed.password || parsed.pathname !== '/api/verification/dojah/browser') throw new Error("The verification link could not be validated.");
       if (sameSession()) {
-        // In-app auth browser session (Chrome Custom Tabs / ASWebAuthenticationSession) owns camera permissions and auto-closes on redirect.
-        await WebBrowser.openAuthSessionAsync(session.url, "owuja://identity-verification");
-        void refresh();
+        if (VerificationWebView) {
+          if (Platform.OS === 'android') {
+            const permissions = await PermissionsAndroid.requestMultiple([
+              PermissionsAndroid.PERMISSIONS.CAMERA,
+              PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+            ]);
+            if (permissions[PermissionsAndroid.PERMISSIONS.CAMERA] !== PermissionsAndroid.RESULTS.GRANTED || permissions[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] !== PermissionsAndroid.RESULTS.GRANTED) {
+              throw new Error('Allow camera and microphone access to continue verification.');
+            }
+          }
+          if (sameSession()) setUrl(session.url);
+        } else {
+          await WebBrowser.openAuthSessionAsync(session.url, "owuja://identity-verification");
+          if (sameSession()) void refresh();
+        }
       }
     } catch (cause) {
       if (sameSession()) {
@@ -140,6 +152,7 @@ export default function IdentityVerificationScreen() {
   const navigate = (address: string, topFrame = true) => {
     try {
       if (address.startsWith("owuja://identity-verification")) { close(); return false; }
+      if (!topFrame && address === "about:blank") return true;
       const next = new URL(address), origin = new URL(API_BASE_URL);
       if (topFrame && next.origin === origin.origin && next.pathname === "/api/verification/dojah/return") { close(); return false; }
       if (next.origin === origin.origin && next.pathname === "/api/verification/dojah/browser") return true;
@@ -147,10 +160,15 @@ export default function IdentityVerificationScreen() {
     } catch { return false; }
   };
   const done = status?.state === "verified";
+  const dismissSuccess = () => {
+    setSuccessOpen(false);
+    if (router.canGoBack()) router.back();
+    else router.replace('/(admin)/(tabs)/settings');
+  };
   const resumable = status?.state === 'started' && status.canStart === false;
   const canSubmit = Boolean(status?.enabled);
   const inputAppearance = { selectionColor: colors.grey, cursorColor: colors.secondary, underlineColorAndroid: 'transparent', importantForAutofill: 'no' as const, autoComplete: 'off' as const, textContentType: 'none' as const };
-  const title = done ? status.sandbox ? "Test verification passed" : "Identity verified" : status?.state === "review" ? "Under review" : status?.state === "failed" ? "Action required" : "Verify your identity";
+  const title = done ? "Verification complete" : status?.state === "review" ? "Under review" : status?.state === "failed" ? "Action required" : "Verify your identity";
   return <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
     <View style={[styles.header, navigationHeaderLayout]}>
       <Pressable accessibilityRole="button" accessibilityLabel={url ? "Close verification" : "Back"} style={navigationBackLayout(20)} onPress={() => url ? close() : router.back()}><BackArrowIcon color={colors.secondary} /></Pressable>
@@ -178,11 +196,6 @@ export default function IdentityVerificationScreen() {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag">
       {loading && !status ? <ActivityIndicator color={colors.secondary} /> : null}
-      {done ? <View style={styles.completedState} accessibilityLiveRegion="polite">
-        <View style={styles.successIcon}><Check size={42} color={colors.background} strokeWidth={3}/></View>
-        <Text style={[styles.title, styles.centeredText]}>{title}</Text>
-        <Text style={[styles.body, styles.centeredText]}>{status.sandbox ? 'Your test identity check is complete.' : 'Your identity has been verified.'}</Text>
-      </View> : null}
       {status && !done ? <View style={[styles.completedState, styles.identityIntro]}>
         <View style={styles.successIcon}><ShieldCheck size={42} color={colors.background} strokeWidth={2}/></View>
         <Text style={[styles.title, styles.centeredText]}>{status.state === 'review' ? 'Under review' : resumable ? 'Verification in progress' : 'Complete your verification'}</Text>
@@ -198,13 +211,13 @@ export default function IdentityVerificationScreen() {
         {checkingStatus ? <ActivityIndicator color={colors.secondary}/> : <Text style={styles.statusLink}>Check verification status</Text>}
       </Pressable> : null}
     </ScrollView>}
-    <Modal visible={successOpen && done} transparent animationType="fade" onRequestClose={()=>setSuccessOpen(false)} statusBarTranslucent>
+    <Modal visible={successOpen && done} transparent animationType="fade" onRequestClose={dismissSuccess} statusBarTranslucent>
       <View style={styles.noticeOverlay}>
         <View accessibilityViewIsModal style={styles.noticePanel}>
           <View style={styles.successIcon}><Check size={42} color={colors.background} strokeWidth={3}/></View>
           <Text accessibilityRole="header" style={[styles.title,styles.centeredText]}>{title}</Text>
-          <Text style={[styles.body,styles.centeredText]}>{status?.sandbox ? 'Your test identity check is complete.' : 'Your identity has been verified.'}</Text>
-          <Button label="Done" onPress={()=>setSuccessOpen(false)}/>
+          <Text style={[styles.body,styles.centeredText]}>Your identity check is complete.</Text>
+          <Button label="Done" onPress={dismissSuccess}/>
         </View>
       </View>
     </Modal>

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import { useAdminSession } from "./AdminSession";
 import AdminLoader from "./AdminLoader";
 import { api, ApiError, errorMessage } from "../lib/api";
@@ -9,6 +9,7 @@ type Row = {
   subtotal: string; commission: string; processingFees: string | null;
   sellerEarnings: string | null; blockers: string[]; reviewState: string;
   approvedAt: string | null;
+  destination?: { bankName: string; accountName: string; accountLast4: string; verified: false } | null;
 };
 type Data = {
   releaseEnabled: false; externalBlocks: string[]; rows: Row[];
@@ -26,6 +27,10 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
   const [message, setMessage] = useState("");
   const [target, setTarget] = useState<Row | null>(null);
   const [challenge, setChallenge] = useState("");
+  const approvalDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (target && !approvalDialog.current?.open) approvalDialog.current?.showModal();
+  }, [target]);
 
   async function load(session: string) { setData(await api<Data>("/api/platform/payouts", {}, session)); }
   function clear() { setToken(""); setData(null); setTarget(null); setChallenge(""); }
@@ -136,14 +141,12 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
                   {/* Card header */}
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
                     <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>{row.shopName}</h2>
-                    <span style={{
-                      fontSize: 9, fontWeight: 600, letterSpacing: ".8px", textTransform: "uppercase",
-                      padding: "4px 10px", borderRadius: 20,
-                      background: row.mode === "sandbox" ? "#f4e1da" : "#e8f5e9",
-                      color: row.mode === "sandbox" ? "#c0392b" : "#2e7d32",
-                    }}>{row.mode === "sandbox" ? "Test" : row.mode}</span>
                   </div>
                   <p style={{ fontSize: 10, color: "#928880", marginBottom: 16, wordBreak: "break-all" }}>Order {row.orderId}</p>
+                  <div className="ow-payout-destination">
+                    <h3>Saved bank details</h3>
+                    {row.destination ? <><p>{row.destination.accountName}</p><p>{row.destination.bankName} · •••• {row.destination.accountLast4}</p><p>Bank destination verification required</p></> : <p>No bank details provided</p>}
+                  </div>
 
                   {/* Amounts */}
                   <div style={{ background: "#f8f7f6", borderRadius: 14, padding: "12px 14px", marginBottom: 14 }}>
@@ -223,12 +226,18 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
         </footer>
       {/* Approve dialog */}
       {target && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", overflowY: "auto", background: "#0006", padding: 20 }}>
-          <form onSubmit={approve} style={{ background: "white", borderRadius: 24, padding: 28, maxWidth: 500, width: "100%", display: "grid", gap: 16 }}>
+        <dialog ref={approvalDialog} className="ow-house-dialog ow-payout-dialog" aria-labelledby="payout-title" onCancel={event => { if (busy) event.preventDefault(); else { setTarget(null); setChallenge(''); } }}>
+          <form onSubmit={approve}>
             <h2 id="payout-title" style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>Approve withdrawal request</h2>
             <p style={{ fontSize: 12, color: "#6b5e58", margin: 0 }}>
               {target.shopName} · {money(target.currency, target.sellerEarnings) ?? "Pending"}
             </p>
+            <div className="ow-payout-destination">
+              <h3>Saved bank details</h3>
+              {target.destination ? <><p>{target.destination.accountName}</p><p>{target.destination.bankName} · •••• {target.destination.accountLast4}</p></> : <p>No bank details provided</p>}
+              <p>Bank destination verification required</p>
+            </div>
+            <p>The seller pays the bank-transfer fee. A provider quote and final amount are required before a transfer can be authorized.</p>
             <p style={{ fontSize: 12, color: "#928880", margin: 0 }}>
               This records review approval only. It will not transfer funds.
             </p>
@@ -262,7 +271,7 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
               </button>
             </div>
           </form>
-        </div>
+        </dialog>
       )}
     </>
   );
