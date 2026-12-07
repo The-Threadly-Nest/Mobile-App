@@ -32,7 +32,7 @@ export default function BottomAnchoredChatScrollView({
     <ScrollView
       {...scrollViewProps}
       ref={scroll}
-      style={style}
+      style={[{ backgroundColor: '#FFFFFF' }, style]}
       contentContainerStyle={[styles.viewportContent, contentContainerStyle, styles.topAligned]}
       scrollEventThrottle={16}
       onScroll={event => {
@@ -59,6 +59,7 @@ export default function BottomAnchoredChatScrollView({
 const styles = StyleSheet.create({
   viewportContent: {
     flexGrow: 1,
+    backgroundColor: '#FFFFFF',
   },
   topAligned: {
     justifyContent: 'flex-start',

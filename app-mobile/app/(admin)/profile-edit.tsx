@@ -31,7 +31,7 @@ const SPECIALIZATIONS = [
 const STEPS = [
   { num: 1, title: "Profile", fullTitle: "1. Fashion House Profile" },
   { num: 2, title: "Brand", fullTitle: "2. Brand & Craft" },
-  { num: 3, title: "Payment", fullTitle: "3. Payment Details" },
+  { num: 3, title: "Fitting", fullTitle: "3. Fitting Availability" },
 ] as const;
 
 export default function AdminProfileEditScreen({
@@ -51,9 +51,6 @@ export default function AdminProfileEditScreen({
   const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
   const [turnaround, setTurnaround] = useState("2-3 week turnaround");
-  const [bankName, setBankName] = useState("");
-  const [accountNumber, setAccountNumber] = useState("");
-  const [accountName, setAccountName] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [brandLogoUrl, setBrandLogoUrl] = useState<string | null>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -74,9 +71,6 @@ export default function AdminProfileEditScreen({
           setShopName(house.shopName || house.name || "");
           setLocation(house.location || "");
           setPhone(house.phone || "");
-          setBankName(house.bankName || "");
-          setAccountNumber(house.accountNumber || "");
-          setAccountName(house.accountName || "");
           if (house.bio) {
             if (house.bio.includes(" • ")) {
               const [savedBio, savedTurnaround] = house.bio.split(" • ");
@@ -168,14 +162,6 @@ export default function AdminProfileEditScreen({
       setCurrentStep(1);
       return;
     }
-    const hasSomePaymentDetails = bankName.trim() || accountNumber.trim() || accountName.trim();
-    if (
-      hasSomePaymentDetails &&
-      (!bankName.trim() || !/^\d{10}$/.test(accountNumber.trim()) || !accountName.trim())
-    ) {
-      showAlert("Payment Details", "Enter a bank name, a valid 10-digit account number, and the account holder name.");
-      return;
-    }
 
     setSaving(true);
     try {
@@ -192,9 +178,6 @@ export default function AdminProfileEditScreen({
         bio: combinedBio,
         categories: selectedCategories,
         brandLogoUrl: brandLogoUrl || undefined,
-        bankName: bankName.trim() || undefined,
-        accountNumber: accountNumber.trim() || undefined,
-        accountName: accountName.trim() || undefined,
         timezone: existingTimezone,
         slotDurationMinutes: existingDuration,
         ...(existingSchedule ? { bookingSchedule: existingSchedule } : {}),
@@ -401,53 +384,10 @@ export default function AdminProfileEditScreen({
               </View>
             )}
 
-            {/* ─── STEP 3: PAYMENT DETAILS ─── */}
+            {/* ─── STEP 3: FITTING AVAILABILITY ─── */}
             {currentStep === 3 && (
               <View>
-                <Text style={styles.stepTitle}>Payments & bank details</Text>
-                <Text style={styles.stepSubtitle}>
-                  Manage the bank details used on invoices for {fashionHouseName}.
-                </Text>
-
-                <View style={styles.paymentSummary}>
-                  <Text style={styles.paymentHeading}>How payments work</Text>
-                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Processing fees</Text><Text style={styles.paymentValue}>Deducted from seller earnings</Text></View>
-                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Ready-to-wear</Text><Text style={styles.paymentValue}>Full payment</Text></View>
-                  <View style={styles.paymentRule}><Text style={styles.paymentLabel}>Custom fit</Text><Text style={styles.paymentValue}>50% deposit; balance at production</Text></View>
-                  <Text style={styles.paymentNote}>Online payments are held by Owuja. Seller release requires full payment, settlement, verification and customer confirmation.</Text>
-                </View>
-
-                <Text style={styles.paymentHeading}>Invoice bank details</Text>
-                <Text style={styles.paymentNote}>Saving these fields does not verify your Bachs payout account or enable withdrawals. Seller onboarding and payouts are not connected in the app yet.</Text>
-
-                <Text style={styles.fieldLabel}>Bank Name</Text>
-                <TextInput
-                  value={bankName}
-                  onChangeText={setBankName}
-                  placeholder="e.g. Zenith Bank, GTBank, Access Bank"
-                  placeholderTextColor="#4A403B"
-                  style={styles.textInput}
-                />
-
-                <Text style={styles.fieldLabel}>10-Digit Account Number</Text>
-                <TextInput
-                  value={accountNumber}
-                  onChangeText={(value) => setAccountNumber(value.replace(/\D/g, "").slice(0, 10))}
-                  placeholder="0123456789"
-                  placeholderTextColor="#4A403B"
-                  keyboardType="number-pad"
-                  maxLength={10}
-                  style={styles.textInput}
-                />
-
-                <Text style={styles.fieldLabel}>Account Holder Name</Text>
-                <TextInput
-                  value={accountName}
-                  onChangeText={setAccountName}
-                  placeholder="e.g. Royal Stitch Atelier Ltd"
-                  placeholderTextColor="#4A403B"
-                  style={styles.textInput}
-                />
+                <Text style={styles.stepTitle}>Fitting availability</Text>
 
                 {/* Quick Link to Fitting Slots */}
                 <Pressable
@@ -491,7 +431,7 @@ export default function AdminProfileEditScreen({
                 onPress={handleNextStep2}
                 style={({ pressed }) => [styles.primaryBtn, { flex: 1, opacity: pressed ? 0.85 : 1 }]}
               >
-                <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue to Payment</Text>
+                <Text style={[[styles.primaryBtnText, { color: "#000000" }], { color: "#FFFFFF" }]}>Continue to Fitting</Text>
               </Pressable>
             </View>
           )}

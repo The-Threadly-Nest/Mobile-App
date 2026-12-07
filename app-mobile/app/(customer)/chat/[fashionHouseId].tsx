@@ -517,7 +517,7 @@ export default function BookingChatScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-white" style={{backgroundColor:'#FFFFFF'}} edges={["top"]}>
       <Modal visible={showBookingSuccess} transparent animationType="fade" onRequestClose={finishBooking}>
         <View style={{ flex: 1, backgroundColor: "rgba(43, 43, 43, 0.4)", justifyContent: "center", alignItems: "center", padding: 24 }}>
           <View accessibilityViewIsModal style={{ width: "100%", maxWidth: 380, padding: 24, borderRadius: 24, backgroundColor: "#FFFFFF", gap: 16 }}>
@@ -768,6 +768,7 @@ export default function BookingChatScreen() {
                   placeholder="Type a message..."
                   placeholderTextColor="rgba(69, 51, 50, 0.7)"
                   className="flex-1 bg-white border border-oxblood rounded-full px-5 py-3 font-body text-[14px] text-oxblood"
+                  style={{backgroundColor:'#FFFFFF'}}
                   onSubmitEditing={() => handleSend()}
                   returnKeyType="send"
                 />

@@ -1109,7 +1109,7 @@ export default function AdminMessagesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#DFDFDF",
+    backgroundColor: "#FFFFFF",
   },
   headerBar: {
     flexDirection: 'row',

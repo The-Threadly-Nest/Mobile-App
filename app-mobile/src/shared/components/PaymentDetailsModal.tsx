@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Check, ChevronDown, X } from 'lucide-react-native';
+import { AlertCircle, Check, ChevronDown, X } from 'lucide-react-native';
 import { Text } from './Typography';
 import { Input } from './Input';
 import { Button } from './Button';
@@ -40,7 +40,10 @@ export function PaymentDetailsModal({ visible, onClose }: { visible: boolean; on
     setBanks([]); setSelectedBank(null); setSearch(''); setAccountNumber('');
     submitting.current = false; hostedOpen.current = false;
     apiFetch<Account>(endpoint, { silent: true, cache: 'no-store' }).then(value => {
-      if (currentSession(current)) setAccount(value);
+      if (currentSession(current)) {
+        setAccount(value);
+        if (!value.accountCreated && value.setupPending) setError('Your previous account setup could not be confirmed. We need to check that attempt before starting another.');
+      }
     }).catch(cause => {
       if (currentSession(current)) setError(cause instanceof Error ? cause.message : 'Could not load payment details. Please try again.');
     }).finally(() => { if (currentSession(current)) setLoading(false); });
@@ -100,6 +103,12 @@ export function PaymentDetailsModal({ visible, onClose }: { visible: boolean; on
   return <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
     <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View accessibilityViewIsModal style={styles.panel}>
+        {error ? <View style={styles.errorDialog}>
+          <View style={styles.errorIcon}><AlertCircle size={32} color={colors.background}/></View>
+          <Text accessibilityRole="header" style={styles.title}>Payment details</Text>
+          <Text accessibilityRole="alert" style={[styles.body, {textAlign:'center'}]}>{error === 'Conflict' ? 'Account setup could not be confirmed. Please try checking its status again.' : error}</Text>
+          <Button label="OK" onPress={() => setError('')}/>
+        </View> : <>
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>{pickerOpen ? 'Select bank' : 'Payment details'}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={pickerOpen ? 'Close bank list' : 'Close payment details'} disabled={busy} onPress={close} style={styles.close}><X size={24} color={colors.secondary}/></Pressable>
@@ -112,7 +121,7 @@ export function PaymentDetailsModal({ visible, onClose }: { visible: boolean; on
             </Pressable>)}
             {!filteredBanks.length ? <Text style={styles.note}>No banks found.</Text> : null}
           </> : account ? <>
-            {!account.accountCreated && account.setupPending ? <Text style={styles.note}>Setup needs review. Contact support.</Text> : !account.accountCreated ? <>
+            {!account.accountCreated && account.setupPending ? <Button label="Check setup status" onPress={() => setRetry(value => value + 1)}/> : !account.accountCreated ? <>
               <Text style={styles.label}>Account type</Text>
               <View style={styles.choices}>
                 {(['individual', 'company'] as const).map(type => <Pressable key={type} accessibilityRole="radio" accessibilityState={{ checked: entityType === type }} disabled={busy} onPress={() => setEntityType(type)} style={[styles.choice, entityType === type && styles.choiceSelected]}>
@@ -147,15 +156,17 @@ export function PaymentDetailsModal({ visible, onClose }: { visible: boolean; on
               </View> : null}
             </>}
           </> : null}
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           {!loading && !account ? <Button label="Try again" onPress={() => setRetry(value => value + 1)}/> : null}
         </ScrollView>
+        </>}
       </View>
     </KeyboardAvoidingView>
   </Modal>;
 }
 
 const styles = StyleSheet.create({
+  errorDialog: { gap: 24, alignItems:'stretch' },
+  errorIcon: { width:64, height:64, borderRadius:32, alignSelf:'center', alignItems:'center', justifyContent:'center', backgroundColor:colors.secondary },
   overlay: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.4)' },
   panel: { width: '100%', maxWidth: 440, maxHeight: '85%', alignSelf: 'center', backgroundColor: colors.background, borderRadius: 24, padding: 24 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 24 },
