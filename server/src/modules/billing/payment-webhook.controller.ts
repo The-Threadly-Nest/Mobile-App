@@ -6,6 +6,15 @@ import { PaymentCheckoutService } from "./payment-checkout.service";
 export class PaymentWebhookController {
   constructor(@Inject(PaymentCheckoutService) private readonly service: PaymentCheckoutService) {}
 
+  @Get('payout-return')
+  payoutReturn(@Res() response: Response) {
+    // Navigation only; returning is never evidence of completed onboarding.
+    response.setHeader('Cache-Control','no-store');
+    response.setHeader('Referrer-Policy','no-referrer');
+    response.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    response.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Return to Owuja</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#fff;color:#453332;font:16px/1.5 Arial,sans-serif}main{width:calc(100% - 48px);max-width:400px;text-align:center}h1{font-size:24px;line-height:32px}p{color:#404040}a{display:block;padding:16px 24px;border-radius:36px;background:#F96951;color:white;text-decoration:none;font-weight:600;margin-top:24px}</style></head><body><main><h1>Return to Owuja</h1><p>The app will check your payout account status.</p><a href="owuja://withdrawals">Return to Owuja</a></main></body></html>`);
+  }
+
   @Get("return")
   checkoutReturn(@Res() response: Response) {
     // Public, static landing page. Never echo checkout query parameters, accept

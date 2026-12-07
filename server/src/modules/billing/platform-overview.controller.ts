@@ -7,7 +7,7 @@ import { EndpointRateGuard, RateLimit } from "../../core/http/endpoint-rate.guar
 import { decimalMoney, moneyUnits } from "./payment-policy";
 import { isReadyOrder } from "../../lib/order-fulfillment";
 
-const schema = { query: z.object({ days: z.enum(["30", "90", "180"]).default("30") }) };
+const schema = { query: z.object({ days: z.enum(["30", "90", "180"]).default("30"), orderPage: z.coerce.number().int().min(1).max(100000).default(1) }) };
 
 @Controller("api/platform/overview")
 @UseGuards(SessionGuard, PlatformAdminGuard, EndpointRateGuard)
@@ -26,9 +26,9 @@ export class PlatformOverviewController {
       db.$queryRaw<Array<{ day: Date; count: number }>>`SELECT date_trunc('day',"createdAt") AS day,count(*)::int AS count FROM orders WHERE "createdAt">=${since} GROUP BY 1 ORDER BY 1`,
       db.$queryRaw<Array<{ id: string; orderId: string; shopName: string; customerName: string; amount: string; currency: string; state: string; createdAt: Date }>>`SELECT p.id,p."orderId",h."shopName",c.name AS "customerName",p.amount::text,p.currency,p.state,p."createdAt" FROM payment_attempts p JOIN orders o ON o.id=p."orderId" JOIN fashion_houses h ON h.id=o."fashionHouseId" JOIN customers c ON c.id=o."customerId" ORDER BY p."createdAt" DESC,p.id LIMIT 8`,
       db.$queryRaw<Array<{ currency: string; amount: string; count: number }>>`SELECT currency,sum(amount)::text AS amount,count(*)::int AS count FROM payment_attempts WHERE state='collected' GROUP BY currency ORDER BY currency`,
-      db.$queryRaw<Array<{ currency: string; subtotal: string; total: string | null; items: unknown; paid: string; fees: string | null; valid: boolean }>>`SELECT p.currency,COALESCE(i.subtotal,o.price)::text AS subtotal,i.total::text AS total,o.items,sum(CASE WHEN p.state='collected' THEN p.amount ELSE 0 END)::text AS paid,CASE WHEN bool_and(p."processingFee" IS NOT NULL AND p."paymentId" IS NOT NULL) THEN sum(p."processingFee")::text END AS fees,bool_and(p.state='collected' AND p.currency=COALESCE(i.currency,h.currency)) AND o.status NOT IN ('declined','cancelled') AND o."cancellationRequestedAt" IS NULL AS valid FROM payment_attempts p JOIN orders o ON o.id=p."orderId" JOIN fashion_houses h ON h.id=o."fashionHouseId" LEFT JOIN invoices i ON i."orderId"=o.id GROUP BY o.id,i.id,h.id,p.currency`,
+      db.$queryRaw<Array<{ currency: string; subtotal: string; total: string | null; items: unknown; paid: string; fees: string | null; valid: boolean; estimated: boolean }>>`SELECT p.currency,COALESCE(i.subtotal,o.price)::text AS subtotal,i.total::text AS total,o.items,sum(CASE WHEN p.state='collected' THEN p.amount ELSE 0 END)::text AS paid,CASE WHEN bool_and(COALESCE(p."processingFee",p."estimatedFee") IS NOT NULL AND p."paymentId" IS NOT NULL) THEN sum(COALESCE(p."processingFee",p."estimatedFee"))::text END AS fees,bool_or(p."processingFee" IS NULL AND p."estimatedFee" IS NOT NULL) AS estimated,bool_and(p.state='collected' AND p.currency=COALESCE(i.currency,h.currency)) AND o.status NOT IN ('declined','cancelled') AND o."cancellationRequestedAt" IS NULL AS valid FROM payment_attempts p JOIN orders o ON o.id=p."orderId" JOIN fashion_houses h ON h.id=o."fashionHouseId" LEFT JOIN invoices i ON i."orderId"=o.id GROUP BY o.id,i.id,h.id,p.currency`,
       db.$queryRaw<Array<{ kyc: string | null; reviews: string | null }>>`SELECT to_regclass('seller_kyc_sessions')::text AS kyc,to_regclass('payout_reviews')::text AS reviews`,
-      db.order.findMany({ take: 8, orderBy: [{ createdAt: "desc" }, { id: "asc" }], select: { id: true, itemName: true, status: true, createdAt: true, customer: { select: { name: true } }, fashionHouse: { select: { shopName: true } } } }),
+      db.order.findMany({ take: 25, skip: (input.query.orderPage - 1) * 25, orderBy: [{ createdAt: "desc" }, { id: "asc" }], select: { id: true, itemName: true, items: true, status: true, createdAt: true, customer: { select: { name: true } }, fashionHouse: { select: { shopName: true } } } }),
       db.fashionHouse.findMany({ take: 8, orderBy: [{ createdAt: "desc" }, { id: "asc" }], select: { id: true, shopName: true, location: true, phone: true, createdAt: true, currency:true, _count: { select: { orders: true, staff: true, customers:true } } } }),
     ]);
     const buckets = Array.from({ length: 6 }, (_, index) => ({ start: new Date(since.getTime() + index * days * 86400000 / 6).toISOString(), count: 0 }));
@@ -36,16 +36,16 @@ export class PlatformOverviewController {
       const index = Math.min(5, Math.max(0, Math.floor((day.day.getTime() - since.getTime()) / (days * 86400000 / 6))));
       buckets[index].count += day.count;
     }
-    const shares = new Map<string, { commission: bigint; seller: bigint; pending: number }>();
+    const shares = new Map<string, { commission: bigint; seller: bigint; pending: number; calculated: number; estimated: boolean }>();
     for (const order of earnings) {
-      const share = shares.get(order.currency) ?? { commission: 0n, seller: 0n, pending: 0 };
+      const share = shares.get(order.currency) ?? { commission: 0n, seller: 0n, pending: 0, calculated: 0, estimated: false };
       // Ready-to-wear checkout currently rounds VAT to whole naira/dollars.
       // Match that quote exactly; do not infer totals for unpriced custom orders.
       const expected = order.total !== null ? moneyUnits(order.total) : isReadyOrder(order.items) ? moneyUnits(`${Number(order.subtotal) + Math.round(Number(order.subtotal) * .075)}.00`) : null;
       if (order.valid && expected !== null && moneyUnits(order.paid) === expected && order.fees !== null) {
         const subtotal = moneyUnits(order.subtotal), commission = (subtotal * 1000n + 5000n) / 10000n;
         const net = subtotal - commission - moneyUnits(order.fees);
-        if (net > 0n) { share.commission += commission; share.seller += net; } else share.pending++;
+        if (net > 0n) { share.commission += commission; share.seller += net; share.calculated++; share.estimated ||= order.estimated; } else share.pending++;
       } else share.pending++;
       shares.set(order.currency, share);
     }
@@ -59,8 +59,8 @@ export class PlatformOverviewController {
       totals: { orders, houses, customers, activeOrders: active },
       statuses: statuses.map(row => ({ status: row.status, count: row._count._all })),
       activity: { days, buckets, total: daily.reduce((sum, row) => sum + row.count, 0) },
-      collections: collected, shares: [...shares].map(([currency, value]) => ({ currency, commission: decimalMoney(value.commission), seller: decimalMoney(value.seller), pending: value.pending })),
-      recent, latestOrders, latestHouses:latestHouses.map(house=>({...house,revenue:houseRevenue.filter(row=>row.houseId===house.id).map(({currency,amount})=>({currency,amount}))})), actions: { verification: verification?.[0]?.count ?? null, reviews: reviews?.[0]?.count ?? null },
+      collections: collected, shares: [...shares].map(([currency, value]) => ({ currency, commission: decimalMoney(value.commission), seller: value.calculated === 0 && value.pending > 0 ? null : decimalMoney(value.seller), pending: value.pending, calculated: value.calculated, estimated: value.estimated })),
+      recent, latestOrders: latestOrders.map(({ items, ...order }) => ({ ...order, orderType: isReadyOrder(items) ? 'ready_to_wear' : 'custom_fit' })), orderPagination: { page: input.query.orderPage, hasMore: input.query.orderPage * 25 < orders }, latestHouses:latestHouses.map(house=>({...house,revenue:houseRevenue.filter(row=>row.houseId===house.id).map(({currency,amount})=>({currency,amount}))})), actions: { verification: verification?.[0]?.count ?? null, reviews: reviews?.[0]?.count ?? null },
       releaseEnabled: false,
     };
   }

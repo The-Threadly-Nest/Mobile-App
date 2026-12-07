@@ -1,4 +1,16 @@
 /* Full-screen workspace; shared rows stretch without fixed-height clipping. */
+/* Payouts share the workspace type scale and approval controls. */
+.ow-payouts{font-size:16px;line-height:1.5;color:var(--ow-ink,#453332)}
+.ow-workspace .ow-payouts h2{font-size:24px;line-height:32px;font-weight:600}
+.ow-payouts .ow-small,.ow-payouts .ow-empty,.ow-payouts .ow-message{font-size:16px;line-height:24px;color:#404040}
+.ow-payouts .ow-button{min-height:56px;font-size:16px;line-height:24px;padding:14px 24px}
+.ow-payouts .ow-button.ow-payout-primary{background:var(--ow-coral,#F96951);color:#fff}
+.ow-payouts .ow-button.ow-secondary{border:1px solid var(--ow-ink,#453332);background:#fff;color:var(--ow-ink,#453332)}
+.ow-payouts .ow-button:disabled{cursor:not-allowed}
+.ow-payouts .ow-card{min-width:0}
+.ow-payouts .ow-payout-dialog{width:min(560px,calc(100% - 32px));max-height:85dvh;padding:32px;border-radius:24px}
+.ow-payouts .ow-payout-dialog form{gap:24px}
+@media(max-width:760px){.ow-payouts .ow-payout-dialog{padding:24px}.ow-payouts .ow-card{padding:24px}.ow-payouts .ow-button{white-space:normal}}
 .ow-payout-destination{margin:12px 0 20px;padding:16px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF}
 .ow-payout-destination h3{font-size:16px;font-weight:600;margin:0 0 8px;color:#453332}
 .ow-payout-destination p{font-size:16px;line-height:24px;color:#404040;margin:4px 0;overflow-wrap:anywhere}

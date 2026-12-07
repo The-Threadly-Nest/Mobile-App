@@ -60,7 +60,7 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
   if (!data) return <AdminLoader error={message} onRetry={() => void run(() => load(token))} />;
 
   const content = (
-    <>
+    <section className="ow-payouts" aria-label="Payout reviews">
       {!embedded && (
         <header className="ow-topbar" style={{ marginBottom: 32 }}>
           <a className="ow-brand" href="/admin">
@@ -76,7 +76,7 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
           <div className="ow-top-actions">
             {token && (
               <button className="ow-button ow-secondary"
-                style={{ fontSize: 12, minHeight: 36, padding: "8px 16px" }}
+                style={{ fontSize: 16, minHeight: 56, padding: "14px 24px" }}
                 disabled={busy} onClick={clear}>
                 Sign out
               </button>
@@ -93,7 +93,7 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span className="ow-mode">Funds held</span>
             <button className="ow-button ow-secondary"
-              style={{ fontSize: 11, minHeight: 36, padding: "8px 16px" }}
+              style={{ fontSize: 16, minHeight: 56, padding: "14px 24px" }}
               disabled={busy} onClick={() => void run(() => load(token))}>
               {busy ? "Refreshing…" : "Refresh data"}
             </button>
@@ -112,26 +112,26 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
               </svg>
             </span>
             <div>
-              <h2 style={{ fontSize: 14, fontWeight: 600, margin: "0 0 6px" }}>Funds remain held</h2>
-              <p style={{ fontSize: 11, color: "#6b5e58", margin: "0 0 10px", lineHeight: 1.6 }}>
+              <h2 style={{ fontSize: 24, fontWeight: 600, margin: "0 0 6px" }}>Funds remain held</h2>
+              <p style={{ fontSize: 16, color: "#404040", margin: "0 0 10px", lineHeight: 1.6 }}>
                 Email approval records your review. It does not release money. Bank transfers are disabled until these checks are connected:
               </p>
               <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>
                 {data.externalBlocks.map(reason => (
-                  <li key={reason} style={{ fontSize: 11, color: "#6b5e58", lineHeight: 1.5 }}>{reason}</li>
+                  <li key={reason} style={{ fontSize: 16, color: "#404040", lineHeight: 1.5 }}>{reason}</li>
                 ))}
               </ul>
             </div>
           </div>
         </div>
 
-        <p style={{ fontSize: 11, color: "#928880", marginBottom: 16 }}>
+        <p style={{ fontSize: 16, color: "#404040", marginBottom: 16 }}>
           Paid activity from the latest {data.limit} orders. Amounts below exclude VAT from seller earnings.
         </p>
 
         {/* Payout cards grid */}
         {data.rows.length > 0 ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 14, marginBottom: 28 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))", gap: 24, marginBottom: 28 }}>
             {data.rows.map(row => {
               const approved = row.reviewState === "approved_held";
               const changed = row.reviewState === "changed";
@@ -140,9 +140,9 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
                 <article key={row.orderId} className="ow-card" style={{ display: "flex", flexDirection: "column", gap: 0 }}>
                   {/* Card header */}
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
-                    <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>{row.shopName}</h2>
+                    <h2 style={{ fontSize: 24, fontWeight: 600, margin: 0 }}>{row.shopName}</h2>
                   </div>
-                  <p style={{ fontSize: 10, color: "#928880", marginBottom: 16, wordBreak: "break-all" }}>Order {row.orderId}</p>
+                  <p style={{ fontSize: 16, color: "#404040", marginBottom: 16, wordBreak: "break-all" }}>Order {row.orderId}</p>
                   <div className="ow-payout-destination">
                     <h3>Saved bank details</h3>
                     {row.destination ? <><p>{row.destination.accountName}</p><p>{row.destination.bankName} · •••• {row.destination.accountLast4}</p><p>Bank destination verification required</p></> : <p>No bank details provided</p>}
@@ -157,8 +157,8 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
                       ["Seller earnings", money(row.currency, row.sellerEarnings) ?? "Pending"],
                     ].map(([label, value]) => (
                       <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: "1px solid #f0eeec" }}>
-                        <span style={{ fontSize: 11, color: "#6b5e58" }}>{label}</span>
-                        <span style={{ fontSize: 11, fontWeight: 600 }}>{value}</span>
+                        <span style={{ fontSize: 16, color: "#404040" }}>{label}</span>
+                        <span style={{ fontSize: 16, fontWeight: 600 }}>{value}</span>
                       </div>
                     ))}
                   </div>
@@ -166,7 +166,7 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
                   {/* Status */}
                   <div style={{ marginBottom: 14 }}>
                     <span style={{
-                      display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600,
+                      display: "inline-flex", alignItems: "center", gap: 6, fontSize: 16, fontWeight: 600,
                       color: approved ? "#2e7d32" : changed ? "#b45309" : "#928880",
                     }}>
                       <i style={{ width: 6, height: 6, borderRadius: "50%", background: approved ? "#43a047" : changed ? "#f59e0b" : "#b4a59d", display: "block" }} />
@@ -175,14 +175,14 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
                     {row.blockers.length > 0 && (
                       <ul style={{ margin: "10px 0 0", paddingLeft: 16, display: "grid", gap: 3 }}>
                         {row.blockers.map(reason => (
-                          <li key={reason} style={{ fontSize: 10, color: "#928880", lineHeight: 1.5 }}>{reason}</li>
+                          <li key={reason} style={{ fontSize: 16, color: "#404040", lineHeight: 1.5 }}>{reason}</li>
                         ))}
                       </ul>
                     )}
                   </div>
 
-                  <button className="ow-button"
-                    style={{ marginTop: "auto", fontSize: 12, minHeight: 38, padding: "8px 16px", opacity: !canApprove ? 0.4 : 1 }}
+                  <button className="ow-button ow-payout-primary"
+                    style={{ marginTop: "auto", fontSize: 16, minHeight: 56, padding: "14px 24px", opacity: !canApprove ? 0.4 : 1 }}
                     disabled={busy || !canApprove}
                     onClick={() => { setTarget(row); setChallenge(""); setMessage(""); }}>
                     Review withdrawal
@@ -202,16 +202,16 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
           <section className="ow-card" style={{ marginBottom: 20 }}>
             <div className="ow-card-heading">
               <div>
-                <h2 style={{ fontSize: 14, fontWeight: 600 }}>Recent audit activity</h2>
+                <h2 style={{ fontSize: 24, fontWeight: 600 }}>Recent audit activity</h2>
                 <p className="ow-small">{data.audit.length} recent event{data.audit.length !== 1 ? "s" : ""}</p>
               </div>
             </div>
             <div style={{ display: "grid", gap: 8 }}>
               {data.audit.map((event, index) => (
                 <div key={`${event.createdAt}-${index}`}
-                  style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, padding: "10px 0", borderBottom: "1px solid #f5f3f1" }}>
-                  <p style={{ fontSize: 11, margin: 0 }}>{event.event.replaceAll("_", " ")}</p>
-                  <p style={{ fontSize: 10, color: "#928880", flexShrink: 0, margin: 0, wordBreak: "break-all", textAlign: "right" }}>
+                  style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12, padding: "10px 0", borderBottom: "1px solid #f5f3f1" }}>
+                  <p style={{ fontSize: 16, margin: 0 }}>{event.event.replaceAll("_", " ")}</p>
+                  <p style={{ fontSize: 16, color: "#404040", flexShrink: 0, margin: 0, wordBreak: "break-all", textAlign: "right" }}>
                     {event.orderId.slice(0, 8)} · {new Date(event.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 </div>
@@ -220,16 +220,12 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
           </section>
         )}
 
-        <footer className="ow-footer">
-          <span>Payout reviews</span>
-          <a href="/admin" style={{ color: "#928880", textDecoration: "none", fontSize: 10 }}>← Back to dashboard</a>
-        </footer>
       {/* Approve dialog */}
       {target && (
         <dialog ref={approvalDialog} className="ow-house-dialog ow-payout-dialog" aria-labelledby="payout-title" onCancel={event => { if (busy) event.preventDefault(); else { setTarget(null); setChallenge(''); } }}>
           <form onSubmit={approve}>
-            <h2 id="payout-title" style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>Approve withdrawal request</h2>
-            <p style={{ fontSize: 12, color: "#6b5e58", margin: 0 }}>
+            <h2 id="payout-title" style={{ fontSize: 24, fontWeight: 600, margin: 0 }}>Approve withdrawal request</h2>
+            <p style={{ fontSize: 16, color: "#404040", margin: 0 }}>
               {target.shopName} · {money(target.currency, target.sellerEarnings) ?? "Pending"}
             </p>
             <div className="ow-payout-destination">
@@ -238,34 +234,34 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
               <p>Bank destination verification required</p>
             </div>
             <p>The seller pays the bank-transfer fee. A provider quote and final amount are required before a transfer can be authorized.</p>
-            <p style={{ fontSize: 12, color: "#928880", margin: 0 }}>
+            <p style={{ fontSize: 16, color: "#404040", margin: 0 }}>
               This records review approval only. It will not transfer funds.
             </p>
             {challenge ? (
-              <label style={{ display: "grid", gap: 6, fontSize: 12 }}>
+              <label style={{ display: "grid", gap: 6, fontSize: 16 }}>
                 Six-digit email code
-                <input autoFocus style={{ border: "1px solid #e7e5e3", borderRadius: 10, padding: "10px 14px", fontSize: 13 }}
+                <input autoFocus style={{ border: "1px solid #e7e5e3", borderRadius: 10, padding: "10px 14px", fontSize: 16 }}
                   name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required />
               </label>
             ) : (
-              <label style={{ display: "grid", gap: 6, fontSize: 12 }}>
+              <label style={{ display: "grid", gap: 6, fontSize: 16 }}>
                 Confirm your administrator password
-                <input autoFocus style={{ border: "1px solid #e7e5e3", borderRadius: 10, padding: "10px 14px", fontSize: 13 }}
+                <input autoFocus style={{ border: "1px solid #e7e5e3", borderRadius: 10, padding: "10px 14px", fontSize: 16 }}
                   name="password" type="password" autoComplete="current-password" maxLength={128} required />
               </label>
             )}
-            {message && <p style={{ fontSize: 11, color: "#928880", margin: 0 }} role="status">{message}</p>}
+            {message && <p style={{ fontSize: 16, color: "#404040", margin: 0 }} role="status">{message}</p>}
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button className="ow-button" style={{ fontSize: 12, minHeight: 38, padding: "8px 18px" }} disabled={busy}>
+              <button className="ow-button ow-payout-primary" style={{ fontSize: 16, minHeight: 56, padding: "14px 24px" }} disabled={busy}>
                 {busy ? "Please wait…" : challenge ? "Confirm review" : "Send approval code"}
               </button>
               {challenge && (
-                <button type="button" className="ow-button ow-secondary" style={{ fontSize: 12, minHeight: 38, padding: "8px 16px" }}
+                <button type="button" className="ow-button ow-secondary" style={{ fontSize: 16, minHeight: 56, padding: "14px 24px" }}
                   disabled={busy} onClick={() => setChallenge("")}>
                   Request a new code
                 </button>
               )}
-              <button type="button" className="ow-button ow-secondary" style={{ fontSize: 12, minHeight: 38, padding: "8px 16px" }}
+              <button type="button" className="ow-button ow-secondary" style={{ fontSize: 16, minHeight: 56, padding: "14px 24px" }}
                 disabled={busy} onClick={() => { setTarget(null); setChallenge(""); }}>
                 Cancel
               </button>
@@ -273,7 +269,7 @@ export default function PayoutsAdmin({ embedded = false }: { embedded?: boolean 
           </form>
         </dialog>
       )}
-    </>
+    </section>
   );
   return embedded ? content : <div className="ow-admin ow-workspace"><main className="ow-shell">{content}</main></div>;
 }

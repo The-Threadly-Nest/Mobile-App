@@ -10,11 +10,15 @@ export class BachsSandboxClient {
     return key;
   }
 
-  async request<T>(path: string, options: { body?: Record<string, unknown>; idempotencyKey?: string; timeoutMs?: number } = {}): Promise<T> {
+  async request<T>(path: string, options: { body?: Record<string, unknown>; idempotencyKey?: string; timeoutMs?: number; accountId?: string } = {}): Promise<T> {
     if (!/^\/v1\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(path)) throw new Error("Invalid Bachs API path.");
     if (options.body && !options.idempotencyKey) throw new Error("Bachs writes require a durable idempotency key.");
     if (options.idempotencyKey && !/^[a-zA-Z0-9_-]{16,128}$/.test(options.idempotencyKey)) throw new Error("Invalid payment idempotency key.");
     const headers: Record<string, string> = { Authorization: `Bearer ${this.key()}`, "Content-Type": "application/json" };
+    if (options.accountId) {
+      if (!/^[A-Za-z0-9_-]{1,150}$/.test(options.accountId)) throw new Error('Invalid connected account ID.');
+      headers['X-Account-Id'] = options.accountId;
+    }
     if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
     // No automatic retries of uncertain writes. The caller must persist and
     // reuse the same idempotency key when recovering a timeout.
