@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   title: {
     paddingHorizontal: 24,
     paddingBottom: 10,
-    color: "#453332",
+    color: "#000000",
     fontFamily: "InstrumentSans-Medium",
     fontSize: 16,
   },

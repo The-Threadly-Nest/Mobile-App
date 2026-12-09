@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 32 },
   header: { marginBottom: 24 },
-  title: { ...textStyles.titleSemibold, color: colors.secondary, flexShrink: 1 },
+  title: { ...textStyles.titleSemibold, color: "#000000", flexShrink: 1 },
   description: { ...textStyles.bodyL, color: colors.additionalText, marginBottom: 24 },
   hint: { ...textStyles.bodyM, color: colors.additionalText, marginBottom: 16 },
   success: { flex: 1, justifyContent: "center", padding: 24, gap: 16 },

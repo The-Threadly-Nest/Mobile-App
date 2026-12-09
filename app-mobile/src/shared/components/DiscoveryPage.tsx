@@ -78,7 +78,7 @@ export default function DiscoveryPage({ kind }: { kind: "marketplace" | "houses"
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 16 },
-  title: { flex: 1, ...typeScale.pageTitle, color: "#453332" },
+  title: { flex: 1, ...typeScale.pageTitle, color: "#000000" },
   backBtn: { width: 36, height: 36, alignItems: "flex-start", justifyContent: "center" },
   searchRow: { flexDirection: "row", gap: 8, paddingHorizontal: 20, marginBottom: 18 },
   searchInput: { flex: 1, backgroundColor: "#FFFFFF", borderRadius: 36, paddingHorizontal: 16, color: "#000000", minHeight: 48 },

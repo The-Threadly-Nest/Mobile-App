@@ -67,7 +67,7 @@ export default function SellerPaymentCard({ orderId }: { orderId?: string }) {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.background, borderRadius: 8, padding: 18, marginBottom: 22, gap: 12, elevation: 2, shadowColor: colors.secondary, shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   header: { flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" },
-  title: { ...textStyles.titleSemibold, color: colors.secondary, flex: 1 },
+  title: { ...textStyles.titleSemibold, color: "#000000", flex: 1 },
   badge: { backgroundColor: colors.primary, borderRadius: 36, paddingVertical: 5, paddingHorizontal: 12 },
   badgeText: { ...textStyles.captionMedium, color: colors.body },
   body: { ...textStyles.bodyM, color: colors.additionalText, flexShrink: 1 },

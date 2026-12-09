@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#453332",
+    color: "#000000",
   },
   subtitle: {
     ...typeScale.caption,
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#453332",
+    color: "#000000",
   },
   inputContainer: {
     flexDirection: "row",

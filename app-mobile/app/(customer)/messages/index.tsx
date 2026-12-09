@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 22, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 12 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   backAsset: { width: 39.7906, height: 39.7907 },
-  title: { fontFamily: "InstrumentSans-Regular", fontSize: 17, color: "#453332" },
+  title: { fontFamily: "InstrumentSans-Regular", fontSize: 17, color: "#000000" },
   list: { paddingHorizontal: 24, paddingBottom: 110 },
   row: { flexDirection: "row", alignItems: "center", minHeight: 78, gap: 14, paddingVertical: 15 },
   pressed: { opacity: 0.65 },

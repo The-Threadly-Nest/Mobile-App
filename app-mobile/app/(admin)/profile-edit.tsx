@@ -16,6 +16,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { PhoneInputWithCountry } from "@/shared/components/PhoneInputWithCountry";
 import { useAppAlert } from "@/shared/hooks/useAppAlert";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
+import { BookingScheduleForm, bookingScheduleError } from '@/shared/components/BookingScheduleForm';
 
 const SPECIALIZATIONS = [
   "Bespoke Tailoring",
@@ -42,8 +43,8 @@ export default function AdminProfileEditScreen({
   const { section } = useLocalSearchParams<{ section?: string }>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(() => !embedded && section === "payment" ? 3 : 1);
-  useEffect(() => { if (!embedded && section === "payment") setCurrentStep(3); }, [section, embedded]);
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(() => !embedded && section === "fitting" ? 3 : 1);
+  useEffect(() => { if (!embedded && section === "fitting") setCurrentStep(3); }, [section, embedded]);
 
   // Form states
   const [shopName, setShopName] = useState("");
@@ -157,6 +158,10 @@ export default function AdminProfileEditScreen({
   };
 
   const handleSave = async () => {
+    if (existingSchedule) {
+      const error = bookingScheduleError(existingSchedule);
+      if (error) { showAlert('Fitting availability', error); setCurrentStep(3); return; }
+    }
     if (!shopName.trim()) {
       showAlert("Required Field", "Please enter your business or shop name.");
       setCurrentStep(1);
@@ -179,7 +184,7 @@ export default function AdminProfileEditScreen({
         categories: selectedCategories,
         brandLogoUrl: brandLogoUrl || undefined,
         timezone: existingTimezone,
-        slotDurationMinutes: existingDuration,
+        slotDurationMinutes: existingSchedule?.durationMinutes || existingDuration,
         ...(existingSchedule ? { bookingSchedule: existingSchedule } : {}),
       };
 
@@ -389,20 +394,7 @@ export default function AdminProfileEditScreen({
               <View>
                 <Text style={styles.stepTitle}>Fitting availability</Text>
 
-                {/* Quick Link to Fitting Slots */}
-                <Pressable
-                  onPress={() => router.push("/(admin)/fitting-slots" as any)}
-                  style={({ pressed }) => [styles.slotsLinkCard, { opacity: pressed ? 0.75 : 1 }]}
-                >
-                  <View style={styles.slotsLinkIconWrap}>
-                    <Calendar size={20} color="#453332" />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.slotsLinkTitle}>Manage Fitting Availability</Text>
-                    <Text style={styles.slotsLinkDesc}>Set working hours and appointment slots</Text>
-                  </View>
-                  <ChevronRight size={18} color="#453332" />
-                </Pressable>
+                <BookingScheduleForm value={existingSchedule} onChange={setExistingSchedule} timezone={existingTimezone} onTimezoneChange={setExistingTimezone} disabled={saving}/>
               </View>
             )}
           </KeyboardAwareScrollView>
@@ -493,7 +485,7 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#453332",
+    color: "#000000",
     letterSpacing: -0.2,
   },
   stepIndicatorContainer: {
@@ -521,7 +513,7 @@ const styles = StyleSheet.create({
   },
   stepLabelActive: {
     fontFamily: "InstrumentSans-SemiBold",
-    color: "#404040",
+    color: "#000000",
   },
   stepTitle: {
     fontFamily: "InstrumentSans-Regular",

@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   gap: 8, },
   headerButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" , marginRight: 0, },
   headerTitleGroup: { flex: 1, alignItems: "flex-start" },
-  headerTitle: { ...typeScale.pageTitle, color: "#453332" },
+  headerTitle: { ...typeScale.pageTitle, color: "#000000" },
   clearButton: { width: 44, height: 44, alignItems: "flex-end", justifyContent: "center" },
   clearText: { fontFamily: "InstrumentSans-SemiBold", fontSize: 13, color: "#F96951" },
   content: { paddingHorizontal: 20, paddingBottom: 40 },

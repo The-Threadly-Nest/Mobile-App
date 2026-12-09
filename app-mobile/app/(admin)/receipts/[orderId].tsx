@@ -83,7 +83,7 @@ export default function ReceiptScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FFFFFF" }, header: { paddingHorizontal: 20, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 20 },
   content: { padding: 22, gap: 20, paddingBottom: 44 }, paper: { borderWidth: 1, borderColor: "#DFDFDF", borderRadius: 24, padding: 22, gap: 16 },
-  title: { fontFamily: "InstrumentSans-SemiBold", fontSize: 18, color: "#453332", flexShrink: 1 },
+  title: { fontFamily: "InstrumentSans-SemiBold", fontSize: 18, color: "#000000", flexShrink: 1 },
   center: { textAlign: "center" }, muted: { fontFamily: "InstrumentSans-Regular", fontSize: 13, color: "#404040", flexShrink: 1 },
   value: { fontFamily: "InstrumentSans-SemiBold", fontSize: 14, color: "#453332", flexShrink: 1, textAlign: "right" },
   amount: { fontFamily: "InstrumentSans-SemiBold", fontSize: 30, color: "#453332", textAlign: "center" },

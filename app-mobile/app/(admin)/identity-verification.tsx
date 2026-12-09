@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Keyboard, Linking, Modal, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, TextInput, TurboModuleRegistry, View } from "react-native";
+import { ActivityIndicator, AppState, Keyboard, Modal, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, TurboModuleRegistry, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { Check, ShieldCheck } from "lucide-react-native";
 import * as WebBrowser from "expo-web-browser";
-import type { WebViewProps } from "react-native-webview";
+import { PremblyNativeVerification, type PremblyNativeOptions } from '@/shared/components/PremblyNativeVerification';
 import { Text } from "@/shared/components/Typography";
 import { Button } from "@/shared/components/Button";
 import BackArrowIcon from "@/shared/components/BackArrowIcon";
@@ -16,15 +16,16 @@ import { colors, textStyles } from "@/shared/utils/designTokens";
 import { navigationBackLayout, navigationHeaderLayout, navigationTitleLayout } from "@/shared/utils/navigationHeader";
 import { SCREEN_TOP_SPACING } from "@/shared/utils/screenSpacing";
 
-const VerificationWebView: React.ComponentType<WebViewProps> | null = Platform.OS !== "web" && TurboModuleRegistry.get("RNCWebViewModule")
-  ? require("react-native-webview").WebView : null;
+type NativeSession={reference:string;sdk:PremblyNativeOptions};
 type VerificationStatus = { enabled: boolean; sandbox?: boolean; state: string; verified: boolean; reason?: string; canStart?: boolean; requiresSelfie?: boolean };
 
 export default function IdentityVerificationScreen() {
   const token = useAuthStore(state => state.token);
   const [status, setStatus] = useState<VerificationStatus | null>(null);
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
-  const [error, setError] = useState(""), [url, setUrl] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [nativeSession,setNativeSession]=useState<NativeSession|null>(null);
+  useEffect(()=>{setNativeSession(null);setStatus(null);},[token]);
   useEffect(() => {
     if (!error) return;
     alertEmitter.emit({ title: 'Identity verification', message: error, confirmLabel: 'OK' });
@@ -43,10 +44,10 @@ export default function IdentityVerificationScreen() {
   const refresh = useCallback(async () => {
     request.current?.abort(); const controller = new AbortController(); request.current = controller;
     try {
-      const next = await apiFetch<VerificationStatus>("/api/verification/dojah/status", { silent: true, cache: "no-store", signal: controller.signal });
+      const next = await apiFetch<VerificationStatus>("/api/verification/prembly/status", { silent: true, cache: "no-store", signal: controller.signal });
       if (!controller.signal.aborted && active.current && useAuthStore.getState().token === token) {
         setStatus(next); setError("");
-        if (["verified", "failed"].includes(next.state)) setUrl(null);
+        if (["verified", "failed"].includes(next.state)) setNativeSession(null);
         if (next.state === 'failed' && !manualCheck.current) {
           const message = next.reason || 'Verification was not completed. Please try again.';
           if (failureShown.current !== message) {
@@ -65,8 +66,8 @@ export default function IdentityVerificationScreen() {
         }
         return next;
       }
-    } catch {
-      if (!controller.signal.aborted && active.current) setError("Couldn't check verification. Please check your connection and try again.");
+    } catch (cause) {
+      if (!controller.signal.aborted && active.current) setError(cause instanceof Error ? cause.message : "Couldn't check verification. Please check your connection and try again.");
     } finally { if (!controller.signal.aborted && active.current) setLoading(false); }
   }, [token]);
   const checkStatus = async () => {
@@ -101,12 +102,13 @@ export default function IdentityVerificationScreen() {
     submitting.current = true; setBusy(true); setError("");
     try {
       if (!sameSession()) return;
-      const session = await apiFetch<{ url: string }>(resumable ? "/api/verification/dojah/resume" : "/api/verification/dojah/session", { method: "POST", silent: true,
+      const session = await apiFetch<NativeSession & { url: string }>(resumable ? "/api/verification/prembly/resume" : "/api/verification/prembly/session", { method: "POST", silent: true,
         body: JSON.stringify(resumable ? { resume: true } : { consent: true }) });
       const parsed = new URL(session.url);
-      if (parsed.protocol !== "https:" || parsed.origin !== new URL(API_BASE_URL).origin || parsed.username || parsed.password || parsed.pathname !== '/api/verification/dojah/browser') throw new Error("The verification link could not be validated.");
+      if (parsed.protocol !== "https:" || parsed.origin !== new URL(API_BASE_URL).origin || parsed.username || parsed.password || parsed.pathname !== '/api/verification/prembly/browser') throw new Error("The verification link could not be validated.");
       if (sameSession()) {
-        if (VerificationWebView) {
+        if (Platform.OS !== 'web') {
+          if(!TurboModuleRegistry.get('RNCWebViewModule')) throw new Error('This app build needs the WebView module. Install the updated development or preview build to verify.');
           if (Platform.OS === 'android') {
             const permissions = await PermissionsAndroid.requestMultiple([
               PermissionsAndroid.PERMISSIONS.CAMERA,
@@ -116,7 +118,10 @@ export default function IdentityVerificationScreen() {
               throw new Error('Allow camera and microphone access to continue verification.');
             }
           }
-          if (sameSession()) setUrl(session.url);
+          if (sameSession()) {
+            if (!session.sdk || !session.sdk.merchant_key || !session.sdk.config_id || !session.sdk.user_ref) throw new Error('Update the server before starting this verification flow.');
+            setNativeSession({reference:session.reference,sdk:session.sdk});
+          }
         } else {
           await WebBrowser.openAuthSessionAsync(session.url, "owuja://identity-verification");
           if (sameSession()) void refresh();
@@ -130,34 +135,21 @@ export default function IdentityVerificationScreen() {
     }
     finally { submitting.current = false; if (sameSession()) setBusy(false); }
   };
-  const close = () => { setUrl(null); void refresh(); };
-  const browserOpening = useRef(false);
-  const openInBrowser = async () => {
-    if (!url || browserOpening.current) return;
-    const sessionUrl = url;
-    browserOpening.current = true;
-    try {
-      const target = new URL(sessionUrl);
-      if (target.protocol !== 'https:' || target.hostname !== 'identity.dojah.io') throw new Error('The verification link could not be validated.');
-      // Release the embedded camera before handing this same session to the browser.
-      setUrl(null);
-      await Linking.openURL(sessionUrl);
-    } catch {
-      if (sameSession()) {
-        setUrl(sessionUrl);
-        setError('Could not open your browser. Please try again.');
+  const close = () => { setNativeSession(null); void refresh(); };
+  const completeNative = async (payload:unknown) => {
+    const session=nativeSession;
+    setNativeSession(null);
+    if(!session || !sameSession())return;
+    const value=(payload && typeof payload==='object' ? payload : {}) as Record<string,any>;
+    const id=value.session_id ?? value.widget_info?.session_id ?? value.data?.session_id ?? value.data?.widget_info?.session_id;
+    if(typeof id==='string'){
+      try {
+        await apiFetch('/api/verification/prembly/confirm',{method:'POST',silent:true,body:JSON.stringify({reference:session.reference,sessionId:id})});
+      } catch(cause) {
+        if(sameSession())setError(cause instanceof Error?cause.message:'Your verification result could not be confirmed yet. Please check again shortly.');
       }
-    } finally { browserOpening.current = false; }
-  };
-  const navigate = (address: string, topFrame = true) => {
-    try {
-      if (address.startsWith("owuja://identity-verification")) { close(); return false; }
-      if (!topFrame && address === "about:blank") return true;
-      const next = new URL(address), origin = new URL(API_BASE_URL);
-      if (topFrame && next.origin === origin.origin && next.pathname === "/api/verification/dojah/return") { close(); return false; }
-      if (next.origin === origin.origin && next.pathname === "/api/verification/dojah/browser") return true;
-      return next.protocol === "https:" && (next.hostname === "dojah.io" || next.hostname.endsWith(".dojah.io"));
-    } catch { return false; }
+    }
+    if(sameSession())void refresh();
   };
   const done = status?.state === "verified";
   const dismissSuccess = () => {
@@ -167,22 +159,13 @@ export default function IdentityVerificationScreen() {
   };
   const resumable = status?.state === 'started' && status.canStart === false;
   const canSubmit = Boolean(status?.enabled);
-  const inputAppearance = { selectionColor: colors.grey, cursorColor: colors.secondary, underlineColorAndroid: 'transparent', importantForAutofill: 'no' as const, autoComplete: 'off' as const, textContentType: 'none' as const };
   const title = done ? "Verification complete" : status?.state === "review" ? "Under review" : status?.state === "failed" ? "Action required" : "Verify your identity";
   return <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
     <View style={[styles.header, navigationHeaderLayout]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={url ? "Close verification" : "Back"} style={navigationBackLayout(20)} onPress={() => url ? close() : router.back()}><BackArrowIcon color={colors.secondary} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" style={navigationBackLayout(20)} onPress={() => router.back()}><BackArrowIcon color={colors.secondary} /></Pressable>
       <Text style={[styles.headerTitle, navigationTitleLayout]}>Identity verification</Text>
     </View>
-    {url && VerificationWebView ? <>
-      <VerificationWebView source={{ uri: url }} originWhitelist={["*"]} onShouldStartLoadWithRequest={event => navigate(event.url, event.isTopFrame !== false)}
-        onNavigationStateChange={event => { if (event.url.startsWith("owuja://identity-verification")) { close(); return; } try { const target = new URL(event.url); if (target.origin === new URL(API_BASE_URL).origin && target.pathname === "/api/verification/dojah/return") close(); } catch {} }}
-        javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
-        mediaCapturePermissionGrantType="grant" javaScriptCanOpenWindowsAutomatically={false} setSupportMultipleWindows
-        onOpenWindow={() => setError("A separate browser window was blocked. Please close verification and contact support if this step cannot continue.")}
-        sharedCookiesEnabled={false} cacheEnabled={false} mixedContentMode="never" allowFileAccess={false} allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false}
-        startInLoadingState renderLoading={() => <ActivityIndicator color={colors.secondary} />} onError={() => setError("Verification couldn't load. Check your connection, then close and try again.")} style={{ flex: 1, backgroundColor: colors.background }} />
-    </> : <ScrollView
+    <ScrollView
       style={styles.formViewport}
       contentContainerStyle={[styles.content, styles.fillContent, done && styles.completedContent]}
       onLayout={event => setViewportHeight(event.nativeEvent.layout.height)}
@@ -210,13 +193,14 @@ export default function IdentityVerificationScreen() {
       {!loading && !done ? <Pressable accessibilityRole="button" disabled={checkingStatus} accessibilityState={{busy:checkingStatus,disabled:checkingStatus}} onPress={() => void checkStatus()} style={{minHeight:44,alignItems:'center',justifyContent:'center'}}>
         {checkingStatus ? <ActivityIndicator color={colors.secondary}/> : <Text style={styles.statusLink}>Check verification status</Text>}
       </Pressable> : null}
-    </ScrollView>}
+    </ScrollView>
+    {nativeSession ? <PremblyNativeVerification key={nativeSession.reference} options={nativeSession.sdk} onComplete={payload=>void completeNative(payload)} onCancel={close} onError={message=>{setNativeSession(null);setError(message);}}/> : null}
     <Modal visible={successOpen && done} transparent animationType="fade" onRequestClose={dismissSuccess} statusBarTranslucent>
       <View style={styles.noticeOverlay}>
         <View accessibilityViewIsModal style={styles.noticePanel}>
           <View style={styles.successIcon}><Check size={42} color={colors.background} strokeWidth={3}/></View>
           <Text accessibilityRole="header" style={[styles.title,styles.centeredText]}>{title}</Text>
-          <Text style={[styles.body,styles.centeredText]}>Your identity check is complete.</Text>
+          <Text style={[styles.body,styles.centeredText]}>{status?.sandbox ? 'Your test identity check is complete.' : 'Your identity check is complete.'}</Text>
           <Button label="Done" onPress={dismissSuccess}/>
         </View>
       </View>
@@ -227,11 +211,11 @@ export default function IdentityVerificationScreen() {
         <View accessibilityViewIsModal style={styles.noticePanel}>
           <Text accessibilityRole="header" style={styles.title}>Your verification privacy</Text>
           <ScrollView style={{maxHeight:320}} contentContainerStyle={{gap:16}}>
-            <Text style={styles.noticeBody}>Dojah checks your identity details to help Owuja verify sellers and prevent fraud.</Text>
+            <Text style={styles.noticeBody}>Prembly checks your identity details to help Owuja verify sellers and prevent fraud.</Text>
             <Text style={styles.noticeBody}>Owuja keeps your verification result, session reference and consent record. Existing checks may also retain a protected identity match.</Text>
-            <Text style={styles.noticeBody}>Your NIN or BVN, selfie and identity documents are processed by Dojah. Owuja does not store them through this verification flow.</Text>
+            <Text style={styles.noticeBody}>Your NIN or BVN, selfie and identity documents are processed by Prembly. Owuja does not store them through this verification flow.</Text>
           </ScrollView>
-          <Text style={styles.body}>By continuing, you authorise Owuja and Dojah to verify your identity and agree to this privacy notice.</Text>
+          <Text style={styles.body}>By continuing, you authorise Owuja and Prembly to verify your identity and agree to this privacy notice.</Text>
           <Button label="Agree and continue" variant="primary" onPress={()=>{setNoticeOpen(false);void start(true);}}/>
           <Button label="Not now" variant="soft" onPress={()=>setNoticeOpen(false)}/>
         </View>
@@ -256,9 +240,9 @@ const styles = StyleSheet.create({
   noticeBody:{...textStyles.bodyL,color:colors.additionalText},
   screen: { flex: 1, backgroundColor: colors.background }, header: { paddingHorizontal: 20, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 0 },
   formViewport: { flex: 1 },
-  headerTitle: { ...textStyles.titleSemibold, color: colors.secondary, flexShrink: 1 }, content: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 16, gap: 16 },
+  headerTitle: { ...textStyles.titleSemibold, color: "#000000", flexShrink: 1 }, content: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 16, gap: 16 },
   summary: { gap: 8 },
-  title: { ...textStyles.titleSemibold, color: colors.secondary }, body: { ...textStyles.bodyM, color: colors.additionalText },
+  title: { ...textStyles.titleSemibold, color: "#000000" }, body: { ...textStyles.bodyM, color: colors.additionalText },
   form: { gap: 12 }, label: { ...textStyles.bodyM, color: colors.body },
   input: { ...textStyles.bodyLMedium, color: colors.body, backgroundColor: colors.background, minHeight: 52, borderWidth: 1, borderColor: colors.grey, borderRadius: 36, paddingHorizontal: 18, paddingVertical: 12 },
   consentRow: { flexDirection: "row", gap: 12, alignItems: "flex-start", minHeight:44, paddingVertical: 12 }, checkbox: { width: 20, height: 20, borderRadius: 4, borderWidth: 1, borderColor: colors.secondary, alignItems: "center", justifyContent: "center" },

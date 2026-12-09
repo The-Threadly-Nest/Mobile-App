@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#4A403B",
+    color: "#000000",
   },
   guideToggleRow: {
     flexDirection: "row",

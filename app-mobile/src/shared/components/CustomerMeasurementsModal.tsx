@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   card: { width: "100%", maxWidth: 440, flexShrink: 1, backgroundColor: "#FFFFFF", borderRadius: 28, padding: 20, gap: 18 },
   header: { flexDirection: "row", alignItems: "center", gap: 10 },
   headingIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, fontFamily: "InstrumentSans-SemiBold", fontSize: 19, color: "#453332" },
+  title: { flex: 1, fontFamily: "InstrumentSans-SemiBold", fontSize: 19, color: "#000000" },
   iconButton: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: 36, backgroundColor: "#FFFFFF" },
   scroll: { flexShrink: 1 },
   houseList: { gap: 4, paddingBottom: 2 },

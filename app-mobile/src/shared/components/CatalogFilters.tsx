@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(43, 43, 43,0.35)", justifyContent: "flex-end" },
   sheet: { backgroundColor: "#FFFFFF", padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, gap: 18, paddingBottom: 40 },
   header: { flexDirection: "row", alignItems: "center", gap: 12 },
-  title: { flex: 1, fontFamily: "InstrumentSans-SemiBold", fontSize: 24, color: "#453332" },
+  title: { flex: 1, fontFamily: "InstrumentSans-SemiBold", fontSize: 24, color: "#000000" },
   close: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   label: { fontFamily: "InstrumentSans-SemiBold", fontSize: 16, color: "#000000" },
   text: { fontFamily: "InstrumentSans-Regular", fontSize: 14, lineHeight: 20, includeFontPadding: false, textAlign: "center", color: "#000000" },

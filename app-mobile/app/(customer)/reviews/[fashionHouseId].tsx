@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
 
 
   },
-  headerTitle: { ...typeScale.pageTitle, color: "#453332" },
+  headerTitle: { ...typeScale.pageTitle, color: "#000000" },
   emptyState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: {
     fontFamily: "InstrumentSans-SemiBold",

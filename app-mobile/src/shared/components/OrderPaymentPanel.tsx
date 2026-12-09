@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   confirmationIcon: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.secondary, alignItems: "center", justifyContent: "center" },
   confirmationTitle: { ...textStyles.titleSemibold, color: colors.secondary, textAlign: "center" },
   card: { backgroundColor: colors.background, padding: 18, borderRadius: 8, gap: 12, marginBottom: 20, elevation: 2, shadowColor: colors.secondary, shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
-  title: { ...textStyles.titleSemibold, color: colors.secondary },
+  title: { ...textStyles.titleSemibold, color: "#000000" },
   body: { ...textStyles.bodyM, color: colors.additionalText },
   amount: { ...textStyles.headingL, color: colors.body },
 });

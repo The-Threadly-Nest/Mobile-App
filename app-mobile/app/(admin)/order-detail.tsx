@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#453332",
+    color: "#000000",
     letterSpacing: -0.2,
   },
   headerSubtitle: {

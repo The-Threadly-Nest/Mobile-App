@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "center",
   },
-  headerTitle: { ...typeScale.pageTitle, fontFamily: "InstrumentSans-Medium", color: "#453332" },
+  headerTitle: { ...typeScale.pageTitle, fontFamily: "InstrumentSans-Medium", color: "#000000" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   heroSection: {
     paddingBottom: 20,

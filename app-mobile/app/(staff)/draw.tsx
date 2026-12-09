@@ -797,7 +797,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { ...typeScale.pageTitle, color: "#4A403B" },
+  headerTitle: { ...typeScale.pageTitle, color: "#000000" },
   guideToggleRow: {
     flexDirection: "row",
     gap: 4,

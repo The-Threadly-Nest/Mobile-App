@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.4)' },
   panel: { width: '100%', maxWidth: 440, maxHeight: '85%', alignSelf: 'center', backgroundColor: colors.background, borderRadius: 24, padding: 24 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 24 },
-  title: { ...textStyles.titleSemibold, color: colors.secondary, flex: 1 },
+  title: { ...textStyles.titleSemibold, color: "#000000", flex: 1 },
   label: { ...textStyles.bodyLSemibold, color: colors.secondary },
   body: { ...textStyles.bodyL, color: colors.body },
   note: { ...textStyles.bodyM, color: colors.additionalText },

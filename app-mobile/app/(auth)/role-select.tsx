@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     fontFamily: "InstrumentSans-SemiBold",
     fontSize: 11,
     letterSpacing: 1.5,
-    color: "#453332",
+    color: "#000000",
     marginBottom: 6,
   },
   title: {

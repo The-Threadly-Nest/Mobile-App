@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: "InstrumentSans-Medium",
     fontSize: 22,
-    color: "#453332",
+    color: "#000000",
     letterSpacing: -0.2,
   },
   subtitle: {

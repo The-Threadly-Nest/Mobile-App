@@ -911,7 +911,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#453332",
+    color: "#000000",
     letterSpacing: -0.2,
   },
   scrollContent: {

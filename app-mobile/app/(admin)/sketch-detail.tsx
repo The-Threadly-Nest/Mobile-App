@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   marginRight: 0, },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#453332",
+    color: "#000000",
   },
   imageCard: {
     width: "100%",

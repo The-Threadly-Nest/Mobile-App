@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 22, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 12 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { fontFamily: "InstrumentSans-Regular", fontSize: 18, color: "#453332" },
+  title: { fontFamily: "InstrumentSans-Regular", fontSize: 18, color: "#000000" },
   tabs: { flexDirection: "row", height: 48, marginHorizontal: 48, marginTop: -12, marginBottom: 8 },
   tab: { flex: 1, alignItems: "center", justifyContent: "flex-end", paddingBottom: 8, position: "relative" },
   tabText: { fontFamily: "InstrumentSans-Regular", fontSize: 14, color: "#000000" },

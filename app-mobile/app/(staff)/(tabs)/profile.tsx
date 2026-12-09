@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     ...typeScale.pageTitle,
-    color: "#453332",
+    color: "#000000",
     marginBottom: 20,
   },
   profileCard: {

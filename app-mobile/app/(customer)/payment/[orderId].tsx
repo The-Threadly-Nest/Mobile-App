@@ -32,7 +32,7 @@ export default function OrderPaymentScreen() {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: 20, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 16 },
-  title: { ...textStyles.titleSemibold, color: colors.secondary },
+  title: { ...textStyles.titleSemibold, color: "#000000" },
   content: { padding: 20, paddingBottom: 48, gap: 16 },
   body: { ...textStyles.bodyM, color: colors.additionalText },
 });

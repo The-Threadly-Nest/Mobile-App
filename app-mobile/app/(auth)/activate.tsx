@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "InstrumentSans-Regular",
     fontSize: 28,
-    color: "#453332",
+    color: "#000000",
     marginBottom: 8,
   },
   subtitle: {

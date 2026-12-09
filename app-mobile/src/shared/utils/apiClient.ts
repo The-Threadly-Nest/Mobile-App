@@ -185,7 +185,10 @@ async function fetchNetwork<T>(endpoint: string, options: RequestOptions = {}): 
       const body = await response.json();
       let message = "We couldn't complete your request right now. Please try again.";
 
-      if (typeof body.error === "string") {
+      if (typeof body.statusCode === 'number' && typeof body.message === 'string') {
+        // Nest's error is the HTTP label (e.g. Conflict), not the actionable detail.
+        message = body.message;
+      } else if (typeof body.error === "string") {
         message = body.error;
       } else if (body.error && typeof body.error.message === "string") {
         message = body.error.message;

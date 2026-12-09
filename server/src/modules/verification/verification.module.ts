@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { DojahController } from "./dojah.controller";
-import { DojahService } from "./dojah.service";
-@Module({ controllers: [DojahController], providers: [DojahService] })
+import { PremblyController } from "./prembly.controller";
+import { PremblyService } from "./prembly.service";
+@Module({ controllers: [PremblyController], providers: [PremblyService] })
 export class VerificationModule {}

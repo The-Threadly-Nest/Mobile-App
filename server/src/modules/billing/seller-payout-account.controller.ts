@@ -50,8 +50,8 @@ export class SellerPayoutAccountService {
   }
   async create(input: ValidatedInput<typeof createSchema>) {
     const houseId = getOwnFashionHouseId(input), platform = this.scope();
-    if (process.env.DOJAH_MODE !== 'sandbox' || !process.env.DOJAH_WIDGET_ID) throw new ConflictException('Complete identity verification first.');
-    const kyc = await this.database.identityClient.$queryRaw<Array<{state:string}>>`SELECT state FROM seller_kyc_sessions WHERE "houseId"=${houseId} AND mode='sandbox' AND "widgetId"=${process.env.DOJAH_WIDGET_ID} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
+    if (process.env.PREMBLY_MODE !== 'sandbox' || !process.env.PREMBLY_WIDGET_ID || !process.env.PREMBLY_ORGANISATION_ID || process.env.PREMBLY_KYC_POLICY !== 'nin-or-bvn-face-liveness-v1') throw new ConflictException('Complete identity verification first.');
+    const kyc = await this.database.identityClient.$queryRaw<Array<{state:string}>>`SELECT state FROM seller_prembly_sessions WHERE "houseId"=${houseId} AND mode='sandbox' AND "widgetId"=${process.env.PREMBLY_WIDGET_ID} AND "organisationId"=${process.env.PREMBLY_ORGANISATION_ID} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
     if (kyc[0]?.state !== 'verified') throw new ConflictException('Complete identity verification first.');
     const house = await this.database.identityClient.fashionHouse.findFirst({where:{id:houseId,adminId:input.authUserId!},select:{shopName:true,currency:true}});
     const user = await this.database.identityClient.user.findUnique({where:{id:input.authUserId!},select:{email:true,emailVerifiedAt:true}});

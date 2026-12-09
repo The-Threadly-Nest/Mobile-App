@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "Use the camera to verify your identity with Dojah.",
+        "NSCameraUsageDescription": "Use the camera to verify your identity with Prembly.",
         "NSMicrophoneUsageDescription": "Use the microphone for identity-verification video checks.",
         "NSPhotoLibraryUsageDescription": "Select an identity document for verification."
       },

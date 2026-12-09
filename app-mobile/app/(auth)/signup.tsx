@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#404040",
+    color: "#000000",
   },
   formContainer: {
     width: "100%",

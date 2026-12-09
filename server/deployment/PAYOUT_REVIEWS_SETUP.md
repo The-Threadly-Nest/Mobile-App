@@ -23,7 +23,7 @@ called, and no approval is reported as paid**.
 ## Deployment
 
 1. Set a new random `PAYOUT_APPROVAL_SECRET` (at least 32 characters) on the server.
-   Do not reuse JWT, Bachs, Dojah or webhook secrets. Do not put it in Next public
+   Do not reuse JWT, Bachs, Prembly or webhook secrets. Do not put it in Next public
    variables or mobile code. Rotating it invalidates pending codes.
 2. Configure existing `RESEND_API_KEY`, verified `EMAIL_FROM`, and
    `PLATFORM_ADMIN_EMAILS`. The recipient is the authenticated verified admin's

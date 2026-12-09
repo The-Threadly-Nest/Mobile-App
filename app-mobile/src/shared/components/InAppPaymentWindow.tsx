@@ -82,7 +82,7 @@ export default function InAppPaymentWindow({ checkoutUrl, returnUrl, onClose, fi
 
 const styles = StyleSheet.create({
   window: { gap: 12, backgroundColor: colors.background },
-  title: { ...textStyles.titleSemibold, color: colors.secondary },
+  title: { ...textStyles.titleSemibold, color: "#000000" },
   body: { ...textStyles.bodyM, color: colors.additionalText },
   caption: { ...textStyles.caption, color: colors.additionalText },
   loader: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },

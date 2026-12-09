@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typeScale.pageTitle,
-    color: "#453332",
+    color: "#000000",
     letterSpacing: -0.2,
   },
   scrollContent: {
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#453332",
+    color: "#000000",
     marginBottom: 12,
   },
   dateStrip: {

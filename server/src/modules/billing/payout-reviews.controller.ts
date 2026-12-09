@@ -75,9 +75,9 @@ export class PayoutReviewsService {
   }
 
   private async verification(tx: Db, houseId: string) {
-    const mode = process.env.DOJAH_MODE;
-    if (!['sandbox','live'].includes(mode || '') || mode !== process.env.BACHS_PAYMENTS_MODE || !process.env.DOJAH_WIDGET_ID) return false;
-    const rows = await tx.$queryRaw<Array<{state:string}>>`SELECT state FROM seller_kyc_sessions WHERE "houseId"=${houseId} AND mode=${mode!} AND "widgetId"=${process.env.DOJAH_WIDGET_ID} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
+    const mode = process.env.PREMBLY_MODE;
+    if (!['sandbox','live'].includes(mode || '') || mode !== process.env.BACHS_PAYMENTS_MODE || !process.env.PREMBLY_WIDGET_ID || !process.env.PREMBLY_ORGANISATION_ID || process.env.PREMBLY_KYC_POLICY !== 'nin-or-bvn-face-liveness-v1') return false;
+    const rows = await tx.$queryRaw<Array<{state:string}>>`SELECT state FROM seller_prembly_sessions WHERE "houseId"=${houseId} AND mode=${mode!} AND "widgetId"=${process.env.PREMBLY_WIDGET_ID} AND "organisationId"=${process.env.PREMBLY_ORGANISATION_ID} ORDER BY "createdAt" DESC,reference DESC LIMIT 1`;
     return rows[0]?.state === 'verified';
   }
 
@@ -93,7 +93,7 @@ export class PayoutReviewsService {
       const review = await this.database.identityClient.$queryRaw<Array<{state:string;fingerprint:string}>>`SELECT state,fingerprint FROM payout_reviews WHERE "orderId"=${order.id}`;
       rows.push({orderId:order.id,itemName:order.itemName,currency:item.snapshot.currency,amount:item.snapshot.sellerEarnings,requested:request[0]?.mode===process.env.BACHS_PAYMENTS_MODE,state:review[0]?.fingerprint===item.fingerprint?review[0].state:'pending_review',blockers:item.blockers.filter(reason=>reason!=="Seller must submit a withdrawal request.")});
     }
-    return {verified,sandbox:process.env.DOJAH_MODE==='sandbox',releaseEnabled:false,rows};
+    return {verified,sandbox:process.env.PREMBLY_MODE==='sandbox',releaseEnabled:false,rows};
   }
 
   async sellerRequest(input: EndpointContext) {

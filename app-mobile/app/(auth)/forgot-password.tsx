@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: SCREEN_TOP_SPACING, paddingBottom: 32 },
   header: { marginBottom: 24 },
-  title: { ...textStyles.titleSemibold, color: colors.secondary, flex: 1 },
+  title: { ...textStyles.titleSemibold, color: "#000000", flex: 1 },
   description: { ...textStyles.bodyL, color: colors.additionalText, marginBottom: 24 },
   error: { ...textStyles.bodyM, color: colors.additionalText, marginBottom: 16 },
 });

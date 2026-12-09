@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typeScale.sectionTitle,
-    color: "#404040",
+    color: "#000000",
     letterSpacing: 1.2,
   },
   viewAllText: {

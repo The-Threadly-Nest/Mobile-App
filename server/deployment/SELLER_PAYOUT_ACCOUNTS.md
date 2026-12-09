@@ -10,8 +10,8 @@ it does not send transfers or payouts and does not enable live payments.
 2. Keep `BACHS_PAYMENTS_MODE=sandbox`, a matching `sk_sandbox_` API key and
    `BACHS_ACCOUNT_ID`. The key needs connected-account read/write, payout
    read/write and reference-bank read access. No secret belongs in the app.
-3. Keep Dojah sandbox mode and the configured widget. Recipient creation requires
-   the latest matching Dojah session to be verified, and the seller email verified.
+3. Keep Prembly sandbox mode and the configured widget. Recipient creation requires
+   the latest matching Prembly session to be verified, and the seller email verified.
 4. Deploy the mobile changes. Profile → Payment details opens the existing popup.
    Seller selects Individual or Company, consents, selects a provider-listed bank
    and supplies a ten-digit number. Bachs returns the account name; it is not editable.
